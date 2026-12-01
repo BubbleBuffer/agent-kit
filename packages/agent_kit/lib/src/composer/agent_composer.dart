@@ -27,6 +27,50 @@ import '../theme/theme.dart';
 import 'composer_pick.dart';
 import 'mention_source.dart';
 
+// The composer's own commands. Each control below sends one of these and the
+// composer answers it from its callbacks (see `_bar`); a callback that is null
+// leaves its Action disabled, so the control draws disabled.
+
+class _SendIntent extends Intent {
+  const _SendIntent();
+}
+
+class _StopIntent extends Intent {
+  const _StopIntent();
+}
+
+class _SetWorkspaceIntent extends ValueIntent {
+  const _SetWorkspaceIntent(this.choice);
+  final KitChoice choice;
+
+  @override
+  List<Object?> get props => [choice.id];
+}
+
+class _SetModelIntent extends ValueIntent {
+  const _SetModelIntent(this.choice);
+  final KitChoice choice;
+
+  @override
+  List<Object?> get props => [choice.id];
+}
+
+class _RemoveRefIntent extends ValueIntent {
+  const _RemoveRefIntent(this.ref);
+  final KitRef ref;
+
+  @override
+  List<Object?> get props => [ref.kind, ref.id];
+}
+
+class _PickMentionIntent extends ValueIntent {
+  const _PickMentionIntent(this.index);
+  final int index;
+
+  @override
+  List<Object?> get props => [index];
+}
+
 /// What a message does while the agent is running.
 enum ComposerMode {
   /// Delivered into the running turn (the backend's `steer`).
@@ -538,6 +582,7 @@ class _AgentComposerState extends State<AgentComposer> {
     required String title,
     required List<KitChoice> choices,
     required String? selectedId,
+    required Intent Function(KitChoice) intent,
     required ValueChanged<KitChoice>? onSelected,
   }) {
     final current = _choice(choices, selectedId);
@@ -557,7 +602,7 @@ class _AgentComposerState extends State<AgentComposer> {
       value: current,
       options: choices,
       labelOf: (c) => c.label,
-      onChanged: onSelected,
+      intent: intent,
     );
   }
 
@@ -572,7 +617,7 @@ class _AgentComposerState extends State<AgentComposer> {
       label: label,
       size: ControlSize.md,
       icon: Ico.arrowUp,
-      onTap: _submit,
+      intent: const _SendIntent(),
     );
     send = Semantics(
       container: true,
@@ -594,6 +639,7 @@ class _AgentComposerState extends State<AgentComposer> {
           title: widget.workspaceTitle,
           choices: widget.workspaces,
           selectedId: widget.workspaceId,
+          intent: _SetWorkspaceIntent.new,
           onSelected: widget.workspaceLocked ? null : widget.onWorkspaceChanged,
         ),
       if (showModel)
@@ -602,10 +648,13 @@ class _AgentComposerState extends State<AgentComposer> {
           title: widget.modelTitle,
           choices: widget.models,
           selectedId: widget.modelId,
+          intent: _SetModelIntent.new,
           onSelected: widget.onModelChanged,
         ),
     ];
-    final actions = <Widget>[
+    // Stop fills its row where the actions wrap, and is as wide as its label
+    // in the one-line bar (a Row gives it no width to fill).
+    List<Widget> actionsFor({required bool expandStop}) => <Widget>[
       if (widget.running) ...[
         if (widget.showModeToggle)
           ComposerModeToggle(mode: _mode, onChanged: _setMode),
@@ -620,7 +669,8 @@ class _AgentComposerState extends State<AgentComposer> {
             key: widget.keys.stop,
             label: 'Stop',
             size: ControlSize.md,
-            onTap: widget.onStop,
+            expand: expandStop,
+            intent: const _StopIntent(),
           ),
         ),
       ],
@@ -641,11 +691,11 @@ class _AgentComposerState extends State<AgentComposer> {
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: Space.sm,
-          children: actions,
+          children: actionsFor(expandStop: false),
         ),
       ],
     );
-    return LayoutBuilder(
+    final bar = LayoutBuilder(
       builder: (context, constraints) {
         final compact =
             constraints.hasBoundedWidth &&
@@ -659,7 +709,7 @@ class _AgentComposerState extends State<AgentComposer> {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: Space.sm,
             runSpacing: Space.xxs,
-            children: actions,
+            children: actionsFor(expandStop: true),
           ),
         );
         if (picks.isEmpty) return trailing;
@@ -678,6 +728,28 @@ class _AgentComposerState extends State<AgentComposer> {
           ],
         );
       },
+    );
+    // Send keeps its look when the composer cannot send (see above), so its
+    // Action is always enabled. Stop and the picks are enabled by their
+    // callbacks.
+    return Actions(
+      actions: {
+        _SendIntent: IntentAction<_SendIntent>((_, _) => _submit()),
+        _StopIntent: IntentAction<_StopIntent>(
+          (_, _) => widget.onStop?.call(),
+          enabled: (_) => widget.onStop != null,
+        ),
+        _SetWorkspaceIntent: IntentAction<_SetWorkspaceIntent>(
+          (i, _) => widget.onWorkspaceChanged?.call(i.choice),
+          enabled: (_) =>
+              !widget.workspaceLocked && widget.onWorkspaceChanged != null,
+        ),
+        _SetModelIntent: IntentAction<_SetModelIntent>(
+          (i, _) => widget.onModelChanged?.call(i.choice),
+          enabled: (_) => widget.onModelChanged != null,
+        ),
+      },
+      child: bar,
     );
   }
 }
@@ -900,47 +972,59 @@ class ComposerRefChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final k = key;
-    return DecoratedBox(
-      decoration: BoxDecoration(color: c.bgSecondary, borderRadius: Radii.pill),
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: Space.xs,
-          right: onRemove == null ? Space.sm : 0,
+    final remove = onRemove;
+    return Actions(
+      actions: {
+        _RemoveRefIntent: IntentAction<_RemoveRefIntent>(
+          (_, _) => remove?.call(),
+          enabled: (_) => remove != null,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon20(
-              switch (ref.kind) {
-                'selection' => Ico.text,
-                'chat' => Ico.comment,
-                _ => Ico.page,
-              },
-              size: IconSize.xs,
-              color: c.iconTertiary,
-            ),
-            const Gap(Space.xxs),
-            Flexible(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: Text(
-                  ref.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ts(context.type.uiSmall, c.textSecondary),
+      },
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.bgSecondary,
+          borderRadius: Radii.pill,
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: Space.xs,
+            right: onRemove == null ? Space.sm : 0,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon20(
+                switch (ref.kind) {
+                  'selection' => Ico.text,
+                  'chat' => Ico.comment,
+                  _ => Ico.page,
+                },
+                size: IconSize.xs,
+                color: c.iconTertiary,
+              ),
+              const Gap(Space.xxs),
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  child: Text(
+                    ref.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(context.type.uiSmall, c.textSecondary),
+                  ),
                 ),
               ),
-            ),
-            if (onRemove != null)
-              IconBtn(
-                Ico.close,
-                key: k is ValueKey ? ValueKey('${k.value}-remove') : null,
-                size: ControlSize.xs,
-                glyph: IconSize.xs,
-                semanticLabel: 'Remove context',
-                onTap: onRemove,
-              ),
-          ],
+              if (onRemove != null)
+                IconBtn(
+                  Ico.close,
+                  key: k is ValueKey ? ValueKey('${k.value}-remove') : null,
+                  size: ControlSize.xs,
+                  glyph: IconSize.xs,
+                  semanticLabel: 'Remove context',
+                  intent: _RemoveRefIntent(ref),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -998,29 +1082,38 @@ class _MentionMenu extends StatelessWidget {
                 color: c.iconSecondary,
               ),
           selected: i == active,
-          onTap: () => onPick(r),
+          intent: _PickMentionIntent(i),
           onHover: () => onHover(i),
         ),
       );
     }
     if (refs.isEmpty) rows.add(const MenuHeader('No results'));
     // A compact composer gives the menu its whole width.
-    return LayoutBuilder(
-      builder: (context, constraints) => Semantics(
-        container: true,
-        label: 'Mentions',
-        child: MenuSurface(
-          width: SizeClass.forWidth(constraints.maxWidth).isCompact
-              ? null
-              : KitSizes.mentionMenu,
-          padding: const EdgeInsets.all(Space.xs),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: KitSizes.mentionList),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: rows,
+    return Actions(
+      actions: {
+        _PickMentionIntent: IntentAction<_PickMentionIntent>(
+          (i, _) => onPick(refs[i.index]),
+        ),
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) => Semantics(
+          container: true,
+          label: 'Mentions',
+          child: MenuSurface(
+            width: SizeClass.forWidth(constraints.maxWidth).isCompact
+                ? null
+                : KitSizes.mentionMenu,
+            padding: const EdgeInsets.all(Space.xs),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: KitSizes.mentionList,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: rows,
+                ),
               ),
             ),
           ),

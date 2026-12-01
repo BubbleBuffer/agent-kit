@@ -45,6 +45,15 @@ String historyChapterCounts(HistoryChapter chapter) => [
 
 // ---------------------------------------------------------------- chapter
 
+/// Shows or hides a chapter's episodes (the card's foot action).
+class _ToggleChapterIntent extends ValueIntent {
+  const _ToggleChapterIntent(this.key);
+  final String key;
+
+  @override
+  List<Object?> get props => [key];
+}
+
 /// A closed chapter: a card whose face is the summary, so it reads alone.
 /// Opening it lists its episode cards. A part of a split chapter is a card with
 /// the same title; only the last part shows the counts.
@@ -84,61 +93,68 @@ class HistoryChapterCard extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final open = controller.chapterOpen(key);
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.xxs),
-          child: FoldableStackCard(
-            faceKey: ValueKey('history-chapter-$key-face'),
-            edge: outlineColor(context, chapter.colorIndex),
-            label: label,
-            title: chapter.title,
-            stacked: !open,
-            open: open,
-            onOpenChanged: (v) => controller.setChapterOpen(key, v),
-            peek: hasFace ? face : null,
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (hasFace) face,
-                if (chapter.episodes.isNotEmpty)
-                  Container(
-                    margin: EdgeInsets.only(top: hasFace ? Space.lg : 0),
-                    padding: const EdgeInsets.only(top: Space.lg),
-                    decoration: hasFace
-                        ? BoxDecoration(
-                            border: Border(
-                              top: BorderSide(color: c.borderSubtle),
-                            ),
-                          )
-                        : null,
-                    child: _EpisodeList(
-                      episodes: chapter.episodes,
-                      controller: controller,
-                      messagesBuilder: messagesBuilder,
-                    ),
-                  ),
-              ],
+        return Actions(
+          actions: {
+            _ToggleChapterIntent: IntentAction<_ToggleChapterIntent>(
+              (i, _) => controller.toggleChapter(i.key),
             ),
-            footer: (open) => counts.isEmpty && chapter.episodes.isEmpty
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(top: Space.md),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            counts,
-                            style: ts(ty.uiSmall, c.textSecondary),
-                          ),
-                        ),
-                        if (chapter.episodes.isNotEmpty)
-                          FooterAction(
-                            key: ValueKey('history-chapter-$key-toggle'),
-                            label: open ? 'Hide episodes' : 'Show episodes',
-                            onTap: () => controller.toggleChapter(key),
-                          ),
-                      ],
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xxs),
+            child: FoldableStackCard(
+              faceKey: ValueKey('history-chapter-$key-face'),
+              edge: outlineColor(context, chapter.colorIndex),
+              label: label,
+              title: chapter.title,
+              stacked: !open,
+              open: open,
+              onOpenChanged: (v) => controller.setChapterOpen(key, v),
+              peek: hasFace ? face : null,
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (hasFace) face,
+                  if (chapter.episodes.isNotEmpty)
+                    Container(
+                      margin: EdgeInsets.only(top: hasFace ? Space.lg : 0),
+                      padding: const EdgeInsets.only(top: Space.lg),
+                      decoration: hasFace
+                          ? BoxDecoration(
+                              border: Border(
+                                top: BorderSide(color: c.borderSubtle),
+                              ),
+                            )
+                          : null,
+                      child: _EpisodeList(
+                        episodes: chapter.episodes,
+                        controller: controller,
+                        messagesBuilder: messagesBuilder,
+                      ),
                     ),
-                  ),
+                ],
+              ),
+              footer: (open) => counts.isEmpty && chapter.episodes.isEmpty
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(top: Space.md),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              counts,
+                              style: ts(ty.uiSmall, c.textSecondary),
+                            ),
+                          ),
+                          if (chapter.episodes.isNotEmpty)
+                            FooterAction(
+                              key: ValueKey('history-chapter-$key-toggle'),
+                              label: open ? 'Hide episodes' : 'Show episodes',
+                              intent: _ToggleChapterIntent(key),
+                            ),
+                        ],
+                      ),
+                    ),
+            ),
           ),
         );
       },

@@ -11,6 +11,31 @@ import 'outline_chapter_widgets.dart';
 import 'outline_controller.dart';
 import 'outline_model.dart';
 
+class _OpenChapterIntent extends ValueIntent {
+  const _OpenChapterIntent(this.chapter);
+  final OutlineChapter chapter;
+
+  @override
+  List<Object?> get props => [chapter.id];
+}
+
+class _OpenContentsSectionIntent extends ValueIntent {
+  const _OpenContentsSectionIntent(this.chapter, this.section);
+  final OutlineChapter chapter;
+  final OutlineSection section;
+
+  @override
+  List<Object?> get props => [chapter.id, section.id];
+}
+
+class _RunMenuActionIntent extends ValueIntent {
+  const _RunMenuActionIntent(this.index);
+  final int index;
+
+  @override
+  List<Object?> get props => [index];
+}
+
 /// The contents: every chapter with its decision and sections, and the place
 /// the reader is. On a phone it is a bottom sheet (70 % of the screen); on
 /// desktop a centred panel. A tap closes the contents and calls [onChapter] or
@@ -63,82 +88,94 @@ PickerSheet _contents(
     header: SheetHeader(
       'Contents · $count ${count == 1 ? 'chapter' : 'chapters'}',
     ),
-    list: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (ci, chapter) in outline.chapters.indexed) ...[
-          MarkedRow(
-            key: ValueKey('outline-contents-chapter-${chapter.id}'),
-            onTap: () => onChapter(chapter),
-            label: chapter.title,
-            colour: outlineColor(context, ci),
-            dot: true,
-            small: true,
-            oneLine: true,
-            labelStyle: ts(ty.ui, c.textPrimary, weight: Weight.strong),
-            padding: const EdgeInsets.fromLTRB(
-              Layout.gutter,
-              Space.sm,
-              Layout.gutter,
-              Space.xxs,
-            ),
-            trailing: where.chapterId == chapter.id && where.sectionId == null
-                ? const _HereTag()
-                : null,
-            detail: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  [
-                    if (chapter.when.isNotEmpty) chapter.when,
-                    outlineCountLine(chapter),
-                  ].join(' · '),
-                  style: ts(ty.uiSmall, c.textTertiary),
-                ),
-                if (chapter.decision != null) ...[
-                  const Gap(Space.hair),
-                  DecisionLine(
-                    chapter.decision!,
-                    peek: true,
-                    color: c.textSecondary,
-                  ),
-                ] else if (chapter.gist != null) ...[
-                  const Gap(Space.hair),
-                  Text(
-                    chapter.gist!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(ty.uiSmall, c.textSecondary),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          for (final (si, section) in chapter.sections.indexed)
+    list: Actions(
+      actions: {
+        _OpenChapterIntent: IntentAction<_OpenChapterIntent>(
+          (i, _) => onChapter(i.chapter),
+        ),
+        _OpenContentsSectionIntent: IntentAction<_OpenContentsSectionIntent>(
+          (i, _) => onSection(i.chapter, i.section),
+        ),
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (ci, chapter) in outline.chapters.indexed) ...[
             MarkedRow(
-              key: ValueKey('outline-contents-section-${section.id}'),
-              onTap: () => onSection(chapter, section),
-              label: section.title,
-              colour: outlineColor(context, si + 1),
+              key: ValueKey('outline-contents-chapter-${chapter.id}'),
+              intent: _OpenChapterIntent(chapter),
+              label: chapter.title,
+              colour: outlineColor(context, ci),
+              dot: true,
               small: true,
               oneLine: true,
-              labelStyle: ts(
-                ty.uiSmall,
-                c.textPrimary,
-                weight: where.sectionId == section.id
-                    ? Weight.strong
-                    : Weight.regular,
-              ),
+              labelStyle: ts(ty.ui, c.textPrimary, weight: Weight.strong),
               padding: const EdgeInsets.fromLTRB(
-                Layout.gutter + Space.lg,
-                Space.xs,
                 Layout.gutter,
-                Space.xs,
+                Space.sm,
+                Layout.gutter,
+                Space.xxs,
               ),
-              trailing: where.sectionId == section.id ? const _HereTag() : null,
+              trailing: where.chapterId == chapter.id && where.sectionId == null
+                  ? const _HereTag()
+                  : null,
+              detail: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    [
+                      if (chapter.when.isNotEmpty) chapter.when,
+                      outlineCountLine(chapter),
+                    ].join(' · '),
+                    style: ts(ty.uiSmall, c.textTertiary),
+                  ),
+                  if (chapter.decision != null) ...[
+                    const Gap(Space.hair),
+                    DecisionLine(
+                      chapter.decision!,
+                      peek: true,
+                      color: c.textSecondary,
+                    ),
+                  ] else if (chapter.gist != null) ...[
+                    const Gap(Space.hair),
+                    Text(
+                      chapter.gist!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(ty.uiSmall, c.textSecondary),
+                    ),
+                  ],
+                ],
+              ),
             ),
+            for (final (si, section) in chapter.sections.indexed)
+              MarkedRow(
+                key: ValueKey('outline-contents-section-${section.id}'),
+                intent: _OpenContentsSectionIntent(chapter, section),
+                label: section.title,
+                colour: outlineColor(context, si + 1),
+                small: true,
+                oneLine: true,
+                labelStyle: ts(
+                  ty.uiSmall,
+                  c.textPrimary,
+                  weight: where.sectionId == section.id
+                      ? Weight.strong
+                      : Weight.regular,
+                ),
+                padding: const EdgeInsets.fromLTRB(
+                  Layout.gutter + Space.lg,
+                  Space.xs,
+                  Layout.gutter,
+                  Space.xs,
+                ),
+                trailing: where.sectionId == section.id
+                    ? const _HereTag()
+                    : null,
+              ),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }
@@ -163,18 +200,23 @@ Future<void> showOutlineMenu(
   required List<OutlineAction> actions,
 }) => showSheet<void>(
   context,
-  (ctx) => SheetSurface(
-    children: [
-      for (final (i, action) in actions.indexed)
-        SheetItem(
-          key: ValueKey('outline-menu-action-$i'),
-          label: action.label,
-          icon: action.icon,
-          onTap: () {
-            Navigator.of(ctx).pop();
-            action.onSelected();
-          },
-        ),
-    ],
+  (ctx) => Actions(
+    actions: {
+      _RunMenuActionIntent: IntentAction<_RunMenuActionIntent>((i, _) {
+        Navigator.of(ctx).pop();
+        actions[i.index].onSelected();
+      }),
+    },
+    child: SheetSurface(
+      children: [
+        for (final (i, action) in actions.indexed)
+          SheetItem(
+            key: ValueKey('outline-menu-action-$i'),
+            label: action.label,
+            icon: action.icon,
+            intent: _RunMenuActionIntent(i),
+          ),
+      ],
+    ),
   ),
 );

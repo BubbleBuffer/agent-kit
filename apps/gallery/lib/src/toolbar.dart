@@ -9,6 +9,22 @@ import 'gallery_controller.dart';
 import 'scenes.dart';
 import 'gallery_tokens.dart';
 
+class _ToggleBrightnessIntent extends Intent {
+  const _ToggleBrightnessIntent();
+}
+
+class _AdvanceIntent extends Intent {
+  const _AdvanceIntent();
+}
+
+class _PlayIntent extends Intent {
+  const _PlayIntent();
+}
+
+class _ReplayIntent extends Intent {
+  const _ReplayIntent();
+}
+
 class GalleryToolbar extends StatelessWidget {
   const GalleryToolbar({super.key, required this.controller});
 
@@ -22,67 +38,82 @@ class GalleryToolbar extends StatelessWidget {
         color: t.surface,
         border: Border(bottom: BorderSide(color: t.seam)),
       ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-        child: Wrap(
-          spacing: Space.lg,
-          runSpacing: Space.sm,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              'Agent kit gallery',
-              style: ts(t.typeScale.ui, t.ink, weight: Weight.strong),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final scene in GalleryScene.values)
-                  _SceneTab(
-                    label: '${scene.tag} · ${scene.label}',
-                    selected: scene == controller.scene,
-                    onTap: () => controller.selectScene(scene),
-                  ),
-              ],
-            ),
-            TextBtn(
-              controller.brightness == Brightness.light ? 'Dark' : 'Light',
-              onTap: controller.toggleBrightness,
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Width', style: ts(t.typeScale.uiSmall, t.muted)),
-                Gap(Space.sm),
-                WidthSlider(
-                  value: controller.width,
-                  min: minGalleryWidth,
-                  max: maxGalleryWidth,
-                  onChanged: (v) => controller.width = v,
-                ),
-                Gap(Space.sm),
-                SizedBox(
-                  width: Specimen.widthReadout,
-                  child: Text(
-                    '${controller.width.round()} px',
-                    style: ts(TypeScale.pointer.codeSmall, t.ink, mono: true),
-                  ),
-                ),
-              ],
-            ),
-            if (controller.steppable)
+      child: Actions(
+        actions: {
+          _ToggleBrightnessIntent: IntentAction<_ToggleBrightnessIntent>(
+            (_, _) => controller.toggleBrightness(),
+          ),
+          _AdvanceIntent: IntentAction<_AdvanceIntent>(
+            (_, _) => controller.advance(const Duration(seconds: 10)),
+          ),
+          _PlayIntent: IntentAction<_PlayIntent>(
+            (_, _) => controller.playToEnd(),
+          ),
+          _ReplayIntent: IntentAction<_ReplayIntent>(
+            (_, _) => controller.replay(),
+          ),
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: Space.md,
+            vertical: Space.sm,
+          ),
+          child: Wrap(
+            spacing: Space.lg,
+            runSpacing: Space.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Agent kit gallery',
+                style: ts(t.typeScale.ui, t.ink, weight: Weight.strong),
+              ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextBtn(
-                    '+10 s',
-                    onTap: () =>
-                        controller.advance(const Duration(seconds: 10)),
-                  ),
-                  TextBtn('Play', onTap: controller.playToEnd),
-                  TextBtn('Replay', onTap: controller.replay),
+                  for (final scene in GalleryScene.values)
+                    _SceneTab(
+                      label: '${scene.tag} · ${scene.label}',
+                      selected: scene == controller.scene,
+                      onTap: () => controller.selectScene(scene),
+                    ),
                 ],
               ),
-          ],
+              TextBtn(
+                controller.brightness == Brightness.light ? 'Dark' : 'Light',
+                intent: const _ToggleBrightnessIntent(),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Width', style: ts(t.typeScale.uiSmall, t.muted)),
+                  Gap(Space.sm),
+                  WidthSlider(
+                    value: controller.width,
+                    min: minGalleryWidth,
+                    max: maxGalleryWidth,
+                    onChanged: (v) => controller.width = v,
+                  ),
+                  Gap(Space.sm),
+                  SizedBox(
+                    width: Specimen.widthReadout,
+                    child: Text(
+                      '${controller.width.round()} px',
+                      style: ts(TypeScale.pointer.codeSmall, t.ink, mono: true),
+                    ),
+                  ),
+                ],
+              ),
+              if (controller.steppable)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextBtn('+10 s', intent: const _AdvanceIntent()),
+                    TextBtn('Play', intent: const _PlayIntent()),
+                    TextBtn('Replay', intent: const _ReplayIntent()),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );
