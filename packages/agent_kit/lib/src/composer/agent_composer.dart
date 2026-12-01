@@ -667,6 +667,7 @@ class _AgentComposerState extends State<AgentComposer> {
             key: widget.keys.stop,
             label: 'Stop',
             size: ControlSize.md,
+            expand: true,
             intent: const _StopIntent(),
           ),
         ),

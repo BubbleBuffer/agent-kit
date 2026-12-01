@@ -149,8 +149,8 @@ jobs:
         with:
           name: golden-failures
           path: |
-            packages/agent_kit/test/failures
-            apps/gallery/test/failures
+            packages/agent_kit/test/**/failures
+            apps/gallery/test/**/failures
           if-no-files-found: ignore
 
   # Pure Dart packages: strict analysis (infos fail) and dart test.

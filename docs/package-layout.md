@@ -23,7 +23,7 @@ view models (`Outline`, `OutlineChapter`, `OutlineSection`) and host-supplied
 `OutlineAction`s, needs nothing in `agent_kit_core`, and is exported through the
 `agent_kit` barrel (README: `packages/agent_kit/lib/src/outline/README.md`).
 
-The three library packages share version `0.21.1`; the gallery remains an
+The three library packages share version `0.22.0`; the gallery remains an
 unpublished app. Local members use relative `path:` dependencies. The pure Dart
 packages have their own strict analysis options; the root Flutter lint rules
 cover the widget package and gallery. See [core](agent-kit-core.md),
@@ -99,8 +99,19 @@ all existing golden PNGs stay here; neutral-gallery goldens live in bb-ui.
 1. Release the required bb-ui tag before updating its Git pin here. The
    current kit pins bb-ui by its tag (`ref: v0.14.0`).
 2. Merge the agent-kit change with hosted CI green. Bump the three library
-   versions together; the current release is `0.21.1`.
-3. Tag the green commit on `main` as `v0.21.1` and push the tag.
+   versions together; the current release is `0.22.0`.
+3. Tag the green commit on `main` as `v0.22.0` and push the tag. (Releases 0.20.0 to 0.21.1 were never tagged; the
+   last tag on the remote is `v0.19.0`.)
+
+### 0.22.0: bb-ui 0.14
+
+The kit moves to bb-ui `v0.14.0` (pinned by tag). bb-ui 0.12 controls take an
+`Intent` instead of a callback; the kit's public API and callbacks are
+unchanged, and each widget answers its own intents internally (see "Intents
+inside the widgets" in [agent-kit.md](agent-kit.md)). The goldens are
+re-rendered for bb-ui's own changes (quiet status pills on dark surfaces and
+the gallery's composer height). `bb_ui_testing` is a dev dependency of
+`agent_kit`, with a control-inventory test.
 
 ### 0.21.1
 
