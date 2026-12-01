@@ -40,7 +40,7 @@ the gallery directly declare exactly this source:
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: 012d9f283b8378fb7197c6238e7068dfd3205c30
+      ref: v0.14.0
       path: packages/bb_ui
 ```
 
@@ -57,7 +57,7 @@ the tag then.
 The bb-ui repository owns the vendored palette, colour generator, generated
 colours, neutral package tests and neutral component gallery. Agent widgets
 continue to read `BbTheme` roles derived from that palette. See
-[bb_tokens colour workflow](https://github.com/BubbleBuffer/bb-ui/blob/012d9f283b8378fb7197c6238e7068dfd3205c30/packages/bb_tokens/README.md).
+[bb_tokens colour workflow](https://github.com/BubbleBuffer/bb-ui/blob/v0.14.0/packages/bb_tokens/README.md).
 
 ## Consuming the kit
 
@@ -96,10 +96,8 @@ all existing golden PNGs stay here; neutral-gallery goldens live in bb-ui.
 
 ## Releasing
 
-1. Release the required bb-ui tag before updating its Git pin here. Release
-   0.21.0 pins bb-ui 0.9.1 by its merge commit `012d9f2` on bb-ui `main`
-   (the commit to tag `v0.9.1`); switch the ref to the tag name once the tag
-   is pushed.
+1. Release the required bb-ui tag before updating its Git pin here. The
+   current kit pins bb-ui by its tag (`ref: v0.14.0`).
 2. Merge the agent-kit change with hosted CI green. Bump the three library
    versions together; the current release is `0.21.1`.
 3. Tag the green commit on `main` as `v0.21.1` and push the tag.
