@@ -307,6 +307,26 @@ void main() {
     expect(find.text('gpt-6.1-sol'), findsNothing);
   });
 
+  testWidgets('a locked workspace pick is disabled and opens nothing', (
+    tester,
+  ) async {
+    KitChoice? picked;
+    await pumpComposer(
+      tester,
+      AgentComposer(
+        workspaces: fixtureWorkspaces,
+        workspaceId: 'base',
+        workspaceLocked: true,
+        onWorkspaceChanged: (c) => picked = c,
+        onSubmit: (_) => true,
+      ),
+    );
+    await tester.tap(find.text('BubblePaw-base'));
+    await tester.pumpAndSettle();
+    expect(find.text('agent-kit'), findsNothing);
+    expect(picked, isNull);
+  });
+
   group('canSend off', () {
     testWidgets('Enter and Send submit nothing; the field is read-only', (
       tester,

@@ -1,7 +1,7 @@
 # agent_kit and the gallery
 
 `packages/agent_kit` is the Flutter widget package of the kit. It depends on
-`bb_ui` from [bb-ui](https://github.com/BubbleBuffer/bb-ui), pinned to bb-ui 0.9.1 (commit `012d9f2`, to be tagged `v0.9.1`)
+`bb_ui` from [bb-ui](https://github.com/BubbleBuffer/bb-ui), pinned to bb-ui 0.14.0 (tag `v0.14.0`)
 (primitives, which bring `bb_tokens`), and `agent_kit_core` (chat view
 models and the backend port). `apps/gallery` shows its widgets on
 `agent_kit_core`'s scripted fake backend. The look is the approved Scratch-skin
@@ -193,7 +193,7 @@ caught by `scripts/check-raw-colours.sh` (vendored from bb-ui `v0.7.1`; re-sync 
 when the pin moves) in the `raw-colours` CI job, which first runs
 `scripts/test-check-raw-colours.sh`, a failing-case test of the script.
 To change the palette, follow its
-[bb_tokens workflow](https://github.com/BubbleBuffer/bb-ui/blob/012d9f283b8378fb7197c6238e7068dfd3205c30/packages/bb_tokens/README.md),
+[bb_tokens workflow](https://github.com/BubbleBuffer/bb-ui/blob/v0.14.0/packages/bb_tokens/README.md),
 release that dependency and update both `bb_ui` Git pins here together. Agent
 CI then compares the existing agent goldens against the updated palette; it
 does not generate a local copy of the shared colours.
@@ -279,6 +279,19 @@ time.
 5. Add a crop of the specimen to `apps/gallery/test/component_shots_test.dart` (its type and position in the scene, see the file header), render it, and copy the PNGs to `docs/components/<folder>/shots/` as `<name>-light.png` and `<name>-dark.png`.
 6. Write the widget's sheet in `docs/components/<folder>/<Widget>.md` (copy a neighbour: demo, parameters, theme roles, size classes, accessibility, gallery and tests) and add it to the index in [README.md](README.md).
 7. Update the folder's `README.md` and the table above.
+
+## Intents inside the widgets
+
+bb_ui controls (buttons, menu and sheet rows, footer actions, value controls
+such as `SelectButton`) take an `Intent` and look it up through `Actions`; a
+control with no enabled Action draws disabled. The kit's widgets keep their
+plain callbacks (`onTap`, `onSelected`, `onStop`): inside, each widget defines
+small private Intents (a `ValueIntent` when it carries a payload, so equal
+payloads are one action), places an `Actions` with `IntentAction`s that call
+the callbacks, and gives an Action `enabled:` where the callback is optional.
+Popover menus use `PickIntent`. A host does not need any `Actions` of its own.
+`test/control_inventory_test.dart` runs bb_ui_testing's control inventory over
+the composer and an open outline card.
 
 ## Goldens and how to view the shots
 
