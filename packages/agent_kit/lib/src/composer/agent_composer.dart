@@ -652,7 +652,9 @@ class _AgentComposerState extends State<AgentComposer> {
           onSelected: widget.onModelChanged,
         ),
     ];
-    final actions = <Widget>[
+    // Stop fills its row where the actions wrap, and is as wide as its label
+    // in the one-line bar (a Row gives it no width to fill).
+    List<Widget> actionsFor({required bool expandStop}) => <Widget>[
       if (widget.running) ...[
         if (widget.showModeToggle)
           ComposerModeToggle(mode: _mode, onChanged: _setMode),
@@ -667,7 +669,7 @@ class _AgentComposerState extends State<AgentComposer> {
             key: widget.keys.stop,
             label: 'Stop',
             size: ControlSize.md,
-            expand: true,
+            expand: expandStop,
             intent: const _StopIntent(),
           ),
         ),
@@ -689,7 +691,7 @@ class _AgentComposerState extends State<AgentComposer> {
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: Space.sm,
-          children: actions,
+          children: actionsFor(expandStop: false),
         ),
       ],
     );
@@ -707,7 +709,7 @@ class _AgentComposerState extends State<AgentComposer> {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: Space.sm,
             runSpacing: Space.xxs,
-            children: actions,
+            children: actionsFor(expandStop: true),
           ),
         );
         if (picks.isEmpty) return trailing;
