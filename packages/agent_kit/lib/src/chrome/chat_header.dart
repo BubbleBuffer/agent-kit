@@ -186,14 +186,16 @@ class ChatHeader extends StatelessWidget {
     );
   }
 
-  void _openMenu(BuildContext buttonContext) {
-    showPopover<void>(
+  Future<void> _openMenu(BuildContext buttonContext) async {
+    // Each row picks its index; the popover completes with it and the item's
+    // callback runs once the menu is closed.
+    final picked = await showPopover<int>(
       buttonContext,
       globalRectOf(buttonContext),
       (menuContext) => MenuList(
         width: Widths.popover,
         children: [
-          for (final item in menuItems) ...[
+          for (final (i, item) in menuItems.indexed) ...[
             if (item.separatorBefore) const MenuSeparator(),
             MenuItem(
               label: item.label,
@@ -207,15 +209,13 @@ class ChatHeader extends StatelessWidget {
                           ? menuContext.colors.inlineCodeText
                           : menuContext.colors.iconPrimary,
                     ),
-              onTap: () {
-                Navigator.of(menuContext).pop();
-                item.onTap();
-              },
+              intent: PickIntent<int>(i),
             ),
           ],
         ],
       ),
     );
+    if (picked != null) menuItems[picked].onTap();
   }
 }
 

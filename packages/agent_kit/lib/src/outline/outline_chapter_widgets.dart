@@ -25,6 +25,31 @@ class OutlineAction {
   final VoidCallback onSelected;
 }
 
+class _OpenSectionIntent extends ValueIntent {
+  const _OpenSectionIntent(this.section);
+  final OutlineSection section;
+
+  @override
+  List<Object?> get props => [section.id];
+}
+
+class _RunActionIntent extends ValueIntent {
+  const _RunActionIntent(this.chapterId, this.index);
+  final String chapterId;
+  final int index;
+
+  @override
+  List<Object?> get props => [chapterId, index];
+}
+
+class _ToggleMessagesIntent extends ValueIntent {
+  const _ToggleMessagesIntent(this.chapterId);
+  final String chapterId;
+
+  @override
+  List<Object?> get props => [chapterId];
+}
+
 /// The chapter's colour: a small patch, as spaces use. Chapters and sections
 /// take colours in turn so neighbours differ.
 Color outlineColor(BuildContext context, int index) {
@@ -70,87 +95,104 @@ class OutlineChapterCard extends StatelessWidget {
     final ty = t.typeScale;
     final decision = chapter.decision;
     final gist = chapter.gist;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.xxs),
-      child: FoldableStackCard(
-        faceKey: ValueKey('outline-card-face-${chapter.id}'),
-        edge: color,
-        label: _chapterLabel(chapter, closed: true),
-        title: chapter.title,
-        titleMaxLines: 1,
-        stacked: true,
-        open: open,
-        onOpenChanged: onOpenChanged,
-        peek: decision != null
-            ? DecisionLine(decision, peek: true, color: c.textSecondary)
-            : gist == null
-            ? null
-            : Text(
-                gist,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                key: ValueKey('outline-card-gist-${chapter.id}'),
-                style: ts(ty.uiSmall, c.textSecondary),
-              ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (chapter.summary.isNotEmpty)
-              Text(chapter.summary, style: ts(ty.body, c.textPrimary)),
-            if (decision != null) ...[
-              const Gap(Space.sm),
-              DecisionLine(decision),
-            ],
-            if (chapter.sections.isNotEmpty) ...[
-              const Gap(Space.xxs),
-              MarkedList(
-                rows: [
-                  for (final (i, s) in chapter.sections.indexed)
-                    MarkedRow(
-                      key: ValueKey('outline-card-section-${s.id}'),
-                      onTap: () => onOpenSection(s),
-                      label: s.title,
-                      colour: outlineColor(context, i + 1),
-                    ),
-                ],
-              ),
-            ],
-          ],
+    return Actions(
+      actions: {
+        _OpenSectionIntent: IntentAction<_OpenSectionIntent>(
+          (i, _) => onOpenSection(i.section),
         ),
-        footer: (open) => Padding(
-          padding: const EdgeInsets.only(top: Space.sm),
-          // The count left, the actions right; the actions wrap under the
-          // count when the card is narrow.
-          child: SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: Space.xxs,
-              children: [
-                Text(
-                  outlineCountLine(chapter),
-                  style: ts(ty.uiSmall, c.textTertiary),
+        _RunActionIntent: IntentAction<_RunActionIntent>(
+          (i, _) => actions[i.index].onSelected(),
+        ),
+        _ToggleMessagesIntent: IntentAction<_ToggleMessagesIntent>(
+          (_, _) => onToggleMessages(),
+        ),
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.xxs),
+        child: FoldableStackCard(
+          faceKey: ValueKey('outline-card-face-${chapter.id}'),
+          edge: color,
+          label: _chapterLabel(chapter, closed: true),
+          title: chapter.title,
+          titleMaxLines: 1,
+          stacked: true,
+          open: open,
+          onOpenChanged: onOpenChanged,
+          peek: decision != null
+              ? DecisionLine(decision, peek: true, color: c.textSecondary)
+              : gist == null
+              ? null
+              : Text(
+                  gist,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  key: ValueKey('outline-card-gist-${chapter.id}'),
+                  style: ts(ty.uiSmall, c.textSecondary),
                 ),
-                Wrap(
-                  spacing: Space.xs,
-                  runSpacing: Space.xxs,
-                  children: [
-                    if (open)
-                      for (final (i, action) in actions.indexed)
-                        FooterAction(
-                          key: ValueKey('outline-card-action-${chapter.id}-$i'),
-                          label: action.label,
-                          onTap: action.onSelected,
-                        ),
-                    FooterAction(
-                      key: ValueKey('outline-card-show-${chapter.id}'),
-                      label: messagesShown ? 'Hide messages' : 'Show messages',
-                      onTap: onToggleMessages,
-                    ),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (chapter.summary.isNotEmpty)
+                Text(chapter.summary, style: ts(ty.body, c.textPrimary)),
+              if (decision != null) ...[
+                const Gap(Space.sm),
+                DecisionLine(decision),
+              ],
+              if (chapter.sections.isNotEmpty) ...[
+                const Gap(Space.xxs),
+                MarkedList(
+                  rows: [
+                    for (final (i, s) in chapter.sections.indexed)
+                      MarkedRow(
+                        key: ValueKey('outline-card-section-${s.id}'),
+                        intent: _OpenSectionIntent(s),
+                        label: s.title,
+                        colour: outlineColor(context, i + 1),
+                      ),
                   ],
                 ),
               ],
+            ],
+          ),
+          footer: (open) => Padding(
+            padding: const EdgeInsets.only(top: Space.sm),
+            // The count left, the actions right; the actions wrap under the
+            // count when the card is narrow.
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: Space.xxs,
+                children: [
+                  Text(
+                    outlineCountLine(chapter),
+                    style: ts(ty.uiSmall, c.textTertiary),
+                  ),
+                  Wrap(
+                    spacing: Space.xs,
+                    runSpacing: Space.xxs,
+                    children: [
+                      if (open)
+                        for (final (i, action) in actions.indexed)
+                          FooterAction(
+                            key: ValueKey(
+                              'outline-card-action-${chapter.id}-$i',
+                            ),
+                            label: action.label,
+                            intent: _RunActionIntent(chapter.id, i),
+                          ),
+                      FooterAction(
+                        key: ValueKey('outline-card-show-${chapter.id}'),
+                        label: messagesShown
+                            ? 'Hide messages'
+                            : 'Show messages',
+                        intent: _ToggleMessagesIntent(chapter.id),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

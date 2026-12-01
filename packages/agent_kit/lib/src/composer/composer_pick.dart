@@ -71,7 +71,7 @@ class ComposerPick extends StatelessWidget {
                         ),
                       ),
                     ),
-              onTap: () => Navigator.of(menu).pop(c),
+              intent: PickIntent<KitChoice>(c),
             ),
         ],
       ),
