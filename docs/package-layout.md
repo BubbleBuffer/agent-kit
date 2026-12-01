@@ -109,9 +109,8 @@ The kit moves to bb-ui `v0.14.0` (pinned by tag). bb-ui 0.12 controls take an
 `Intent` instead of a callback; the kit's public API and callbacks are
 unchanged, and each widget answers its own intents internally (see "Intents
 inside the widgets" in [agent-kit.md](agent-kit.md)). The goldens are
-re-rendered for bb-ui's own changes (quiet status pills on dark surfaces and
-the gallery's composer height). `bb_ui_testing` is a dev dependency of
-`agent_kit`, with a control-inventory test.
+unchanged. `bb_ui_testing` is a dev dependency of `agent_kit`, with a
+control-inventory test.
 
 ### 0.21.1
 
