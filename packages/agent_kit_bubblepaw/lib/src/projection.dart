@@ -94,7 +94,10 @@ final class BubblePawProjection {
       final content = _string(message, 'content');
       switch (message['role']) {
         case 'user':
-          items.add(UserMessage(id: id, text: content, at: at));
+          // Host-generated messages are not the user's words.
+          if (message['origin'] != 'generated') {
+            items.add(UserMessage(id: id, text: content, at: at));
+          }
         case 'assistant':
           if (content.isNotEmpty) {
             items.add(AssistantMessage(id: id, markdown: content, at: at));

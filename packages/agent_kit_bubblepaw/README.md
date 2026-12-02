@@ -39,7 +39,7 @@ in `backend.features` without inventing support for them.
 | Kit port | BubblePaw stdio | Support |
 |---|---|---|
 | `listChats` | `session.list` | Partial: with feature `session.list.pagination` pages of 100 by `next_cursor`; otherwise every chat, newest first; the title query filters the returned page; list metadata has no run status |
-| `loadChat` | `session.state`, `approval.list` | Yes: canonical messages, tools, runs, queue, todo, question, usage |
+| `loadChat` | `session.state`, `approval.list` | Yes: canonical messages (host-generated user messages, `origin: generated`, leave no row), tools, runs, queue, todo, question, usage |
 | `events` | `event`, `events.after`, `events.gap` | Yes, snapshot recovery described below |
 | `createChat` | `session.open` | Yes, host-bound workspace |
 | `send` | `run.start`, then `run.follow_up` only on busy | Partial: text only; reference attachments are rejected before sending |
@@ -131,7 +131,7 @@ return from `context.events`, in time order.
 
 **Children.** A parent's children are its `session.list` entries with a matching
 `parent_session_id`; each child's `session.state` gives the crew entry: the task
-is its first user message, a finished run reads as done with the last reply as
+is its first user message that is not host-generated, a finished run reads as done with the last reply as
 the result, an interrupted run as cancelled, and a pending question as waiting
 for an answer. The three child events do not carry the task or result, so each
 marks its child stale and refreshes; the stream then publishes `ChildSpawned`,
