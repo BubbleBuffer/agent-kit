@@ -426,7 +426,10 @@ ChildAgent childAgent(Wire state) {
   var toolCalls = 0;
   for (final message in messages) {
     final content = _string(message, 'content');
-    if (message['role'] == 'user' && task == null && content.isNotEmpty) {
+    if (message['role'] == 'user' &&
+        message['origin'] != 'generated' &&
+        task == null &&
+        content.isNotEmpty) {
       task = content;
     } else if (message['role'] == 'assistant') {
       toolCalls += _maps(message['tool_calls']).length;

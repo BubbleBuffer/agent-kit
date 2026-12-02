@@ -162,6 +162,31 @@ void main() {
     expect(snapshot.jobs, isEmpty);
   });
 
+  test('host-generated user messages leave no transcript row', () {
+    final input = state()
+      ..['messages'] = [
+        {
+          'id': 'message-generated',
+          'role': 'user',
+          'origin': 'generated',
+          'content': '<harness kind="runtime_inventory">example</harness>',
+          'created_at': '2026-01-02T03:00:00Z',
+        },
+        {
+          'id': 'message-typed',
+          'role': 'user',
+          'origin': 'typed',
+          'content': 'Example question',
+          'created_at': '2026-01-02T03:00:01Z',
+        },
+      ];
+    final snapshot = BubblePawProjection().snapshot(
+      input,
+      workspaceDirectory: '/example',
+    );
+    expect(snapshot.items.whereType<UserMessage>().single.id, 'message-typed');
+  });
+
   test('all main host events reduce without losing terminal subevents', () {
     final projection = BubblePawProjection();
     var snapshot = projection.snapshot(state(), workspaceDirectory: '/example');
