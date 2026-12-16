@@ -739,8 +739,9 @@ void main() {
 
         for (final h in [300.0, 900.0, 300.0]) {
           tester.view.physicalSize = Size(412, h);
+          // The focused field scrolls itself into view (animated).
           for (var i = 0; i < 4; i++) {
-            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 250));
           }
           expect(tester.takeException(), isNull, reason: '$h');
           expect(text(), 'half typed', reason: '$h');
