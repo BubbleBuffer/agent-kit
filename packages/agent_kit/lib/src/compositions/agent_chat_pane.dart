@@ -1010,7 +1010,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
       children: [
         if (cards.isNotEmpty)
           Flexible(
-            flex: 3,
+            flex: 5,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
