@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:agent_kit_core/agent_kit_core.dart';
 
+import 'wire_text.dart';
+
 /// Projects the pinned BubblePaw stdio session API into kit values.
 ///
 /// Kit sequences reserve sixteen positions per host sequence. Snapshots use
@@ -91,7 +93,7 @@ final class BubblePawProjection {
     for (final message in _maps(state['messages'])) {
       final id = _string(message, 'id');
       final at = _time(message['created_at']);
-      final content = _string(message, 'content');
+      final content = wireContent(message['content']);
       switch (message['role']) {
         case 'user':
           // Host-generated messages are not the user's words.
@@ -438,7 +440,7 @@ final class BubblePawProjection {
                 : result['is_error'] == true
                 ? WorkState.failed
                 : WorkState.done,
-            output: ToolOutput(text: _string(result, 'content')),
+            output: ToolOutput(text: wireContent(result['content'])),
           ),
         ];
       case 'approval_requested':

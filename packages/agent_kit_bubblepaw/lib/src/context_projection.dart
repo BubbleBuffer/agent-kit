@@ -1,5 +1,7 @@
 import 'package:agent_kit_core/agent_kit_core.dart';
 
+import 'wire_text.dart';
+
 /// Projects BubblePaw-Core v0.3.0's context reads and child sessions into kit
 /// values.
 ///
@@ -387,7 +389,7 @@ HistoryRole _role(Object? role) => switch (role) {
 };
 
 String _preview(Wire message) {
-  var text = _string(message, 'content');
+  var text = wireContent(message['content']);
   if (text.trim().isEmpty) {
     final calls = [
       for (final call in _maps(message['tool_calls'])) _string(call, 'name'),
@@ -425,7 +427,7 @@ ChildAgent childAgent(Wire state) {
   String? reply;
   var toolCalls = 0;
   for (final message in messages) {
-    final content = _string(message, 'content');
+    final content = wireContent(message['content']);
     if (message['role'] == 'user' &&
         message['origin'] != 'generated' &&
         task == null &&
