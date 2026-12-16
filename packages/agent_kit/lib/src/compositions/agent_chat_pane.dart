@@ -837,29 +837,36 @@ class _AgentChatPaneState extends State<AgentChatPane> {
             padding: m.listPadding,
             trailing: trailing,
           );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: snap.stale
-              ? Opacity(opacity: Alpha.muted, child: transcript)
-              : transcript,
-        ),
-        Padding(
-          padding: m.dockPadding,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: contentWidth + 2 * m.dockGutter,
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: m.dockGutter),
-                child: _dock(context, t, snap, running),
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: snap.stale
+                ? Opacity(opacity: Alpha.muted, child: transcript)
+                : transcript,
+          ),
+          // The dock may take the whole pane, no more: a short pane (a phone
+          // with the keyboard open) scrolls the cards instead of overflowing.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight),
+            child: Padding(
+              padding: m.dockPadding,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: contentWidth + 2 * m.dockGutter,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: m.dockGutter),
+                    child: _dock(context, t, snap, running),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -904,12 +911,12 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     final models = _caps.has(KitCapability.models)
         ? _withCurrent(_models, snap.model)
         : const <KitChoice>[];
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < approvals.length; i++) ...[
-          ApprovalBar(
+    // The cards share what height is left above the composer, each
+    // scrolling its own body; the composer keeps its size.
+    final cards = <Widget>[
+      for (var i = 0; i < approvals.length; i++) ...[
+        Flexible(
+          child: ApprovalBar(
             key: ValueKey('approval-${approvals[i].id}'),
             approval: approvals[i],
             now: widget.now,
@@ -925,10 +932,12 @@ class _AgentChatPaneState extends State<AgentChatPane> {
               _run(() => backend.decideApproval(id, approvals[i].id, decision));
             },
           ),
-          const Gap(Space.sm),
-        ],
-        if (question != null) ...[
-          QuestionPrompt(
+        ),
+        const Gap(Space.sm),
+      ],
+      if (question != null) ...[
+        Flexible(
+          child: QuestionPrompt(
             key: ValueKey('question-${question.id}'),
             question: question,
             now: widget.now,
@@ -937,32 +946,46 @@ class _AgentChatPaneState extends State<AgentChatPane> {
             onAnswer: (answers) =>
                 _run(() => backend.answerQuestion(id, question.id, answers)),
           ),
-          const Gap(Space.sm),
-        ],
-        for (final input in snap.queue) ...[
-          QueuedRow(
-            key: ValueKey('queued-${input.id}'),
-            input: input,
-            hideUnavailable: true,
-            onSendNow: _caps.has(KitCapability.sendQueuedNow)
-                ? (i) => _run(() => backend.sendQueuedNow(id, i.id))
-                : null,
-            onEdit: _caps.has(KitCapability.queueEdit)
-                ? (i, text) => _run(() => backend.editQueued(id, i.id, text))
-                : null,
-            onRemove: _caps.has(KitCapability.queueEdit)
-                ? (i) => _run(() => backend.removeQueued(id, i.id))
-                : null,
+        ),
+        const Gap(Space.sm),
+      ],
+      for (final input in snap.queue) ...[
+        QueuedRow(
+          key: ValueKey('queued-${input.id}'),
+          input: input,
+          hideUnavailable: true,
+          onSendNow: _caps.has(KitCapability.sendQueuedNow)
+              ? (i) => _run(() => backend.sendQueuedNow(id, i.id))
+              : null,
+          onEdit: _caps.has(KitCapability.queueEdit)
+              ? (i, text) => _run(() => backend.editQueued(id, i.id, text))
+              : null,
+          onRemove: _caps.has(KitCapability.queueEdit)
+              ? (i) => _run(() => backend.removeQueued(id, i.id))
+              : null,
+        ),
+        const Gap(Space.sm),
+      ],
+      if (_error != null) ...[
+        _ErrorLine(
+          message: _error!,
+          onDismiss: () => setState(() => _error = null),
+        ),
+        const Gap(Space.sm),
+      ],
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (cards.isNotEmpty)
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: cards,
+            ),
           ),
-          const Gap(Space.sm),
-        ],
-        if (_error != null) ...[
-          _ErrorLine(
-            message: _error!,
-            onDismiss: () => setState(() => _error = null),
-          ),
-          const Gap(Space.sm),
-        ],
         _composer(context, snap, running, models, profiles),
       ],
     );

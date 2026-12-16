@@ -15,6 +15,8 @@ import 'package:agent_kit/agent_kit.dart';
 
 *Phone (scene C at 390 px). The shot shows the whole workbench at phone width, not the pane alone. The rail is behind the "Sessions" menu button at top left. The chat pane is the sheet: the crew strip under the header, the transcript, then the dock with the approval bar, the queued row and the composer. The gallery builds it with `AgentWorkbench`.*
 
+The dock never takes more than the pane's height. In a short pane (a phone with the keyboard open) the approval and question cards scroll their own body, and their buttons (Approve, For session, Deny; Skip, Back, Answer) stay pinned and reachable. At full height nothing changes.
+
 ## Parameters
 
 | Parameter | Type | Notes |
