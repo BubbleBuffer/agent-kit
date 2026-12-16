@@ -949,6 +949,8 @@ class _AgentChatPaneState extends State<AgentChatPane> {
         ),
         const Gap(Space.sm),
       ],
+    ];
+    final extras = <Widget>[
       for (final input in snap.queue) ...[
         QueuedRow(
           key: ValueKey('queued-${input.id}'),
@@ -980,10 +982,22 @@ class _AgentChatPaneState extends State<AgentChatPane> {
       children: [
         if (cards.isNotEmpty)
           Flexible(
+            flex: 3,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: cards,
+            ),
+          ),
+        if (extras.isNotEmpty)
+          Flexible(
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: extras,
+              ),
             ),
           ),
         _composer(context, snap, running, models, profiles),
