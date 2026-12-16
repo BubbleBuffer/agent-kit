@@ -738,7 +738,7 @@ void main() {
         String text() => tester.widget<EditableText>(field).controller.text;
         expect(focused(), isTrue);
 
-        for (final h in [300.0, 900.0, 300.0]) {
+        for (final h in [360.0, 900.0, 360.0]) {
           // The keyboard is an inset change as well as a smaller pane; the
           // focused field reacts to the inset.
           tester.view.physicalSize = Size(412, h);

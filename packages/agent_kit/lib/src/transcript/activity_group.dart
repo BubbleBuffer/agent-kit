@@ -6,6 +6,7 @@
 // reasoning text when the backend sends it.
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:agent_kit_core/agent_kit_core.dart'
     show
@@ -312,43 +313,54 @@ class EvidenceRow extends StatelessWidget {
               padding: EdgeInsets.symmetric(
                 vertical: (rowHeight - lineHeight) / 2,
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: _chevronSlot,
-                    height: lineHeight,
-                    child: expandable && tap != null
-                        ? Align(
-                            alignment: Alignment.centerLeft,
-                            child: DisclosureChevron(
-                              open: open,
-                              size: IconSize.xs,
-                            ),
-                          )
-                        : null,
-                  ),
-                  SizedBox(
-                    width: verbWidth,
-                    child: Text(
-                      spec.verb,
-                      maxLines: 1,
-                      style: monoStyle(t.typeScale.codeSmall, t.faint),
+              child: LayoutBuilder(
+                builder: (context, box) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: _chevronSlot,
+                      height: lineHeight,
+                      child: expandable && tap != null
+                          ? Align(
+                              alignment: Alignment.centerLeft,
+                              child: DisclosureChevron(
+                                open: open,
+                                size: IconSize.xs,
+                              ),
+                            )
+                          : null,
                     ),
-                  ),
-                  const Gap(Space.sm),
-                  Expanded(
-                    child: Text(
-                      spec.target,
-                      maxLines: showWhole ? null : 1,
-                      overflow: showWhole
-                          ? TextOverflow.visible
-                          : TextOverflow.ellipsis,
-                      style: targetStyle,
+                    // The verb keeps its whole name (a tool's own name can be
+                    // long); the target gives way to it.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: verbWidth,
+                        maxWidth: math.max(
+                          verbWidth,
+                          box.maxWidth * KitSizes.activityVerbShare,
+                        ),
+                      ),
+                      child: Text(
+                        spec.verb,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: monoStyle(t.typeScale.codeSmall, t.faint),
+                      ),
                     ),
-                  ),
-                  if (meta != null) ...[const Gap(Space.sm), meta],
-                ],
+                    const Gap(Space.sm),
+                    Expanded(
+                      child: Text(
+                        spec.target,
+                        maxLines: showWhole ? null : 1,
+                        overflow: showWhole
+                            ? TextOverflow.visible
+                            : TextOverflow.ellipsis,
+                        style: targetStyle,
+                      ),
+                    ),
+                    if (meta != null) ...[const Gap(Space.sm), meta],
+                  ],
+                ),
               ),
             ),
           ),

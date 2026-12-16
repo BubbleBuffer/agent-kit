@@ -262,12 +262,9 @@ class _ApprovalBarState extends State<ApprovalBar> {
           // A short pane scrolls the request; the actions stay in reach.
           Flexible(child: _Scroll(child: what)),
           const Gap(Space.sm),
-          Row(
-            spacing: Space.sm,
-            children: [
-              for (final action in actions) Expanded(child: _Stretch(action)),
-            ],
-          ),
+          // Every label shows whole: equal thirds when they fit, else each at its
+          // own width, wrapping when a row is full.
+          _ActionRow(spacing: Space.sm, children: actions),
         ],
       );
     }
@@ -320,7 +317,12 @@ class _ApprovalBarState extends State<ApprovalBar> {
     final buttons = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        KitButton(label: 'Back', kind: KitButtonKind.quiet, onTap: _back),
+        KitButton(
+          label: 'Back',
+          kind: KitButtonKind.quiet,
+          height: isTouch(t) ? ControlSize.xxl : null,
+          onTap: _back,
+        ),
         const Gap(Space.sm),
         KitButton(
           label: 'Deny',
@@ -398,17 +400,6 @@ class _Scroll extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       SingleChildScrollView(primary: false, child: child);
-}
-
-/// Gives a button the full width its parent allows.
-class _Stretch extends StatelessWidget {
-  const _Stretch(this.child);
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      SizedBox(width: double.infinity, child: child);
 }
 
 /// The two lines on the left: pill and age, then the action.
@@ -512,6 +503,7 @@ class _WhatState extends State<_What> {
                   KitButton(
                     label: 'Review diff',
                     kind: KitButtonKind.quiet,
+                    height: isTouch(t) ? ControlSize.xxl : null,
                     onTap: onReview,
                   ),
                 ],
@@ -520,6 +512,7 @@ class _WhatState extends State<_What> {
                   KitButton(
                     label: _details ? 'Hide details' : 'Details',
                     kind: KitButtonKind.quiet,
+                    height: isTouch(t) ? ControlSize.xxl : null,
                     onTap: () => setState(() => _details = !_details),
                   ),
                 ],
@@ -682,6 +675,149 @@ class _RenderWrapActs extends RenderBox
 }
 
 class _ActsParentData extends ContainerBoxParentData<RenderBox> {}
+
+/// The compact bar's buttons: three equal thirds of the row when every label
+/// fits in one, else each button at its own width spread to fill its row, and
+/// a row that is full wraps to the next line. No label is ever cut.
+class _ActionRow extends MultiChildRenderObjectWidget {
+  const _ActionRow({required this.spacing, required super.children});
+
+  final double spacing;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderActionRow(spacing);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderActionRow renderObject) {
+    renderObject.spacing = spacing;
+  }
+}
+
+typedef _RowPlan = ({Size size, List<Rect> slots});
+
+class _RenderActionRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<
+          RenderBox,
+          ContainerBoxParentData<RenderBox>
+        >,
+        RenderBoxContainerDefaultsMixin<
+          RenderBox,
+          ContainerBoxParentData<RenderBox>
+        > {
+  _RenderActionRow(this._spacing);
+
+  double _spacing;
+  set spacing(double value) {
+    if (value == _spacing) return;
+    _spacing = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! ContainerBoxParentData<RenderBox>) {
+      child.parentData = _ActsParentData();
+    }
+  }
+
+  List<RenderBox> get _kids => [
+    for (var c = firstChild; c != null; c = childAfter(c)) c,
+  ];
+
+  _RowPlan _plan(BoxConstraints c, ChildLayouter layout) {
+    final kids = _kids;
+    if (kids.isEmpty) return (size: c.constrain(Size.zero), slots: const []);
+    final natural = [
+      for (final k in kids)
+        layout(k, BoxConstraints(maxWidth: c.maxWidth)).width,
+    ];
+    final s = _spacing;
+    final width = c.hasBoundedWidth
+        ? c.maxWidth
+        : natural.fold<double>(0, (a, b) => a + b) + s * (kids.length - 1);
+    final widest = natural.fold<double>(0, (a, b) => a > b ? a : b);
+    // Rows of indexes and the width of each button.
+    final rows = <List<int>>[];
+    final widths = List<double>.filled(kids.length, 0);
+    if (kids.length * widest + (kids.length - 1) * s <= width) {
+      rows.add([for (var i = 0; i < kids.length; i++) i]);
+      for (var i = 0; i < kids.length; i++) {
+        widths[i] = (width - (kids.length - 1) * s) / kids.length;
+      }
+    } else {
+      var used = 0.0;
+      for (var i = 0; i < kids.length; i++) {
+        if (rows.isEmpty || used + s + natural[i] > width) {
+          rows.add([]);
+          used = natural[i];
+        } else {
+          used += s + natural[i];
+        }
+        rows.last.add(i);
+      }
+      for (final row in rows) {
+        final sum = row.fold<double>(0, (a, i) => a + natural[i]);
+        final extra = (width - sum - (row.length - 1) * s) / row.length;
+        for (final i in row) {
+          widths[i] = natural[i] + extra;
+        }
+      }
+    }
+    final slots = List<Rect>.filled(kids.length, Rect.zero);
+    var y = 0.0;
+    for (final row in rows) {
+      var x = 0.0;
+      final heights = [
+        for (final i in row)
+          layout(kids[i], BoxConstraints.tightFor(width: widths[i])).height,
+      ];
+      final rowH = heights.fold<double>(0, (a, b) => a > b ? a : b);
+      for (final (n, i) in row.indexed) {
+        slots[i] = Rect.fromLTWH(
+          x,
+          y + (rowH - heights[n]) / 2,
+          widths[i],
+          heights[n],
+        );
+        x += widths[i] + s;
+      }
+      y += rowH + s;
+    }
+    return (size: c.constrain(Size(width, y - s)), slots: slots);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _plan(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  void performLayout() {
+    final plan = _plan(constraints, ChildLayoutHelper.layoutChild);
+    for (final (i, k) in _kids.indexed) {
+      (k.parentData! as ContainerBoxParentData<RenderBox>).offset =
+          plan.slots[i].topLeft;
+    }
+    size = plan.size;
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      getDryLayout(BoxConstraints(maxWidth: width)).height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      getDryLayout(BoxConstraints(maxWidth: width)).height;
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+}
 
 /// The arguments for the details view: JSON indented, anything else as it is;
 /// null when the request carries none.

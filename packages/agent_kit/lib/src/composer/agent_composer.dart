@@ -24,6 +24,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
+import 'composer_parts.dart' show TouchArea;
 import 'composer_pick.dart';
 import 'mention_source.dart';
 
@@ -652,29 +653,33 @@ class _AgentComposerState extends State<AgentComposer> {
           onSelected: widget.onModelChanged,
         ),
     ];
-    // Stop fills its row where the actions wrap, and is as wide as its label
-    // in the one-line bar (a Row gives it no width to fill).
-    List<Widget> actionsFor({required bool expandStop}) => <Widget>[
+    // On touch each control keeps its drawn height and gets a 48 dp touch
+    // area, so the row stays calm and the targets never overlap.
+    final touchHeight = context.bb.touch ? ControlSize.xxl.height : 0.0;
+    Widget touchArea(Widget child) =>
+        TouchArea(minHeight: touchHeight, child: child);
+    final actions = <Widget>[
       if (widget.running) ...[
         if (widget.showModeToggle)
-          ComposerModeToggle(mode: _mode, onChanged: _setMode),
-        Semantics(
-          container: true,
-          excludeSemantics: true,
-          button: true,
-          enabled: widget.onStop != null,
-          label: 'Stop',
-          onTap: widget.onStop,
-          child: SecondaryButton(
-            key: widget.keys.stop,
+          touchArea(ComposerModeToggle(mode: _mode, onChanged: _setMode)),
+        touchArea(
+          Semantics(
+            container: true,
+            excludeSemantics: true,
+            button: true,
+            enabled: widget.onStop != null,
             label: 'Stop',
-            size: ControlSize.md,
-            expand: expandStop,
-            intent: const _StopIntent(),
+            onTap: widget.onStop,
+            child: SecondaryButton(
+              key: widget.keys.stop,
+              label: 'Stop',
+              size: ControlSize.md,
+              intent: const _StopIntent(),
+            ),
           ),
         ),
       ],
-      send,
+      touchArea(send),
     ];
     Widget buttons() => Row(
       children: [
@@ -691,7 +696,7 @@ class _AgentComposerState extends State<AgentComposer> {
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: Space.sm,
-          children: actionsFor(expandStop: false),
+          children: actions,
         ),
       ],
     );
@@ -701,15 +706,14 @@ class _AgentComposerState extends State<AgentComposer> {
             constraints.hasBoundedWidth &&
             SizeClass.forWidth(constraints.maxWidth).isCompact;
         if (!compact && picks.isNotEmpty) return buttons();
-        // The actions keep to the right and wrap when the text is large.
+        // The actions keep to the right, on one row when they fit.
         final trailing = Align(
           alignment: Alignment.centerRight,
           child: Wrap(
             alignment: WrapAlignment.end,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: Space.sm,
-            runSpacing: Space.xxs,
-            children: actionsFor(expandStop: true),
+            children: actions,
           ),
         );
         if (picks.isEmpty) return trailing;
@@ -869,6 +873,14 @@ class _Field extends StatelessWidget {
   }
 }
 
+class _SetModeIntent extends ValueIntent {
+  const _SetModeIntent(this.mode);
+  final ComposerMode mode;
+
+  @override
+  List<Object?> get props => [mode];
+}
+
 /// The Steer/Queue switch (`.seg`).
 class ComposerModeToggle extends StatelessWidget {
   /// Creates the switch.
@@ -884,6 +896,8 @@ class ComposerModeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bb;
+    // By touch the switch is bb-ui's Segmented, which draws it for a finger.
+    if (t.touch) return _touch();
     return Semantics(
       container: true,
       label: 'While running',
@@ -905,6 +919,26 @@ class ComposerModeToggle extends StatelessWidget {
       ),
     );
   }
+
+  Widget _touch() => Semantics(
+    container: true,
+    label: 'While running',
+    child: Actions(
+      actions: {
+        _SetModeIntent: IntentAction<_SetModeIntent>(
+          (i, _) => onChanged(i.mode),
+        ),
+      },
+      child: Segmented<ComposerMode>(
+        value: mode,
+        intent: _SetModeIntent.new,
+        options: const [
+          SegmentOption(value: ComposerMode.steer, label: 'Steer'),
+          SegmentOption(value: ComposerMode.queue, label: 'Queue'),
+        ],
+      ),
+    ),
+  );
 
   Widget _segment(BbTheme t, String label, ComposerMode value) {
     final on = mode == value;

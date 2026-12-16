@@ -225,6 +225,20 @@ Widget _rows() => _Sheet([
   ),
 ]);
 
+/// Tools with their own names and bare arguments, the way a phone shows them:
+/// one row open, the rest closed.
+Widget _tools() => _Sheet([
+  (
+    null,
+    ActivityGroupView(
+      toolNamesGroup(),
+      initiallyOpen: true,
+      initiallyOpenRow: 'n1',
+      onOpenChild: (_) {},
+    ),
+  ),
+]);
+
 void main() {
   const heights = {
     ('turn', 390): 2120.0,
@@ -258,5 +272,23 @@ void main() {
         });
       }
     }
+  }
+
+  // Tool names and arguments matter on a phone only.
+  for (final brightness in Brightness.values) {
+    final name = 'transcript_tools_390_${brightness.name}';
+    testWidgets(name, (tester) async {
+      await pumpTranscript(
+        tester,
+        _tools(),
+        brightness: brightness,
+        width: 390,
+        height: 460,
+      );
+      await expectLater(
+        find.byType(WidgetsApp),
+        matchesGoldenFile('../goldens/$name.png'),
+      );
+    });
   }
 }

@@ -10,6 +10,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:bb_ui/bb_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -56,10 +57,81 @@ abstract final class ComposerGlyphs {
 /// Whether the user points by touch: touch controls, no key hints.
 bool isTouch(BbTheme t) => t.touch;
 
-/// The height of the agent's buttons (`--ctl-h`: 32 with a pointer, bb-ui's
-/// touch control height by touch).
+/// The height of the agent's buttons (`--ctl-h`: 32 with a pointer, 48 by
+/// touch: bb-ui's mobile control, the smallest comfortable touch target).
 double controlHeight(BbTheme t) =>
-    isTouch(t) ? t.metrics.control.height : t.layout.controlHeight;
+    isTouch(t) ? ControlSize.xxl.height : t.layout.controlHeight;
+
+/// Gives [child] a touch area at least [minHeight] tall: the child keeps its
+/// drawn size and sits in the middle, and a tap in the space around it
+/// reaches the child. Neighbours in a row or a wrap stack their areas without
+/// overlap, since each one's layout box is the area.
+class TouchArea extends SingleChildRenderObjectWidget {
+  const TouchArea({super.key, required this.minHeight, super.child});
+
+  final double minHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTouchArea(minHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderTouchArea).minHeight = minHeight;
+}
+
+class _RenderTouchArea extends RenderShiftedBox {
+  _RenderTouchArea(this._minHeight) : super(null);
+
+  double _minHeight;
+  set minHeight(double value) {
+    if (value == _minHeight) return;
+    _minHeight = value;
+    markNeedsLayout();
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final size = child?.getDryLayout(constraints.loosen()) ?? Size.zero;
+    return constraints.constrain(
+      Size(size.width, size.height < _minHeight ? _minHeight : size.height),
+    );
+  }
+
+  @override
+  void performLayout() {
+    final c = child;
+    if (c == null) {
+      size = constraints.constrain(Size.zero);
+      return;
+    }
+    c.layout(constraints.loosen(), parentUsesSize: true);
+    size = constraints.constrain(
+      Size(
+        c.size.width,
+        c.size.height < _minHeight ? _minHeight : c.size.height,
+      ),
+    );
+    (c.parentData! as BoxParentData).offset = Offset(
+      0,
+      (size.height - c.size.height) / 2,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final c = child;
+    if (c == null) return false;
+    final top = (c.parentData! as BoxParentData).offset.dy;
+    // A tap above or below the child lands on its nearest edge.
+    final y = position.dy.clamp(top, top + c.size.height - 0.01);
+    return result.addWithPaintOffset(
+      offset: Offset(0, top),
+      position: Offset(position.dx, y),
+      hitTest: (result, local) => c.hitTest(result, position: local),
+    );
+  }
+}
 
 /// A shortcut hint: a small outlined mono label (`.kc`).
 class KeyCap extends StatelessWidget {

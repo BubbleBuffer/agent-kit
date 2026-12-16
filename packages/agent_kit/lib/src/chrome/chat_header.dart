@@ -4,7 +4,10 @@
 // and the meter's label together, as the mockup does when compact; the title
 // and branch truncate before that.
 
-import 'package:agent_kit_core/agent_kit_core.dart' show ChatSummary, Usage;
+import 'dart:math' as math;
+
+import 'package:agent_kit_core/agent_kit_core.dart'
+    show ChatStatus, ChatSummary, Usage;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -86,6 +89,13 @@ class ChatHeader extends StatelessWidget {
             constraints.maxWidth < SizeClass.mediumWidth;
         final gap = narrow ? Space.xs : Space.sm;
         final fraction = usage?.contextFraction;
+        Widget meter(bool label) => ContextMeter(
+          fraction: fraction!,
+          contextTokens: usage?.contextTokens,
+          contextLimit: usage?.contextLimit,
+          showLabel: label,
+          onTap: onOpenContext,
+        );
         return DecoratedBox(
           decoration: BoxDecoration(
             border: Border(
@@ -104,56 +114,58 @@ class ChatHeader extends StatelessWidget {
                 children: [
                   RailShowButton(gap: gap, size: button),
                   Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, title) => Row(
-                        children: [
-                          if (!narrow) ...[const _Tile(), Gap(gap)],
-                          Flexible(
-                            child: Text(
-                              chat.title,
-                              style: ts(
-                                theme.typeScale.ui,
-                                theme.ink,
-                                weight: Weight.strong,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                    child: narrow
+                        ? _NarrowTitle(
+                            chat: chat,
+                            statusDetail: statusDetail,
+                            gap: gap,
+                            meter: fraction == null ? null : meter(false),
+                          )
+                        : LayoutBuilder(
+                            builder: (context, title) => Row(
+                              children: [
+                                const _Tile(),
+                                Gap(gap),
+                                Flexible(
+                                  child: Text(
+                                    chat.title,
+                                    style: ts(
+                                      theme.typeScale.ui,
+                                      theme.ink,
+                                      weight: Weight.strong,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Gap(gap),
+                                // The pill gives way (ellipsis) only when the
+                                // title has no room left at all.
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth:
+                                        title.maxWidth *
+                                        KitSizes.headerPillShare,
+                                  ),
+                                  child: StatusMark.pill(
+                                    chat.status,
+                                    detail: statusDetail,
+                                  ),
+                                ),
+                                if (branch != null) ...[
+                                  Gap(gap),
+                                  Flexible(
+                                    child: _Branch(
+                                      branch: branch!,
+                                      worktree: worktree,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                          Gap(gap),
-                          // The pill gives way (ellipsis) only when the title
-                          // has no room left at all.
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth:
-                                  title.maxWidth * KitSizes.headerPillShare,
-                            ),
-                            child: StatusMark.pill(
-                              chat.status,
-                              detail: statusDetail,
-                            ),
-                          ),
-                          if (!narrow && branch != null) ...[
-                            Gap(gap),
-                            Flexible(
-                              child: _Branch(
-                                branch: branch!,
-                                worktree: worktree,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
                   ),
-                  if (fraction != null)
-                    ContextMeter(
-                      fraction: fraction,
-                      contextTokens: usage?.contextTokens,
-                      contextLimit: usage?.contextLimit,
-                      showLabel: !narrow,
-                      onTap: onOpenContext,
-                    ),
+                  if (!narrow && fraction != null) meter(true),
                   if (onToggleWorkspace != null)
                     ChromeIconButton(
                       glyphLayoutPanelLeft,
@@ -378,4 +390,118 @@ class ContextMeter extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The title, status and context bar of a narrow header, in this order of
+/// give: the bar goes first (when the title and the whole status fit without
+/// it, both show whole); then the title ellipsizes, while "Waiting for you"
+/// and "Failed" keep their label and the other states shrink to their mark
+/// (the square, the check, the ring), never to a bare dot. The tooltip and
+/// the semantics keep the whole status.
+class _NarrowTitle extends StatelessWidget {
+  const _NarrowTitle({
+    required this.chat,
+    required this.statusDetail,
+    required this.gap,
+    required this.meter,
+  });
+
+  final ChatSummary chat;
+  final String? statusDetail;
+  final double gap;
+
+  /// The context bar, or null when the chat has no usage yet.
+  final Widget? meter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.bb;
+    final scaler = MediaQuery.textScalerOf(context);
+    final titleStyle = ts(theme.typeScale.ui, theme.ink, weight: Weight.strong);
+    final pillStyle = ts(
+      theme.typeScale.uiSmall,
+      theme.ink,
+      weight: Weight.strong,
+    );
+    double textWidth(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      return painter.width;
+    }
+
+    final keepsLabel =
+        chat.status == ChatStatus.needsYou || chat.status == ChatStatus.failed;
+    final label = statusLabel(chat.status);
+    final whole = statusDetail == null ? label : '$label · $statusDetail';
+    // What a pill takes besides its text: the "needs you" pill its padding and
+    // hairline, the others their icon and its gap (measured high).
+    double pillWidth(String text) =>
+        textWidth(text, pillStyle) +
+        (chat.status == ChatStatus.needsYou
+            ? 2 * Space.sm + 2
+            : IconSize.xs.px + Space.xxs) +
+        8;
+    final title = Text(
+      chat.title,
+      style: titleStyle,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    final meterWidth = meter == null
+        ? 0.0
+        : 2 * Space.xs + KitSizes.headerMeter;
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final need = textWidth(chat.title, titleStyle) + gap + pillWidth(whole);
+        final room = box.maxWidth;
+        Widget row(Widget status, {bool bar = false}) => Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(child: title),
+                  Gap(gap),
+                  // The status is cut only when nothing is left of the title.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: room.isFinite ? math.max(0, room - gap) : room,
+                    ),
+                    child: status,
+                  ),
+                ],
+              ),
+            ),
+            if (bar) meter!,
+          ],
+        );
+        if (!room.isFinite || need <= room - meterWidth) {
+          return row(
+            StatusMark.pill(chat.status, detail: statusDetail),
+            bar: meter != null && room.isFinite,
+          );
+        }
+        if (need <= room) {
+          return row(StatusMark.pill(chat.status, detail: statusDetail));
+        }
+        if (keepsLabel) {
+          return row(_described(context, whole, StatusMark.pill(chat.status)));
+        }
+        return row(
+          _described(context, whole, StatusMark.pill(chat.status, label: '')),
+        );
+      },
+    );
+  }
+
+  Widget _described(BuildContext context, String text, Widget child) =>
+      chromeTooltip(
+        context,
+        text,
+        Semantics(label: text, excludeSemantics: true, child: child),
+      );
 }

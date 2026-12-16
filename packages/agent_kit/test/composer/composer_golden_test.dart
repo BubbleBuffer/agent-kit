@@ -85,12 +85,34 @@ void main() {
           _sheet(),
           brightness: brightness,
           width: width,
-          height: 1100,
+          height: width < 600 ? 1060 : 1100,
         );
         await expectLater(
           find.byType(WidgetsApp),
           matchesGoldenFile(
             '../goldens/composer_${width.toInt()}_${brightness.name}.png',
+          ),
+        );
+      });
+    }
+  }
+
+  for (final width in [360.0, 390.0]) {
+    for (final brightness in Brightness.values) {
+      testWidgets('composer running, ${width.toInt()} ${brightness.name}', (
+        tester,
+      ) async {
+        await pumpComposer(
+          tester,
+          AgentComposer(running: true, onSubmit: (_) => true, onStop: () {}),
+          brightness: brightness,
+          width: width,
+          height: 240,
+        );
+        await expectLater(
+          find.byType(WidgetsApp),
+          matchesGoldenFile(
+            '../goldens/composer_running_${width.toInt()}_${brightness.name}.png',
           ),
         );
       });
