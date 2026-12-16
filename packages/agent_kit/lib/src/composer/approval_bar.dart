@@ -718,7 +718,7 @@ class _RenderActionRow extends RenderBox
   @override
   void setupParentData(RenderBox child) {
     if (child.parentData is! ContainerBoxParentData<RenderBox>) {
-      child.parentData = ContainerBoxParentData<RenderBox>();
+      child.parentData = _ActsParentData();
     }
   }
 
