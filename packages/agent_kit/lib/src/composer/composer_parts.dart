@@ -76,8 +76,8 @@ class TouchArea extends SingleChildRenderObjectWidget {
       _RenderTouchArea(minHeight);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderTouchArea render) =>
-      render.minHeight = minHeight;
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderTouchArea).minHeight = minHeight;
 }
 
 class _RenderTouchArea extends RenderShiftedBox {

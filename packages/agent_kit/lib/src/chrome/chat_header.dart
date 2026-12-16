@@ -442,7 +442,7 @@ class _NarrowTitle extends StatelessWidget {
         (chat.status == ChatStatus.needsYou
             ? 2 * Space.sm + 2
             : IconSize.xs.px + Space.xxs) +
-        1;
+        8;
     final title = Text(
       chat.title,
       style: titleStyle,
@@ -459,10 +459,16 @@ class _NarrowTitle extends StatelessWidget {
         final room = box.maxWidth;
         Widget row(Widget status, {bool bar = false}) => Row(
           children: [
-            Flexible(child: title),
-            Gap(gap),
-            status,
-            if (bar) ...[const Spacer(), meter!],
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(child: title),
+                  Gap(gap),
+                  status,
+                ],
+              ),
+            ),
+            if (bar) meter!,
           ],
         );
         if (!room.isFinite || need <= room - meterWidth) {
