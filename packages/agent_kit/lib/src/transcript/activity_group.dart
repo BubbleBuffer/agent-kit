@@ -315,53 +315,89 @@ class EvidenceRow extends StatelessWidget {
                 vertical: (rowHeight - lineHeight) / 2,
               ),
               child: LayoutBuilder(
-                builder: (context, box) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: _chevronSlot,
-                      height: lineHeight,
-                      child: expandable && tap != null
-                          ? Align(
-                              alignment: Alignment.centerLeft,
-                              child: DisclosureChevron(
-                                open: open,
-                                size: IconSize.xs,
+                builder: (context, box) {
+                  final chevron = SizedBox(
+                    width: _chevronSlot,
+                    height: lineHeight,
+                    child: expandable && tap != null
+                        ? Align(
+                            alignment: Alignment.centerLeft,
+                            child: DisclosureChevron(
+                              open: open,
+                              size: IconSize.xs,
+                            ),
+                          )
+                        : null,
+                  );
+                  final verbStyle = monoStyle(t.typeScale.codeSmall, t.faint);
+                  final targetText = Text(
+                    showWhole ? spec.openTarget : spec.target,
+                    maxLines: showWhole ? null : 1,
+                    overflow: showWhole
+                        ? TextOverflow.visible
+                        : TextOverflow.ellipsis,
+                    style: targetStyle,
+                  );
+                  // On a phone a name wider than its column takes the first
+                  // line with the result; the text goes below it, from the
+                  // name's left edge, across the whole width.
+                  final stacked =
+                      compact &&
+                      spec.target != spec.verb &&
+                      _textWidth(context, spec.verb, verbStyle) > verbWidth;
+                  if (stacked) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            chevron,
+                            Expanded(
+                              child: Text(
+                                spec.verb,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: verbStyle,
                               ),
-                            )
-                          : null,
-                    ),
-                    // The verb keeps its whole name (a tool's own name can be
-                    // long); the target gives way to it.
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: verbWidth,
-                        maxWidth: math.max(
-                          verbWidth,
-                          box.maxWidth * KitSizes.activityVerbShare,
+                            ),
+                            if (meta != null) ...[const Gap(Space.sm), meta],
+                          ],
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(left: _chevronSlot),
+                          child: targetText,
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      chevron,
+                      // The verb keeps its whole name (a tool's own name can
+                      // be long); the target gives way to it.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth: verbWidth,
+                          maxWidth: math.max(
+                            verbWidth,
+                            box.maxWidth * KitSizes.activityVerbShare,
+                          ),
+                        ),
+                        child: Text(
+                          spec.verb,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: verbStyle,
                         ),
                       ),
-                      child: Text(
-                        spec.verb,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: monoStyle(t.typeScale.codeSmall, t.faint),
-                      ),
-                    ),
-                    const Gap(Space.sm),
-                    Expanded(
-                      child: Text(
-                        showWhole ? spec.openTarget : spec.target,
-                        maxLines: showWhole ? null : 1,
-                        overflow: showWhole
-                            ? TextOverflow.visible
-                            : TextOverflow.ellipsis,
-                        style: targetStyle,
-                      ),
-                    ),
-                    if (meta != null) ...[const Gap(Space.sm), meta],
-                  ],
-                ),
+                      const Gap(Space.sm),
+                      Expanded(child: targetText),
+                      if (meta != null) ...[const Gap(Space.sm), meta],
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -369,6 +405,16 @@ class EvidenceRow extends StatelessWidget {
         ?body,
       ],
     );
+  }
+
+  static double _textWidth(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    return painter.width;
   }
 
   _RowSpec _specOf(ActivityRow row) => switch (row) {

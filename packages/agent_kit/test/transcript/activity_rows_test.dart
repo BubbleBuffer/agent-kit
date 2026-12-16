@@ -173,6 +173,17 @@ void main() {
       expect(find.text('…/usage/mod.rs'), findsOneWidget);
       expect(find.text('topic: quota bar · limit: 5'), findsOneWidget);
       expect(find.textContaining('{'), findsNothing);
+      // A name wider than its column keeps the first line with the result and
+      // the text goes below it, from the name's left edge; a short name keeps
+      // one line.
+      final name = tester.getTopLeft(find.text('memory_recall'));
+      final text = tester.getTopLeft(find.text('topic: quota bar · limit: 5'));
+      expect(text.dy, greaterThan(name.dy));
+      expect(text.dx, name.dx);
+      expect(
+        tester.getTopLeft(find.text('…/usage/mod.rs')).dy,
+        tester.getTopLeft(find.text('read')).dy,
+      );
       // Opened, the row lists every argument.
       await tester.tap(find.text('UsageState'));
       await tester.pump();
