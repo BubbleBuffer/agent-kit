@@ -77,6 +77,26 @@ Widget _headers() => Column(
   ],
 );
 
+/// Every status that can need room, with a short and a long title.
+Widget _statusHeaders() => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    for (final status in [
+      ChatStatus.needsYou,
+      ChatStatus.failed,
+      ChatStatus.running,
+      ChatStatus.done,
+    ])
+      for (final title in ['Fix quota bar', 'SQLite WAL growth on long runs'])
+        ChatHeader(
+          chat: ChatSummary(id: '$status$title', title: title, status: status),
+          usage: s.usage,
+          onToggleWorkspace: () {},
+          menuItems: [ChromeMenuItem('Rename', () {})],
+        ),
+  ],
+);
+
 Widget _crew({required bool wide}) {
   final strip = CrewStrip(
     agents: s.agents,
@@ -187,6 +207,23 @@ void main() {
         matchesGoldenFile('../goldens/chrome_rail_hidden_1000_$name.png'),
       );
     });
+
+    for (final width in [360, 390]) {
+      testWidgets('header statuses, $width, $name', (tester) async {
+        await pumpChrome(
+          tester,
+          _sheet(_statusHeaders()),
+          brightness: brightness,
+          size: Size(width.toDouble(), 440),
+        );
+        await expectLater(
+          find.byType(WidgetsApp),
+          matchesGoldenFile(
+            '../goldens/chrome_header_status_${width}_$name.png',
+          ),
+        );
+      });
+    }
 
     for (final width in [1000, 390]) {
       testWidgets('header, $width, $name', (tester) async {

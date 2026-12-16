@@ -126,7 +126,7 @@ A pick button that opens a menu of choices.
 - The bar checks `constraints.hasBoundedWidth && SizeClass.forWidth(constraints.maxWidth).isCompact` (`agent_composer.dart:642`). When compact and there are picks, the picks sit on their own line.
 - Compact is below `SizeClass.mediumWidth` (600 px).
 - The mention menu is 324 px wide and 168 px high on non-mobile forms (`_MentionMenu`, `agent_composer.dart:914`).
-- Touch form factor (`isTouch`) uses 48 px controls (`ControlSize.xxl`), also for the Steer and Queue segments; otherwise `layout.controlHeight`.
+- Touch form factor (`isTouch`): Steer/Queue (bb-ui's `Segmented`), Stop and Send keep their drawn height and each sits in a 48 px `TouchArea`, on one row when they fit and wrapping when they do not; buttons drawn by the kit use 48 px (`ControlSize.xxl`); otherwise `layout.controlHeight`.
 
 ## Accessibility
 

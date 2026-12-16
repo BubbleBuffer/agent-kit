@@ -96,4 +96,26 @@ void main() {
       });
     }
   }
+
+  for (final width in [360.0, 390.0]) {
+    for (final brightness in Brightness.values) {
+      testWidgets('composer running, ${width.toInt()} ${brightness.name}', (
+        tester,
+      ) async {
+        await pumpComposer(
+          tester,
+          AgentComposer(running: true, onSubmit: (_) => true),
+          brightness: brightness,
+          width: width,
+          height: 240,
+        );
+        await expectLater(
+          find.byType(WidgetsApp),
+          matchesGoldenFile(
+            '../goldens/composer_running_${width.toInt()}_${brightness.name}.png',
+          ),
+        );
+      });
+    }
+  }
 }

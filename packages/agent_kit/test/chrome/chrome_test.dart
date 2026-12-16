@@ -417,8 +417,7 @@ void main() {
         size: const Size(390, 200),
       );
       expect(find.text(s.quotaTitle), findsOneWidget);
-      // The status gives way to its mark before the title is cut.
-      expect(find.text('Waiting for you'), findsNothing);
+      expect(find.text('Waiting for you'), findsOneWidget);
       expect(find.text('quota-bar-reconnect'), findsNothing);
       expect(find.text('38% context'), findsNothing);
     });

@@ -50,10 +50,6 @@ abstract final class KitSizes {
   /// takes, so a narrow header never overflows.
   static const double headerPillShare = .6;
 
-  /// In a narrow header the title keeps its room first. The status shows as a
-  /// pill while it has at least [headerStatusMin], else as its mark alone.
-  static const double headerStatusMin = 96;
-
   /// The context meter's bar in the chat header.
   static const double headerMeter = 40;
 

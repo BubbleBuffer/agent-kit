@@ -652,29 +652,33 @@ class _AgentComposerState extends State<AgentComposer> {
           onSelected: widget.onModelChanged,
         ),
     ];
-    // Stop fills its row where the actions wrap, and is as wide as its label
-    // in the one-line bar (a Row gives it no width to fill).
-    List<Widget> actionsFor({required bool expandStop}) => <Widget>[
+    // On touch each control keeps its drawn height and gets a 48 dp touch
+    // area, so the row stays calm and the targets never overlap.
+    final touchHeight = isTouch(context.bb) ? ControlSize.xxl.height : 0.0;
+    Widget touchArea(Widget child) =>
+        TouchArea(minHeight: touchHeight, child: child);
+    final actions = <Widget>[
       if (widget.running) ...[
         if (widget.showModeToggle)
-          ComposerModeToggle(mode: _mode, onChanged: _setMode),
-        Semantics(
-          container: true,
-          excludeSemantics: true,
-          button: true,
-          enabled: widget.onStop != null,
-          label: 'Stop',
-          onTap: widget.onStop,
-          child: SecondaryButton(
-            key: widget.keys.stop,
+          touchArea(ComposerModeToggle(mode: _mode, onChanged: _setMode)),
+        touchArea(
+          Semantics(
+            container: true,
+            excludeSemantics: true,
+            button: true,
+            enabled: widget.onStop != null,
             label: 'Stop',
-            size: ControlSize.md,
-            expand: expandStop,
-            intent: const _StopIntent(),
+            onTap: widget.onStop,
+            child: SecondaryButton(
+              key: widget.keys.stop,
+              label: 'Stop',
+              size: ControlSize.md,
+              intent: const _StopIntent(),
+            ),
           ),
         ),
       ],
-      send,
+      touchArea(send),
     ];
     Widget buttons() => Row(
       children: [
@@ -691,7 +695,7 @@ class _AgentComposerState extends State<AgentComposer> {
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: Space.sm,
-          children: actionsFor(expandStop: false),
+          children: actions,
         ),
       ],
     );
@@ -701,15 +705,14 @@ class _AgentComposerState extends State<AgentComposer> {
             constraints.hasBoundedWidth &&
             SizeClass.forWidth(constraints.maxWidth).isCompact;
         if (!compact && picks.isNotEmpty) return buttons();
-        // The actions keep to the right and wrap when the text is large.
+        // The actions keep to the right, on one row when they fit.
         final trailing = Align(
           alignment: Alignment.centerRight,
           child: Wrap(
             alignment: WrapAlignment.end,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: Space.sm,
-            runSpacing: Space.xxs,
-            children: actionsFor(expandStop: true),
+            children: actions,
           ),
         );
         if (picks.isEmpty) return trailing;
@@ -869,7 +872,15 @@ class _Field extends StatelessWidget {
   }
 }
 
-/// The Steer/Queue switch (`.seg`).
+class _SetModeIntent extends ValueIntent {
+  const _SetModeIntent(this.mode);
+  final ComposerMode mode;
+
+  @override
+  List<Object?> get props => [mode];
+}
+
+/// The Steer/Queue switch: bb-ui's [Segmented].
 class ComposerModeToggle extends StatelessWidget {
   /// Creates the switch.
   const ComposerModeToggle({
@@ -883,69 +894,22 @@ class ComposerModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.bb;
     return Semantics(
       container: true,
       label: 'While running',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: t.pressed,
-          borderRadius: BorderRadius.circular(Radii.md),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(Space.hair),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _segment(t, 'Steer', ComposerMode.steer),
-              _segment(t, 'Queue', ComposerMode.queue),
-            ],
+      child: Actions(
+        actions: {
+          _SetModeIntent: IntentAction<_SetModeIntent>(
+            (i, _) => onChanged(i.mode),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _segment(BbTheme t, String label, ComposerMode value) {
-    final on = mode == value;
-    return Semantics(
-      button: true,
-      selected: on,
-      label: label,
-      excludeSemantics: true,
-      onTap: () => onChanged(value),
-      child: Hover(
-        onTap: () => onChanged(value),
-        borderRadius: BorderRadius.circular(Radii.md),
-        lift: 0,
-        background: on ? t.surface : null,
-        shadow: on
-            ? [
-                BoxShadow(
-                  color: t.colors.palette.lift,
-                  offset: KitShadow.liftOffset,
-                  blurRadius: KitShadow.liftBlur,
-                ),
-              ]
-            : null,
-        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: (t.touch ? ControlSize.xxl : ControlSize.xs).height,
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: ts(
-                t.typeScale.uiSmall,
-                on ? t.ink : t.muted,
-                weight: Weight.strong,
-              ),
-            ),
-          ),
+        },
+        child: Segmented<ComposerMode>(
+          value: mode,
+          intent: _SetModeIntent.new,
+          options: const [
+            SegmentOption(value: ComposerMode.steer, label: 'Steer'),
+            SegmentOption(value: ComposerMode.queue, label: 'Queue'),
+          ],
         ),
       ),
     );
