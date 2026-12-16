@@ -266,6 +266,7 @@ class _ApprovalBarState extends State<ApprovalBar> {
           // full run wraps to the next line.
           Wrap(
             alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: Space.sm,
             runSpacing: Space.sm,
             children: actions,

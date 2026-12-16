@@ -102,7 +102,6 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     const title = 'Fix the quota bar on reconnect';
     await pumpChrome(
       tester,
@@ -121,5 +120,6 @@ void main() {
     // The pill's label gave way to its mark; the label is still in semantics.
     expect(find.text('Waiting for you'), findsNothing);
     expect(find.bySemanticsLabel('Waiting for you'), findsOneWidget);
+    semantics.dispose();
   });
 }
