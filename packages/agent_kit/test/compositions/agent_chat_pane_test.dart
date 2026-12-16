@@ -661,8 +661,6 @@ void main() {
           height: c.h,
         );
         expect(tester.takeException(), isNull);
-        // ignore: avoid_print
-        print('DIAG ${c.chat} ${c.h}: pane=${tester.getRect(find.byType(AgentChatPane))} composer=${tester.getRect(find.byType(AgentComposer))} ${[for (final t in [ApprovalBar, QuestionPrompt, QueuedRow]) if (find.byType(t).evaluate().isNotEmpty) '$t=${tester.getRect(find.byType(t))}']} ${[for (final l in c.actions) '$l=${tester.getRect(find.text(l))}']}');
         final pane = tester.getRect(find.byType(AgentChatPane));
         for (final label in c.actions) {
           final button = find.text(label).hitTestable();

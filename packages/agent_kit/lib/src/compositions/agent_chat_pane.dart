@@ -977,6 +977,27 @@ class _AgentChatPaneState extends State<AgentChatPane> {
         const Gap(Space.sm),
       ],
     ];
+    return LayoutBuilder(
+      builder: (context, box) => _dockColumn(
+        // A short dock (a phone with the keyboard open) also lets the
+        // composer scroll, so the cards keep room for their actions.
+        short: box.maxHeight < _shortDock,
+        cards: cards,
+        extras: extras,
+        composer: _composer(context, snap, running, models, profiles),
+      ),
+    );
+  }
+
+  /// Below this dock height the composer shares the space with the cards.
+  static const _shortDock = 480.0;
+
+  Widget _dockColumn({
+    required bool short,
+    required List<Widget> cards,
+    required List<Widget> extras,
+    required Widget composer,
+  }) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1001,7 +1022,13 @@ class _AgentChatPaneState extends State<AgentChatPane> {
               ),
             ),
           ),
-        _composer(context, snap, running, models, profiles),
+        if (short)
+          Flexible(
+            flex: 2,
+            child: SingleChildScrollView(primary: false, child: composer),
+          )
+        else
+          composer,
       ],
     );
   }

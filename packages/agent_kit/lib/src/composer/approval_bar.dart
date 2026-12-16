@@ -370,22 +370,20 @@ class _ApprovalBarState extends State<ApprovalBar> {
         ],
       );
     }
-    return _Scroll(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          title,
-          const Gap(Space.sm),
-          Row(
-            children: [
-              Expanded(child: field),
-              const Gap(Space.sm),
-              buttons,
-            ],
-          ),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        title,
+        const Gap(Space.sm),
+        Row(
+          children: [
+            Expanded(child: field),
+            const Gap(Space.sm),
+            buttons,
+          ],
+        ),
+      ],
     );
   }
 }
