@@ -338,7 +338,6 @@ class OutlineMoreButton extends StatelessWidget {
     actions: {_MoreIntent: IntentAction<_MoreIntent>((_, _) => onTap())},
     child: IconBtn(
       Ico.more,
-      key: key,
       intent: _MoreIntent(key),
       size: ControlSize.xs,
       glyph: IconSize.sm,
