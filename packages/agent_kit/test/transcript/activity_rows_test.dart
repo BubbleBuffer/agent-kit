@@ -129,6 +129,57 @@ void main() {
       expect(find.text('Output'), findsNothing);
     });
 
+    testWidgets('a call without a target shows the one argument that matters, '
+        'and the whole arguments when it opens', (tester) async {
+      ToolRow call(String id, String name, ToolKind kind, String arguments) =>
+          ToolRow(
+            id: id,
+            name: name,
+            kind: kind,
+            arguments: arguments,
+            state: WorkState.done,
+          );
+      await pumpTranscript(
+        tester,
+        ActivityGroupView(
+          groupOf([
+            call(
+              's',
+              'find',
+              ToolKind.search,
+              '{"maxResults":20,"pattern":"UsageState"}',
+            ),
+            call(
+              'r',
+              'read_file',
+              ToolKind.read,
+              '{"file_path":"crates/a/src/usage/mod.rs"}',
+            ),
+            call(
+              'm',
+              'memory_recall',
+              ToolKind.other,
+              '{"topic":"quota bar","limit":5}',
+            ),
+          ]),
+          initiallyOpen: true,
+        ),
+        width: 390,
+        height: 900,
+      );
+      // A command, pattern, path or URL; a path keeps its tail; unknown
+      // names give pairs. No row shows the raw JSON.
+      expect(find.text('UsageState'), findsOneWidget);
+      expect(find.text('…/usage/mod.rs'), findsOneWidget);
+      expect(find.text('topic: quota bar · limit: 5'), findsOneWidget);
+      expect(find.textContaining('{'), findsNothing);
+      // Opened, the row lists every argument.
+      await tester.tap(find.text('UsageState'));
+      await tester.pump();
+      expect(find.text('maxResults'), findsOneWidget);
+      expect(find.text('20'), findsOneWidget);
+    });
+
     testWidgets('an empty arguments object does not open', (tester) async {
       await pumpTranscript(
         tester,
