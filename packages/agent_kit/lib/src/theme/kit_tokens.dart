@@ -121,7 +121,7 @@ abstract final class KitSizes {
 
   /// The most of an activity row a long tool name takes; the target gives way
   /// to the name up to this share.
-  static const double activityVerbShare = .5;
+  static const double activityVerbShare = .65;
 
   /// An edit row narrower than this drops its +/− counts beside the name.
   static const double editRowCounts = 160;

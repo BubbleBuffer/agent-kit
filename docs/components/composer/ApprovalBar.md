@@ -20,14 +20,14 @@ import 'package:agent_kit/agent_kit.dart';
   <img alt="Approval bar at 520 px with the three buttons in a row under the request" src="shots/approval_bar_medium-light.png">
 </picture>
 
-*Medium, 520 px: the bar is below the 600 px compact threshold, so the three buttons sit under the request at their own widths, with no key hints. The gallery frame is labelled "actions under the request"; the code uses the compact layout here.*
+*Medium, 520 px: the bar is below the 600 px compact threshold, so the three buttons sit under the request in equal thirds, with no key hints. The gallery frame is labelled "actions under the request"; the code uses the compact layout here.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="shots/approval_bar_phone-dark.png">
   <img alt="Approval bar at 390 px with three equal buttons under the request" src="shots/approval_bar_phone-light.png">
 </picture>
 
-*Phone, 390 px: the compact layout. The three buttons keep their whole labels at 48 px high and wrap to a second line when a row is full; there are no key hints.*
+*Phone, 390 px: the compact layout. The three buttons keep their whole labels at 48 px high: equal thirds when they fit, else each at its own width, wrapping to a second line when a row is full; there are no key hints.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="shots/approval_bar_deny-dark.png">
@@ -63,7 +63,7 @@ A focus marker. Its `ApprovalKeyPane` wraps a pane of the workspace; only the fo
 
 ## Size classes
 
-- Compact is `size.isCompact` (below 600 px). Compact shows the three buttons in a `Wrap` under the request (each at its own width, spread over the row, wrapping when full so a label is never cut), and drops the key hints. By touch the buttons are 48 px high (`controlHeight`: `ControlSize.xxl`).
+- Compact is `size.isCompact` (below 600 px). Compact shows the three buttons in an internal `_ActionRow` under the request (equal thirds when every label fits in one, else each at its own width filling its row, wrapping when full so a label is never cut), and drops the key hints. By touch the buttons are 48 px high (`controlHeight`: `ControlSize.xxl`).
 - Not compact: key hints `1`, `2` and `3` show on the buttons (`keyHint: size.isCompact ? null : '1'`). Key hints also hide on touch (`KitButton`).
 - The `_WrapActs` layout puts the actions under the request when the request area is narrower than `_minWhat` (280 px) (`approval_bar.dart:573`).
 - In the compact layout the target is shortened with `shortenPath` (`approval_bar.dart:345`).

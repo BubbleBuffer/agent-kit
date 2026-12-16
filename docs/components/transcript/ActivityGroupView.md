@@ -73,7 +73,7 @@ import 'package:agent_kit/agent_kit.dart';
 
 `ActivityGroupView` and `EvidenceRow` read `sizeClassOf(context).isCompact`, which is the class of the nearest `AdaptiveLayout` (the transcript list's own width).
 
-- Compact: the verb column is 40 px (44 px otherwise), and the open body starts under the verb (24 px) instead of under the target (76 px). A tool's own name (an `other` call) grows the column to the whole name, up to half the row (`KitSizes.activityVerbShare`); the target gives way.
+- Compact: the verb column is 40 px (44 px otherwise), and the open body starts under the verb (24 px) instead of under the target (76 px). A tool's own name (an `other` call) grows the column to the whole name, up to 65% of the row (`KitSizes.activityVerbShare`); the target gives way.
 - The summary line is one line with an ellipsis, in every class.
 
 ## Accessibility
