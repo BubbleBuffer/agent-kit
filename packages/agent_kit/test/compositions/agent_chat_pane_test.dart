@@ -730,6 +730,7 @@ void main() {
           width: 412,
           height: 900,
         );
+        addTearDown(tester.view.resetViewInsets);
         final field = await c.open(tester);
         await tester.enterText(field, 'half typed');
         await tester.pump();
@@ -738,7 +739,10 @@ void main() {
         expect(focused(), isTrue);
 
         for (final h in [300.0, 900.0, 300.0]) {
+          // The keyboard is an inset change as well as a smaller pane; the
+          // focused field reacts to the inset.
           tester.view.physicalSize = Size(412, h);
+          tester.view.viewInsets = FakeViewPadding(bottom: h < 900 ? 300 : 0);
           // The focused field scrolls itself into view (animated).
           for (var i = 0; i < 4; i++) {
             await tester.pump(const Duration(milliseconds: 250));
