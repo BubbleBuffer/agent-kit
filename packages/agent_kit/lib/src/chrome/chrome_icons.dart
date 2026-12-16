@@ -1,6 +1,6 @@
-// The Lucide glyphs the chrome widgets draw, behind one small widget. bb_ui's
-// Ico enum lacks most of them (panel-left-close, git-branch, ...), so they
-// are named here; not exported from the barrel.
+// The Lucide glyphs the chrome widgets draw, behind one small widget. The ones
+// bb_ui's Ico has are taken from it; the rest (panel-left-close, git-branch,
+// ...) are named here. Not exported from the barrel.
 
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -18,31 +18,15 @@ const LucideGlyph glyphPanelLeftOpen = (
   LucideIcons.panelLeftOpen,
   LucideIcons.panelLeftOpen500,
 );
-const LucideGlyph glyphSquarePen = (
-  LucideIcons.squarePen300,
-  LucideIcons.squarePen,
-  LucideIcons.squarePen500,
-);
-const LucideGlyph glyphSearch = (
-  LucideIcons.search300,
-  LucideIcons.search,
-  LucideIcons.search500,
-);
-const LucideGlyph glyphSettings = (
-  LucideIcons.settings300,
-  LucideIcons.settings,
-  LucideIcons.settings500,
-);
+final LucideGlyph glyphSquarePen = icoGlyphs[Ico.compose]!;
+final LucideGlyph glyphSearch = icoGlyphs[Ico.search]!;
+final LucideGlyph glyphSettings = icoGlyphs[Ico.settings]!;
 const LucideGlyph glyphFolderPen = (
   LucideIcons.folderPen300,
   LucideIcons.folderPen,
   LucideIcons.folderPen500,
 );
-const LucideGlyph glyphChevronDown = (
-  LucideIcons.chevronDown300,
-  LucideIcons.chevronDown,
-  LucideIcons.chevronDown500,
-);
+final LucideGlyph glyphChevronDown = icoGlyphs[Ico.chevronDown]!;
 const LucideGlyph glyphGitBranch = (
   LucideIcons.gitBranch300,
   LucideIcons.gitBranch,
@@ -53,16 +37,8 @@ const LucideGlyph glyphLayoutPanelLeft = (
   LucideIcons.layoutPanelLeft,
   LucideIcons.layoutPanelLeft500,
 );
-const LucideGlyph glyphEllipsis = (
-  LucideIcons.ellipsis300,
-  LucideIcons.ellipsis,
-  LucideIcons.ellipsis500,
-);
-const LucideGlyph glyphMessageSquare = (
-  LucideIcons.messageSquare300,
-  LucideIcons.messageSquare,
-  LucideIcons.messageSquare500,
-);
+final LucideGlyph glyphEllipsis = icoGlyphs[Ico.more]!;
+final LucideGlyph glyphMessageSquare = icoGlyphs[Ico.comment]!;
 const LucideGlyph glyphMenu = (
   LucideIcons.menu300,
   LucideIcons.menu,
@@ -73,11 +49,7 @@ const LucideGlyph glyphBot = (
   LucideIcons.bot,
   LucideIcons.bot500,
 );
-const LucideGlyph glyphTerminal = (
-  LucideIcons.terminal300,
-  LucideIcons.terminal,
-  LucideIcons.terminal500,
-);
+final LucideGlyph glyphTerminal = icoGlyphs[Ico.terminal]!;
 
 /// A Lucide [glyph] at [size], drawn at the kit's 1.5 px stroke.
 class ChromeIcon extends StatelessWidget {
@@ -97,4 +69,4 @@ class ChromeIcon extends StatelessWidget {
       kitIcon(glyph, size: size.px, color: color);
 }
 
-const LucideGlyph glyphX = (LucideIcons.x300, LucideIcons.x, LucideIcons.x500);
+final LucideGlyph glyphX = icoGlyphs[Ico.close]!;

@@ -3,34 +3,19 @@
 // barrel.
 
 import 'package:agent_kit_core/agent_kit_core.dart';
+import 'package:bb_ui/bb_ui.dart' show Ico, LucideGlyph, icoGlyphs;
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-const glyphLayers = (
-  LucideIcons.layers300,
-  LucideIcons.layers,
-  LucideIcons.layers500,
-);
+final LucideGlyph glyphLayers = icoGlyphs[Ico.layers]!;
 const glyphHistory = (
   LucideIcons.history300,
   LucideIcons.history,
   LucideIcons.history500,
 );
-const glyphClock = (
-  LucideIcons.clock300,
-  LucideIcons.clock,
-  LucideIcons.clock500,
-);
-const glyphHourglass = (
-  LucideIcons.hourglass300,
-  LucideIcons.hourglass,
-  LucideIcons.hourglass500,
-);
-const glyphChevronLeft = (
-  LucideIcons.chevronLeft300,
-  LucideIcons.chevronLeft,
-  LucideIcons.chevronLeft500,
-);
+final LucideGlyph glyphClock = icoGlyphs[Ico.clock]!;
+final LucideGlyph glyphHourglass = icoGlyphs[Ico.hourglass]!;
+final LucideGlyph glyphChevronLeft = icoGlyphs[Ico.chevronLeft]!;
 const glyphFoldVertical = (
   LucideIcons.foldVertical300,
   LucideIcons.foldVertical,
@@ -41,16 +26,8 @@ const glyphAtSign = (
   LucideIcons.atSign,
   LucideIcons.atSign500,
 );
-const glyphCtxMessage = (
-  LucideIcons.messageSquare300,
-  LucideIcons.messageSquare,
-  LucideIcons.messageSquare500,
-);
-const glyphCtxEllipsis = (
-  LucideIcons.ellipsis300,
-  LucideIcons.ellipsis,
-  LucideIcons.ellipsis500,
-);
+final LucideGlyph glyphCtxMessage = icoGlyphs[Ico.comment]!;
+final LucideGlyph glyphCtxEllipsis = icoGlyphs[Ico.more]!;
 
 /// A token count with one decimal from 1000 up, as the context pane shows
 /// them: `6.1k`, `9.0k`, `48.6k`; `812` below. A hundred thousand and more

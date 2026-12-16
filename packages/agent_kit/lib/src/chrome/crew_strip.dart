@@ -119,7 +119,7 @@ class _CrewChip extends StatelessWidget {
     final theme = context.bb;
     return Hover(
       onTap: onTap,
-      borderRadius: theme.radii.pill,
+      borderRadius: Radii.pill,
       hoverBackground: theme.hover,
       pressedBackground: theme.pressed,
       lift: 0,

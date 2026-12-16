@@ -183,7 +183,7 @@ class _LedgerRow extends StatelessWidget {
       children: [
         Hover(
           onTap: onTap,
-          borderRadius: theme.radii.field,
+          borderRadius: Radii.field,
           hoverBackground: theme.hover,
           pressedBackground: theme.pressed,
           lift: 0,

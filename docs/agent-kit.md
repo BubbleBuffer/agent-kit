@@ -1,7 +1,7 @@
 # agent_kit and the gallery
 
 `packages/agent_kit` is the Flutter widget package of the kit. It depends on
-`bb_ui` from [bb-ui](https://github.com/BubbleBuffer/bb-ui), pinned to bb-ui 0.15.2 (tag `v0.15.2`)
+`bb_ui` from [bb-ui](https://github.com/BubbleBuffer/bb-ui), pinned to bb-ui 0.18.0 (tag `v0.18.0`)
 (primitives, which bring `bb_tokens`), and `agent_kit_core` (chat view
 models and the backend port). `apps/gallery` shows its widgets on
 `agent_kit_core`'s scripted fake backend. The look is the approved Scratch-skin
@@ -27,7 +27,7 @@ there and which mockup parts it covers.
 
 | Folder | Holds |
 |---|---|
-| `theme/` | `BbTheme`, `BbThemeScope`, `SizeClass`, `SizeClassBuilder` |
+| `theme/` | `BbTheme`, `BbThemeScope`, `SizeClass` |
 | `status/` | `StatusMark` |
 | `transcript/` | items, activity and evidence rows, edits, diff, plan |
 | `composer/` | composer, approval bar, queue row, picks |
@@ -193,7 +193,7 @@ caught by `scripts/check-raw-colours.sh` (vendored from bb-ui `v0.7.1`; re-sync 
 when the pin moves) in the `raw-colours` CI job, which first runs
 `scripts/test-check-raw-colours.sh`, a failing-case test of the script.
 To change the palette, follow its
-[bb_tokens workflow](https://github.com/BubbleBuffer/bb-ui/blob/v0.15.2/packages/bb_tokens/README.md),
+[bb_tokens workflow](https://github.com/BubbleBuffer/bb-ui/blob/v0.18.0/packages/bb_tokens/README.md),
 release that dependency and update both `bb_ui` Git pins here together. Agent
 CI then compares the existing agent goldens against the updated palette; it
 does not generate a local copy of the shared colours.
@@ -201,7 +201,7 @@ does not generate a local copy of the shared colours.
 ## Size classes
 
 Layout depends on the width of the widget's own container, never the window:
-`SizeClassBuilder` wraps a `LayoutBuilder` and picks `SizeClass.compact` (below
+bb-ui's `AdaptiveLayout` wraps a `LayoutBuilder` and picks `SizeClass.compact` (below
 600 px), `medium` (to below 1000 px) or `expanded`. `SizeClass` and
 `SizeClassScope` are bb-ui's (`bb_tokens`), re-exported by `agent_kit`.
 Descendants read the class with `sizeClassOf(context)` (expanded when no builder

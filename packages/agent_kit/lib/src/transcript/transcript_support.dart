@@ -9,62 +9,26 @@ import '../shared/kit_icon.dart';
 import '../shared/path_segments.dart';
 import '../theme/theme.dart';
 
-const glyphChevronDown = (
-  LucideIcons.chevronDown300,
-  LucideIcons.chevronDown,
-  LucideIcons.chevronDown500,
-);
-const glyphChevronRight = (
-  LucideIcons.chevronRight300,
-  LucideIcons.chevronRight,
-  LucideIcons.chevronRight500,
-);
-const glyphCheck = (
-  LucideIcons.check300,
-  LucideIcons.check,
-  LucideIcons.check500,
-);
-const glyphTerminal = (
-  LucideIcons.terminal300,
-  LucideIcons.terminal,
-  LucideIcons.terminal500,
-);
-const glyphArrowDown = (
-  LucideIcons.arrowDown300,
-  LucideIcons.arrowDown,
-  LucideIcons.arrowDown500,
-);
-const glyphFileText = (
-  LucideIcons.fileText300,
-  LucideIcons.fileText,
-  LucideIcons.fileText500,
-);
+final LucideGlyph glyphChevronDown = icoGlyphs[Ico.chevronDown]!;
+final LucideGlyph glyphChevronRight = icoGlyphs[Ico.chevronRight]!;
+final LucideGlyph glyphCheck = icoGlyphs[Ico.check]!;
+final LucideGlyph glyphTerminal = icoGlyphs[Ico.terminal]!;
+final LucideGlyph glyphArrowDown = icoGlyphs[Ico.arrowDown]!;
+final LucideGlyph glyphFileText = icoGlyphs[Ico.page]!;
 const glyphFilePen = (
   LucideIcons.filePen300,
   LucideIcons.filePen,
   LucideIcons.filePen500,
 );
-const glyphFilePlus = (
-  LucideIcons.filePlus300,
-  LucideIcons.filePlus,
-  LucideIcons.filePlus500,
-);
+final LucideGlyph glyphFilePlus = icoGlyphs[Ico.filePlus]!;
 const glyphListChecks = (
   LucideIcons.listChecks300,
   LucideIcons.listChecks,
   LucideIcons.listChecks500,
 );
-const glyphEye = (LucideIcons.eye300, LucideIcons.eye, LucideIcons.eye500);
-const glyphRefresh = (
-  LucideIcons.refreshCw300,
-  LucideIcons.refreshCw,
-  LucideIcons.refreshCw500,
-);
-const glyphCircleCheck = (
-  LucideIcons.circleCheck300,
-  LucideIcons.circleCheck,
-  LucideIcons.circleCheck500,
-);
+final LucideGlyph glyphEye = icoGlyphs[Ico.eye]!;
+final LucideGlyph glyphRefresh = icoGlyphs[Ico.refresh]!;
+final LucideGlyph glyphCircleCheck = icoGlyphs[Ico.circleCheck]!;
 const glyphCircleX = (
   LucideIcons.circleX300,
   LucideIcons.circleX,

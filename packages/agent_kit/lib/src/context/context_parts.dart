@@ -153,7 +153,7 @@ class CxTag extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.pressed,
-        borderRadius: BorderRadius.circular(t.radii.sm),
+        borderRadius: BorderRadius.circular(Radii.sm),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.xs),

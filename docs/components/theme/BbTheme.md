@@ -1,6 +1,6 @@
 # BbTheme
 
-The one `ThemeExtension` of the kit, with the semantic colour roles, status styles, radii, motion, type scale and layout tokens that widgets read through `BbTheme.of(context)` or `context.bb`, and that `BbThemeScope` installs for a subtree.
+The one `ThemeExtension` of the kit, with the semantic colour roles, status styles, type scale and layout tokens that widgets read through `BbTheme.of(context)` or `context.bb`, and that `BbThemeScope` installs for a subtree.
 
 ```dart
 import 'package:agent_kit/agent_kit.dart';
@@ -79,8 +79,6 @@ Spacing is bb-ui's `Space` scale; there is no spacing field. Also `BbTheme.light
 | `ctxOpening` | `Color` | `colors.palette.ctxOpening` |
 | `ctxSummary` | `Color` | `colors.palette.ctxSummary` |
 | `ctxLive` | `Color` | `colors.palette.ctxLive` |
-| `radii` | `BbRadii` | const. Getters `sm`, `md`, `lg`, `sheet`, `ctl`, `field`, `panel`, `pill` (bb-ui `Radii`) |
-| `motion` | `BbMotion` | const. Getters `fast`, `standard`, `sheet`, `wiggle`, `breathe`, `ease`, `settle` |
 | `typeScale` | `TypeScale` (getter) | `density.type`: `TypeScale.touch` by touch, else `TypeScale.pointer` |
 | `metrics` | `Metrics` (getter) | `density.metrics`: control, row and icon sizes for the density |
 | `touch` | `bool` (getter) | `density == Density.touch` |

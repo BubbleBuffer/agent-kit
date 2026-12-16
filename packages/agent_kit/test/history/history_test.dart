@@ -7,6 +7,7 @@ import 'package:agent_kit/src/history/history_cards.dart'
     show historyActionsShown;
 import 'package:agent_kit/src/history/history_model.dart'
     show HistoryMarkerTone, historyClock, historyMarkerRuns, historyWhen;
+import 'package:bb_ui/bb_ui.dart' show AdaptiveLayout;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,7 +54,7 @@ HistoryChapter _chapter({
 Future<void> _pump(WidgetTester tester, Widget child, {double w = 700}) =>
     pumpKit(
       tester,
-      SizeClassBuilder(
+      AdaptiveLayout(
         builder: (context, _) => SingleChildScrollView(
           child: Padding(padding: const EdgeInsets.all(16), child: child),
         ),

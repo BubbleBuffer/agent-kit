@@ -178,7 +178,7 @@ class StatusMark extends StatelessWidget {
       return DecoratedBox(
         decoration: BoxDecoration(
           color: style.fill,
-          borderRadius: theme.radii.pill,
+          borderRadius: Radii.pill,
           border: Border.all(color: style.line!),
         ),
         child: Padding(
@@ -261,7 +261,7 @@ class _Glyph extends StatelessWidget {
       ),
       ChatStatus.running => _Breathing(
         enabled: animate && !BbTheme.reducedMotion(context),
-        period: BbTheme.of(context).motion.breathe,
+        period: KitMotion.standard.breathe,
         child: _box(
           BoxDecoration(
             color: style.mark,

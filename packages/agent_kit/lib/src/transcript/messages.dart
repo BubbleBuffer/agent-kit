@@ -116,7 +116,7 @@ class _UserBubbleState extends State<UserBubble> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: t.surface2,
-                    borderRadius: t.radii.panel,
+                    borderRadius: Radii.panel,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(

@@ -59,7 +59,7 @@ import 'package:agent_kit/agent_kit.dart';
 The workbench reads two classes, not the window width (the layout comment at `agent_workbench.dart:3-13`).
 
 - The whole width gives the rail class (`RailScope`, from `RailLayout`). It picks the rail: a column, or a sliding screen when compact. It also picks the crew. The ledger shows beside the transcript when the whole width is expanded and no workspace is open (`ledger = whole.isExpanded && !shown`). Otherwise the crew shows as the strip under the header.
-- The area beside the rail is measured by a `SizeClassBuilder` (`:391`). When the workspace is open:
+- The area beside the rail is measured by a `AdaptiveLayout` (`:391`). When the workspace is open:
   - expanded: the chat sheet is `min(584, max(444, 0.44 × width))` px and the workspace takes the rest;
   - medium: the workspace is a column on the right, `min(420, max(240, 0.4 × width))` px, and the chat takes the rest;
   - compact: the workspace is a full-screen layer over the chat sheet.

@@ -30,11 +30,7 @@ import '../theme/theme.dart';
 import 'transcript_support.dart';
 
 const _glyphBot = (LucideIcons.bot300, LucideIcons.bot, LucideIcons.bot500);
-const _glyphArrowRight = (
-  LucideIcons.arrowRight300,
-  LucideIcons.arrowRight,
-  LucideIcons.arrowRight500,
-);
+final LucideGlyph _glyphArrowRight = icoGlyphs[Ico.arrowRight]!;
 const _glyphReply = (
   LucideIcons.reply300,
   LucideIcons.reply,
@@ -255,7 +251,7 @@ class _ChildQuestionRowState extends State<ChildQuestionRow> {
                       for (final o in q.options)
                         DecoratedBox(
                           decoration: BoxDecoration(
-                            borderRadius: t.radii.pill,
+                            borderRadius: Radii.pill,
                             border: Border.all(color: t.seam),
                           ),
                           child: Padding(
@@ -281,7 +277,7 @@ class _ChildQuestionRowState extends State<ChildQuestionRow> {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: t.surface2,
-                      borderRadius: t.radii.field,
+                      borderRadius: Radii.field,
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -440,7 +436,7 @@ class _AnswerField extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.surface2,
-        borderRadius: t.radii.field,
+        borderRadius: Radii.field,
         border: Border.all(color: t.seam),
       ),
       child: Padding(

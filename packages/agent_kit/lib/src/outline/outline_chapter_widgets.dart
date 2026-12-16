@@ -25,6 +25,17 @@ class OutlineAction {
   final VoidCallback onSelected;
 }
 
+class _MoreIntent extends ValueIntent {
+  const _MoreIntent(this.owner);
+
+  /// The button's key, so each heading's and divider's button is its own
+  /// action.
+  final Key? owner;
+
+  @override
+  List<Object?> get props => [owner];
+}
+
 class _OpenSectionIntent extends ValueIntent {
   const _OpenSectionIntent(this.section);
   final OutlineSection section;
@@ -323,21 +334,15 @@ class OutlineMoreButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: 'More',
-    child: AppTooltip(
-      label: 'More',
-      child: Hover(
-        onTap: onTap,
-        radius: Radii.md,
-        padding: const EdgeInsets.all(Space.xxs),
-        child: Icon20(
-          Ico.more,
-          size: IconSize.sm,
-          color: context.bb.colors.iconTertiary,
-        ),
-      ),
+  Widget build(BuildContext context) => Actions(
+    actions: {_MoreIntent: IntentAction<_MoreIntent>((_, _) => onTap())},
+    child: IconBtn(
+      Ico.more,
+      intent: _MoreIntent(key),
+      size: ControlSize.xs,
+      glyph: IconSize.sm,
+      color: context.bb.colors.iconTertiary,
+      semanticLabel: 'More',
     ),
   );
 }

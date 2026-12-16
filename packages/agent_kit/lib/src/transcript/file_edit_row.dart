@@ -121,7 +121,7 @@ class _FileEditRowState extends State<FileEditRow> {
     final removed = diff.removed;
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: t.radii.field,
+        borderRadius: Radii.field,
         border: Border.all(color: t.colors.borderSubtle),
       ),
       child: Column(
@@ -153,7 +153,7 @@ class _FileEditRowState extends State<FileEditRow> {
                                 ? () => setState(() => _open = !_open)
                                 : null,
                             lift: 0,
-                            radius: t.radii.sm,
+                            radius: Radii.sm,
                             child: ConstrainedBox(
                               constraints: BoxConstraints(
                                 minHeight:

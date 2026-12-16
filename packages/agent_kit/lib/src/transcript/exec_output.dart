@@ -74,7 +74,7 @@ class _ExecOutputState extends State<ExecOutput> {
     Widget block = DecoratedBox(
       decoration: BoxDecoration(
         color: t.surface2,
-        borderRadius: BorderRadius.circular(t.radii.sm),
+        borderRadius: BorderRadius.circular(Radii.sm),
       ),
       child: SizedBox(
         width: double.infinity,

@@ -58,7 +58,7 @@ Flash: a row whose key is in `controller.flashKeys` is wrapped in `OutlineFlash`
 
 ## Size classes
 
-Does not read the size class. The gallery picks `padding` from `SizeClassBuilder` (12 px compact, 32 px otherwise). The list centres rows in `contentWidth`.
+Does not read the size class. The gallery picks `padding` from `AdaptiveLayout` (12 px compact, 32 px otherwise). The list centres rows in `contentWidth`.
 
 ## Accessibility
 

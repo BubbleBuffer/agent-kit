@@ -105,7 +105,7 @@ class _Line extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const KitIcon(ComposerGlyphs.messageSquare, size: IconSize.xs),
+              KitIcon(ComposerGlyphs.messageSquare, size: IconSize.xs),
               const Gap(Space.sm),
               Expanded(
                 child: Text.rich(

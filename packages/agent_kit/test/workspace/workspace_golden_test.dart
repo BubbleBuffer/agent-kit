@@ -99,17 +99,13 @@ Widget _scene(WorkspaceController c, {bool sheet = false}) => Builder(
     color: context.bb.canvas,
     child: Padding(
       padding: EdgeInsets.all(sheet ? 0 : 12),
-      child: Overlay(
-        initialEntries: [
-          OverlayEntry(
-            builder: (_) => AgentWorkspace(
-              controller: c,
-              kinds: WorkspaceKind.standard,
-              paneBuilder: _pane,
-              onClose: () {},
-            ),
-          ),
-        ],
+      child: inNavigator(
+        AgentWorkspace(
+          controller: c,
+          kinds: WorkspaceKind.standard,
+          paneBuilder: _pane,
+          onClose: () {},
+        ),
       ),
     ),
   ),

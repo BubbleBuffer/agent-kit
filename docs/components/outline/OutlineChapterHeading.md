@@ -45,7 +45,7 @@ Does not read the size class. The title ellipsises on one line at any width.
 
 ## Accessibility
 
-- The menu button is `OutlineMoreButton`: `Semantics(button: true, label: 'More')` with an `AppTooltip` labelled "More".
+- The menu button is `OutlineMoreButton`: a bb-ui `IconBtn` labelled "More" (button semantics and a tooltip).
 - The Fold line is a `Hover` with `onTap` (key `outline-chapter-fold-<id>`). It has no separate semantic label.
 - No reduced-motion handling in this file.
 

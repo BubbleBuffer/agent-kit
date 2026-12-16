@@ -88,10 +88,10 @@ class _QueuedRowState extends State<QueuedRow> {
   @override
   Widget build(BuildContext context) {
     final t = context.bb;
-    return SizeClassBuilder(
+    return AdaptiveLayout(
       builder: (context, size) => DashedOutline(
         color: t.colors.borderStrong,
-        radius: t.radii.field,
+        radius: Radii.field,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: t.metrics.control.height),
           child: Padding(
@@ -113,7 +113,7 @@ class _QueuedRowState extends State<QueuedRow> {
         label: 'Queued message',
         child: Row(
           children: [
-            const KitIcon(ComposerGlyphs.arrowDown),
+            KitIcon(ComposerGlyphs.arrowDown),
             const Gap(Space.sm),
             if (!size.isCompact) ...[
               Text(

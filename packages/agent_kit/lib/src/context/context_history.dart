@@ -104,8 +104,8 @@ class _ContextHistoryState extends State<ContextHistory> {
           alignment: .08,
           duration: BbTheme.reducedMotion(context)
               ? Duration.zero
-              : context.bb.motion.standard,
-          curve: context.bb.motion.ease,
+              : Motion.standard,
+          curve: Motion.ease,
         );
       });
     });

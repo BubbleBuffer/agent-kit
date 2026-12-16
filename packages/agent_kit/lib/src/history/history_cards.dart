@@ -389,12 +389,7 @@ class HistoryBoundary extends StatelessWidget {
     final t = context.bb;
     final ty = t.typeScale;
     final compact = sizeClassOf(context).isCompact;
-    Widget rule() => Expanded(
-      child: SizedBox(
-        height: Stroke.hair,
-        child: ColoredBox(color: t.thread),
-      ),
-    );
+    Widget rule() => Expanded(child: HLine(color: t.thread));
     return Semantics(
       container: true,
       label: 'Full messages start here, from message $messageNumber',

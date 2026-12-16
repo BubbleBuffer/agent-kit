@@ -51,7 +51,7 @@ class ComponentsScene extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: t.surface,
-            borderRadius: BorderRadius.circular(t.radii.sheet),
+            borderRadius: BorderRadius.circular(Radii.sheet),
             border: Border.all(color: t.seam),
             boxShadow: t.colors.stack,
           ),
