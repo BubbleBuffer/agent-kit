@@ -108,7 +108,8 @@ void main() {
               id: 't1',
               name: name,
               kind: ToolKind.other,
-              target: 'maxResults 20 pattern UsageState::reconnect_snapshot',
+              target:
+                  'maxResults 20 pattern UsageState::reconnect_snapshot ' * 3,
               state: WorkState.done,
             ),
           ],
