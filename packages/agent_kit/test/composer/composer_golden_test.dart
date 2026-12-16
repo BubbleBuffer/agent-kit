@@ -85,7 +85,7 @@ void main() {
           _sheet(),
           brightness: brightness,
           width: width,
-          height: width < 600 ? 1250 : 1100,
+          height: width < 600 ? 1060 : 1100,
         );
         await expectLater(
           find.byType(WidgetsApp),
@@ -104,7 +104,7 @@ void main() {
       ) async {
         await pumpComposer(
           tester,
-          AgentComposer(running: true, onSubmit: (_) => true),
+          AgentComposer(running: true, onSubmit: (_) => true, onStop: () {}),
           brightness: brightness,
           width: width,
           height: 240,
