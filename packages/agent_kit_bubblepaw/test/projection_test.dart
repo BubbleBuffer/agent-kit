@@ -187,6 +187,84 @@ void main() {
     expect(snapshot.items.whereType<UserMessage>().single.id, 'message-typed');
   });
 
+  test(
+    'host protocol 5+ content block lists read as text, not as a cast error',
+    () {
+      final input = state()
+        ..['messages'] = [
+          {
+            'id': 'message-typed',
+            'role': 'user',
+            'origin': 'typed',
+            'content': [
+              {'type': 'text', 'text': 'Example question'},
+              {
+                'type': 'image',
+                'image': {
+                  'id': 'image-a',
+                  'mime_type': 'image/png',
+                  'bytes': 4,
+                },
+              },
+              {'type': 'future_block', 'x': 1},
+            ],
+            'created_at': '2026-01-02T03:00:01Z',
+          },
+        ];
+      final projection = BubblePawProjection();
+      var snapshot = projection.snapshot(input, workspaceDirectory: '/example');
+      expect(
+        snapshot.items.whereType<UserMessage>().single.text,
+        'Example question',
+      );
+      snapshot = reduceAll(
+        snapshot,
+        projection.event(
+          wire(
+            'tool_started',
+            1,
+            fields: {
+              'call': {
+                'id': 'call-a',
+                'name': 'js',
+                'arguments': <String, Object?>{},
+              },
+            },
+          ),
+        ),
+      );
+      snapshot = reduceAll(
+        snapshot,
+        projection.event(
+          wire(
+            'tool_finished',
+            2,
+            fields: {
+              'call_id': 'call-a',
+              'result': {
+                'content': [
+                  {'type': 'text', 'text': 'read ok'},
+                  {'type': 'text', 'text': ' (3 tool calls left)'},
+                ],
+              },
+            },
+          ),
+        ),
+      );
+      expect(
+        snapshot.items
+            .whereType<ActivityGroup>()
+            .single
+            .rows
+            .whereType<ToolRow>()
+            .single
+            .output
+            ?.text,
+        'read ok (3 tool calls left)',
+      );
+    },
+  );
+
   test('all main host events reduce without losing terminal subevents', () {
     final projection = BubblePawProjection();
     var snapshot = projection.snapshot(state(), workspaceDirectory: '/example');
