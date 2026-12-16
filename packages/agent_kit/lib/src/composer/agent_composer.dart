@@ -881,7 +881,7 @@ class _SetModeIntent extends ValueIntent {
   List<Object?> get props => [mode];
 }
 
-/// The Steer/Queue switch: bb-ui's [Segmented].
+/// The Steer/Queue switch (`.seg`).
 class ComposerModeToggle extends StatelessWidget {
   /// Creates the switch.
   const ComposerModeToggle({
@@ -895,22 +895,89 @@ class ComposerModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.bb;
+    // By touch the switch is bb-ui's Segmented, which draws it for a finger.
+    if (t.touch) return _touch();
     return Semantics(
       container: true,
       label: 'While running',
-      child: Actions(
-        actions: {
-          _SetModeIntent: IntentAction<_SetModeIntent>(
-            (i, _) => onChanged(i.mode),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.pressed,
+          borderRadius: BorderRadius.circular(Radii.md),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.hair),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _segment(t, 'Steer', ComposerMode.steer),
+              _segment(t, 'Queue', ComposerMode.queue),
+            ],
           ),
-        },
-        child: Segmented<ComposerMode>(
-          value: mode,
-          intent: _SetModeIntent.new,
-          options: const [
-            SegmentOption(value: ComposerMode.steer, label: 'Steer'),
-            SegmentOption(value: ComposerMode.queue, label: 'Queue'),
-          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _touch() => Semantics(
+    container: true,
+    label: 'While running',
+    child: Actions(
+      actions: {
+        _SetModeIntent: IntentAction<_SetModeIntent>(
+          (i, _) => onChanged(i.mode),
+        ),
+      },
+      child: Segmented<ComposerMode>(
+        value: mode,
+        intent: _SetModeIntent.new,
+        options: const [
+          SegmentOption(value: ComposerMode.steer, label: 'Steer'),
+          SegmentOption(value: ComposerMode.queue, label: 'Queue'),
+        ],
+      ),
+    ),
+  );
+
+  Widget _segment(BbTheme t, String label, ComposerMode value) {
+    final on = mode == value;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: label,
+      excludeSemantics: true,
+      onTap: () => onChanged(value),
+      child: Hover(
+        onTap: () => onChanged(value),
+        borderRadius: BorderRadius.circular(Radii.md),
+        lift: 0,
+        background: on ? t.surface : null,
+        shadow: on
+            ? [
+                BoxShadow(
+                  color: t.colors.palette.lift,
+                  offset: KitShadow.liftOffset,
+                  blurRadius: KitShadow.liftBlur,
+                ),
+              ]
+            : null,
+        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: ControlSize.xs.height),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: ts(
+                t.typeScale.uiSmall,
+                on ? t.ink : t.muted,
+                weight: Weight.strong,
+              ),
+            ),
+          ),
         ),
       ),
     );
