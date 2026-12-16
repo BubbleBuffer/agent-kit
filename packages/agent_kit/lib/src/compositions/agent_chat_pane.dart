@@ -392,6 +392,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
   List<KitChoice> _models = const [];
   List<KitChoice> _profiles = const [];
   final TextEditingController _text = TextEditingController();
+  final GlobalKey _composerKey = GlobalKey(debugLabel: 'chat pane composer');
   TranscriptController? _ownTranscript;
   TranscriptController get _transcript =>
       widget.transcriptController ??
@@ -917,6 +918,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     final cards = <Widget>[
       for (var i = 0; i < approvals.length; i++) ...[
         Flexible(
+          key: ValueKey('approval-${approvals[i].id}'),
           child: ApprovalBar(
             key: ValueKey('approval-${approvals[i].id}'),
             approval: approvals[i],
@@ -938,6 +940,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
       ],
       if (question != null) ...[
         Flexible(
+          key: ValueKey('question-${question.id}'),
           child: QuestionPrompt(
             key: ValueKey('question-${question.id}'),
             question: question,
@@ -998,6 +1001,9 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     required List<Widget> extras,
     required Widget composer,
   }) {
+    // One key whether the composer sits in the column or in its scroll view,
+    // so crossing the short-dock height keeps its state (focus, keyboard).
+    composer = KeyedSubtree(key: _composerKey, child: composer);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
