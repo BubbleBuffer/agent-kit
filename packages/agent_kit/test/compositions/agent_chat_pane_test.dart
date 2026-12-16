@@ -637,6 +637,39 @@ void main() {
       expect(spy.closed, [quotaChatId, 'idle']);
     });
   });
+
+  group('short pane', () {
+    // A phone with the keyboard open gives the pane little height: the cards
+    // scroll, and their actions stay on screen and tappable.
+    const cases = [
+      (
+        chat: quotaChatId,
+        actions: ['Approve', 'For session', 'Deny'],
+        h: 329.0,
+      ),
+      (chat: quotaChatId, actions: ['Approve', 'Deny'], h: 300.0),
+      (chat: questionChatId, actions: ['Skip', 'Next'], h: 515.0),
+      (chat: questionChatId, actions: ['Skip', 'Next'], h: 300.0),
+    ];
+    for (final c in cases) {
+      testWidgets('${c.chat} at ${c.h} dp does not overflow', (tester) async {
+        final s = await playedBackend(tester);
+        await pumpApp(
+          tester,
+          _pane(s.backend, s.clock, chatId: c.chat),
+          width: 412,
+          height: c.h,
+        );
+        expect(tester.takeException(), isNull);
+        final pane = tester.getRect(find.byType(AgentChatPane));
+        for (final label in c.actions) {
+          final button = find.text(label).hitTestable();
+          expect(button, findsOneWidget, reason: label);
+          expect(pane.contains(tester.getCenter(button)), isTrue);
+        }
+      });
+    }
+  });
 }
 
 /// Counts the event streams opened and cancelled; forwards what the pane
