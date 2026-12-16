@@ -637,6 +637,124 @@ void main() {
       expect(spy.closed, [quotaChatId, 'idle']);
     });
   });
+
+  group('short pane', () {
+    // A phone with the keyboard open gives the pane little height: the cards
+    // scroll, and their actions stay on screen and tappable.
+    const cases = [
+      (
+        chat: quotaChatId,
+        actions: ['Approve', 'For session', 'Deny'],
+        h: 329.0,
+      ),
+      (chat: quotaChatId, actions: ['Approve', 'Deny'], h: 300.0),
+      (chat: questionChatId, actions: ['Skip', 'Next'], h: 515.0),
+      (chat: questionChatId, actions: ['Skip', 'Next'], h: 300.0),
+    ];
+    for (final c in cases) {
+      testWidgets('${c.chat} at ${c.h} dp does not overflow', (tester) async {
+        final s = await playedBackend(tester);
+        await pumpApp(
+          tester,
+          _pane(s.backend, s.clock, chatId: c.chat),
+          width: 412,
+          height: c.h,
+        );
+        expect(tester.takeException(), isNull);
+        final pane = tester.getRect(find.byType(AgentChatPane));
+        for (final label in c.actions) {
+          final button = find.text(label).hitTestable();
+          expect(button, findsOneWidget, reason: label);
+          expect(pane.contains(tester.getCenter(button)), isTrue);
+        }
+      });
+    }
+  });
+
+  group('height change keeps the field', () {
+    // The keyboard opening shrinks the pane past the short-dock height and
+    // closing it grows it back: typed text, focus and visibility survive.
+    final cases =
+        <
+          ({
+            String name,
+            String chat,
+            Future<Finder> Function(WidgetTester) open,
+          })
+        >[
+          (
+            name: 'composer',
+            chat: 'idle',
+            open: (t) async => find.descendant(
+              of: find.byType(AgentComposer),
+              matching: find.byType(EditableText),
+            ),
+          ),
+          (
+            name: 'question free text',
+            chat: questionChatId,
+            open: (t) async => find.descendant(
+              of: find.byKey(const ValueKey('question-other')),
+              matching: find.byType(EditableText),
+            ),
+          ),
+          (
+            name: 'deny reason',
+            chat: quotaChatId,
+            open: (t) async {
+              await t.tap(find.text('Deny'));
+              await t.pump();
+              await t.pump();
+              return find.descendant(
+                of: find.byType(ApprovalBar),
+                matching: find.byType(EditableText),
+              );
+            },
+          ),
+        ];
+    for (final c in cases) {
+      testWidgets(c.name, (tester) async {
+        final s = await playedBackend(tester);
+        await pumpApp(
+          tester,
+          Align(
+            alignment: Alignment.topLeft,
+            child: Builder(
+              builder: (context) => SizedBox(
+                width: 412,
+                height: MediaQuery.sizeOf(context).height,
+                child: _pane(s.backend, s.clock, chatId: c.chat),
+              ),
+            ),
+          ),
+          width: 412,
+          height: 900,
+        );
+        addTearDown(tester.view.resetViewInsets);
+        final field = await c.open(tester);
+        await tester.enterText(field, 'half typed');
+        await tester.pump();
+        bool focused() => tester.widget<EditableText>(field).focusNode.hasFocus;
+        String text() => tester.widget<EditableText>(field).controller.text;
+        expect(focused(), isTrue);
+
+        for (final h in [300.0, 900.0, 300.0]) {
+          // The keyboard is an inset change as well as a smaller pane; the
+          // focused field reacts to the inset.
+          tester.view.physicalSize = Size(412, h);
+          tester.view.viewInsets = FakeViewPadding(bottom: h < 900 ? 300 : 0);
+          // The focused field scrolls itself into view (animated).
+          for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 250));
+          }
+          expect(tester.takeException(), isNull, reason: '$h');
+          expect(text(), 'half typed', reason: '$h');
+          expect(focused(), isTrue, reason: '$h');
+          expect(field.hitTestable(), findsOneWidget, reason: '$h');
+        }
+      });
+    }
+  });
 }
 
 /// Counts the event streams opened and cancelled; forwards what the pane

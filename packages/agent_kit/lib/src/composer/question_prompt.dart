@@ -401,13 +401,26 @@ class _QuestionPromptState extends State<QuestionPrompt> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(padding: _inset, child: _head(t, many)),
-                if (many) ...[
-                  const Gap(Space.xs),
-                  Padding(padding: _inset, child: _tabs(t)),
-                ],
-                const Gap(Space.xs),
-                _body(context, t, size, touch),
+                // A short pane scrolls the question and its options; Skip
+                // and Answer stay in reach.
+                Flexible(
+                  child: SingleChildScrollView(
+                    primary: false,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(padding: _inset, child: _head(t, many)),
+                        if (many) ...[
+                          const Gap(Space.xs),
+                          Padding(padding: _inset, child: _tabs(t)),
+                        ],
+                        const Gap(Space.xs),
+                        _body(context, t, size, touch),
+                      ],
+                    ),
+                  ),
+                ),
                 const Gap(Space.md),
                 Padding(padding: _inset, child: _foot(t, many)),
               ],

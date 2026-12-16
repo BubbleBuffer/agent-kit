@@ -392,6 +392,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
   List<KitChoice> _models = const [];
   List<KitChoice> _profiles = const [];
   final TextEditingController _text = TextEditingController();
+  final GlobalKey _composerKey = GlobalKey(debugLabel: 'chat pane composer');
   TranscriptController? _ownTranscript;
   TranscriptController get _transcript =>
       widget.transcriptController ??
@@ -837,29 +838,37 @@ class _AgentChatPaneState extends State<AgentChatPane> {
             padding: m.listPadding,
             trailing: trailing,
           );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: snap.stale
-              ? Opacity(opacity: Alpha.muted, child: transcript)
-              : transcript,
-        ),
-        Padding(
-          padding: m.dockPadding,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: contentWidth + 2 * m.dockGutter,
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: m.dockGutter),
-                child: _dock(context, t, snap, running),
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: snap.stale
+                ? Opacity(opacity: Alpha.muted, child: transcript)
+                : transcript,
+          ),
+          // The dock may take the whole pane, no more: a short pane (a phone
+          // with the keyboard open) scrolls the cards instead of overflowing.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight),
+            child: Padding(
+              padding: m.dockPadding,
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: contentWidth + 2 * m.dockGutter,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: m.dockGutter),
+                    child: _dock(context, t, snap, running),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -904,12 +913,13 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     final models = _caps.has(KitCapability.models)
         ? _withCurrent(_models, snap.model)
         : const <KitChoice>[];
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < approvals.length; i++) ...[
-          ApprovalBar(
+    // The cards share what height is left above the composer, each
+    // scrolling its own body; the composer keeps its size.
+    final cards = <Widget>[
+      for (var i = 0; i < approvals.length; i++) ...[
+        Flexible(
+          key: ValueKey('approval-${approvals[i].id}'),
+          child: ApprovalBar(
             key: ValueKey('approval-${approvals[i].id}'),
             approval: approvals[i],
             now: widget.now,
@@ -925,10 +935,13 @@ class _AgentChatPaneState extends State<AgentChatPane> {
               _run(() => backend.decideApproval(id, approvals[i].id, decision));
             },
           ),
-          const Gap(Space.sm),
-        ],
-        if (question != null) ...[
-          QuestionPrompt(
+        ),
+        const Gap(Space.sm),
+      ],
+      if (question != null) ...[
+        Flexible(
+          key: ValueKey('question-${question.id}'),
+          child: QuestionPrompt(
             key: ValueKey('question-${question.id}'),
             question: question,
             now: widget.now,
@@ -937,33 +950,91 @@ class _AgentChatPaneState extends State<AgentChatPane> {
             onAnswer: (answers) =>
                 _run(() => backend.answerQuestion(id, question.id, answers)),
           ),
-          const Gap(Space.sm),
-        ],
-        for (final input in snap.queue) ...[
-          QueuedRow(
-            key: ValueKey('queued-${input.id}'),
-            input: input,
-            hideUnavailable: true,
-            onSendNow: _caps.has(KitCapability.sendQueuedNow)
-                ? (i) => _run(() => backend.sendQueuedNow(id, i.id))
-                : null,
-            onEdit: _caps.has(KitCapability.queueEdit)
-                ? (i, text) => _run(() => backend.editQueued(id, i.id, text))
-                : null,
-            onRemove: _caps.has(KitCapability.queueEdit)
-                ? (i) => _run(() => backend.removeQueued(id, i.id))
-                : null,
+        ),
+        const Gap(Space.sm),
+      ],
+    ];
+    final extras = <Widget>[
+      for (final input in snap.queue) ...[
+        QueuedRow(
+          key: ValueKey('queued-${input.id}'),
+          input: input,
+          hideUnavailable: true,
+          onSendNow: _caps.has(KitCapability.sendQueuedNow)
+              ? (i) => _run(() => backend.sendQueuedNow(id, i.id))
+              : null,
+          onEdit: _caps.has(KitCapability.queueEdit)
+              ? (i, text) => _run(() => backend.editQueued(id, i.id, text))
+              : null,
+          onRemove: _caps.has(KitCapability.queueEdit)
+              ? (i) => _run(() => backend.removeQueued(id, i.id))
+              : null,
+        ),
+        const Gap(Space.sm),
+      ],
+      if (_error != null) ...[
+        _ErrorLine(
+          message: _error!,
+          onDismiss: () => setState(() => _error = null),
+        ),
+        const Gap(Space.sm),
+      ],
+    ];
+    return LayoutBuilder(
+      builder: (context, box) => _dockColumn(
+        // A short dock (a phone with the keyboard open) also lets the
+        // composer scroll, so the cards keep room for their actions.
+        short: box.maxHeight < _shortDock,
+        cards: cards,
+        extras: extras,
+        composer: _composer(context, snap, running, models, profiles),
+      ),
+    );
+  }
+
+  /// Below this dock height the composer shares the space with the cards.
+  static const _shortDock = 480.0;
+
+  Widget _dockColumn({
+    required bool short,
+    required List<Widget> cards,
+    required List<Widget> extras,
+    required Widget composer,
+  }) {
+    // One key whether the composer sits in the column or in its scroll view,
+    // so crossing the short-dock height keeps its state (focus, keyboard).
+    composer = KeyedSubtree(key: _composerKey, child: composer);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (cards.isNotEmpty)
+          Flexible(
+            flex: 5,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: cards,
+            ),
           ),
-          const Gap(Space.sm),
-        ],
-        if (_error != null) ...[
-          _ErrorLine(
-            message: _error!,
-            onDismiss: () => setState(() => _error = null),
+        if (extras.isNotEmpty)
+          Flexible(
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: extras,
+              ),
+            ),
           ),
-          const Gap(Space.sm),
-        ],
-        _composer(context, snap, running, models, profiles),
+        if (short)
+          Flexible(
+            flex: 2,
+            child: SingleChildScrollView(primary: false, child: composer),
+          )
+        else
+          composer,
       ],
     );
   }

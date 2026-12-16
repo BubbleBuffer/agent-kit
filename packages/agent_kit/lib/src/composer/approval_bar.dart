@@ -259,7 +259,8 @@ class _ApprovalBarState extends State<ApprovalBar> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          what,
+          // A short pane scrolls the request; the actions stay in reach.
+          Flexible(child: _Scroll(child: what)),
           const Gap(Space.sm),
           Row(
             spacing: Space.sm,
@@ -275,7 +276,9 @@ class _ApprovalBarState extends State<ApprovalBar> {
       spacing: Space.sm,
       children: actions,
     );
-    return _WrapActs(what: what, acts: acts);
+    return _Scroll(
+      child: _WrapActs(what: what, acts: acts),
+    );
   }
 
   Widget _denyBody(BuildContext context, BbTheme t, SizeClass size) {
@@ -352,9 +355,16 @@ class _ApprovalBarState extends State<ApprovalBar> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          title,
-          const Gap(Space.sm),
-          field,
+          // The field scrolls into view while typing; the buttons stay put.
+          Flexible(
+            child: _Scroll(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [title, const Gap(Space.sm), field],
+              ),
+            ),
+          ),
           const Gap(Space.sm),
           Align(alignment: Alignment.centerRight, child: buttons),
         ],
@@ -376,6 +386,18 @@ class _ApprovalBarState extends State<ApprovalBar> {
       ],
     );
   }
+}
+
+/// Scrolls [child] when the bar is given less height than it needs. At its
+/// natural height it lays out exactly as [child] would.
+class _Scroll extends StatelessWidget {
+  const _Scroll({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      SingleChildScrollView(primary: false, child: child);
 }
 
 /// Gives a button the full width its parent allows.
