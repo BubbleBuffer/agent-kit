@@ -670,6 +670,86 @@ void main() {
       });
     }
   });
+
+  group('height change keeps the field', () {
+    // The keyboard opening shrinks the pane past the short-dock height and
+    // closing it grows it back: typed text, focus and visibility survive.
+    final cases =
+        <
+          ({
+            String name,
+            String chat,
+            Future<Finder> Function(WidgetTester) open,
+          })
+        >[
+          (
+            name: 'composer',
+            chat: 'idle',
+            open: (t) async => find.descendant(
+              of: find.byType(AgentComposer),
+              matching: find.byType(EditableText),
+            ),
+          ),
+          (
+            name: 'question free text',
+            chat: questionChatId,
+            open: (t) async => find.descendant(
+              of: find.byKey(const ValueKey('question-other')),
+              matching: find.byType(EditableText),
+            ),
+          ),
+          (
+            name: 'deny reason',
+            chat: quotaChatId,
+            open: (t) async {
+              await t.tap(find.text('Deny'));
+              await t.pump();
+              await t.pump();
+              return find.descendant(
+                of: find.byType(ApprovalBar),
+                matching: find.byType(EditableText),
+              );
+            },
+          ),
+        ];
+    for (final c in cases) {
+      testWidgets(c.name, (tester) async {
+        final s = await playedBackend(tester);
+        await pumpApp(
+          tester,
+          Align(
+            alignment: Alignment.topLeft,
+            child: Builder(
+              builder: (context) => SizedBox(
+                width: 412,
+                height: MediaQuery.sizeOf(context).height,
+                child: _pane(s.backend, s.clock, chatId: c.chat),
+              ),
+            ),
+          ),
+          width: 412,
+          height: 900,
+        );
+        final field = await c.open(tester);
+        await tester.enterText(field, 'half typed');
+        await tester.pump();
+        bool focused() => tester.widget<EditableText>(field).focusNode.hasFocus;
+        String text() => tester.widget<EditableText>(field).controller.text;
+        expect(focused(), isTrue);
+
+        for (final h in [300.0, 900.0, 300.0]) {
+          tester.view.physicalSize = Size(412, h);
+          for (var i = 0; i < 4; i++) {
+            await tester.pump();
+          }
+          expect(tester.takeException(), isNull, reason: '$h');
+          expect(text(), 'half typed', reason: '$h');
+          expect(focused(), isTrue, reason: '$h');
+          expect(field.hitTestable(), findsOneWidget, reason: '$h');
+        }
+      });
+    }
+  });
 }
 
 /// Counts the event streams opened and cancelled; forwards what the pane
