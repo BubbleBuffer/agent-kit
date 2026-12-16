@@ -6,7 +6,6 @@
 import 'package:agent_kit/agent_kit.dart';
 import 'package:agent_kit/src/composer/composer_parts.dart'
     show KitButton, TouchArea;
-import 'package:agent_kit/src/status/status.dart' show statusLabel;
 import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

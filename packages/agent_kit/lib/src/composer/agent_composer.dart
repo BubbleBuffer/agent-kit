@@ -24,6 +24,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
+import 'composer_parts.dart' show TouchArea;
 import 'composer_pick.dart';
 import 'mention_source.dart';
 
@@ -654,7 +655,7 @@ class _AgentComposerState extends State<AgentComposer> {
     ];
     // On touch each control keeps its drawn height and gets a 48 dp touch
     // area, so the row stays calm and the targets never overlap.
-    final touchHeight = isTouch(context.bb) ? ControlSize.xxl.height : 0.0;
+    final touchHeight = context.bb.touch ? ControlSize.xxl.height : 0.0;
     Widget touchArea(Widget child) =>
         TouchArea(minHeight: touchHeight, child: child);
     final actions = <Widget>[
