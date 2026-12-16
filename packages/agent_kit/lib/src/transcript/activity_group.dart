@@ -448,7 +448,7 @@ class EvidenceRow extends StatelessWidget {
         ToolKind.other => r.name,
       },
       target: target,
-      openTarget: whole,
+      whole: whole,
       meta: (context, style) {
         final t = context.bb;
         if (exit != null && exit != 0) {
@@ -511,17 +511,18 @@ class _RowSpec {
     required this.verb,
     required this.target,
     required this.meta,
-    String? openTarget,
+    this.whole,
     this.canOpen = false,
     this.body,
-  }) : _openTarget = openTarget;
+  });
 
   final String verb;
   final String target;
 
   /// The target of an open row: the whole of what [target] shortens.
-  String get openTarget => _openTarget ?? target;
-  final String? _openTarget;
+  /// The whole of what [target] shortens, when it does.
+  final String? whole;
+  String get openTarget => whole ?? target;
   final Widget? Function(BuildContext context, TextStyle style) meta;
 
   /// Whether the row has something to open into (shown with a chevron).
