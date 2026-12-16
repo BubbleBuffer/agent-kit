@@ -63,7 +63,7 @@ final _sheets = <_Sheet>[
     _Shot('crew_ledger', _one(CrewLedger, 1)),
     _Shot('crew_ledger_asking_parent', _one(CrewLedger, 0)),
     _Shot('usage_by_model', _one(UsageByModel, 0)),
-    _Shot('context_meter_states', _range(ContextMeter, 12, 15)),
+    _Shot('context_meter_states', _range(ContextMeter, 8, 11)),
     _Shot('context_meter_header', _range(ContextMeter, 0, 1)),
     // composer
     _Shot('agent_composer_idle', _one(AgentComposer, 0)),

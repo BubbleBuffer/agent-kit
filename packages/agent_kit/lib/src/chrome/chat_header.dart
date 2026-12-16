@@ -4,6 +4,8 @@
 // and the meter's label together, as the mockup does when compact; the title
 // and branch truncate before that.
 
+import 'dart:math' as math;
+
 import 'package:agent_kit_core/agent_kit_core.dart'
     show ChatStatus, ChatSummary, Usage;
 import 'package:bb_ui/bb_ui.dart';
@@ -464,7 +466,13 @@ class _NarrowTitle extends StatelessWidget {
                 children: [
                   Flexible(child: title),
                   Gap(gap),
-                  status,
+                  // The status is cut only when nothing is left of the title.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: room.isFinite ? math.max(0, room - gap) : room,
+                    ),
+                    child: status,
+                  ),
                 ],
               ),
             ),
