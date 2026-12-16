@@ -289,3 +289,70 @@ ActivityGroup toolRowsGroup() => ActivityGroup(
     const SpawnRow(id: 'p5', childId: 'child-c7e2', task: 'Survey Codex'),
   ],
 );
+
+/// Tool calls as a phone shows them: tools with their own names (the verb
+/// column holds the name) and arguments with no target of their own.
+ActivityGroup toolNamesGroup() => ActivityGroup(
+  id: 'a3',
+  at: t0,
+  rows: [
+    ToolRow(
+      id: 'n1',
+      name: 'search_workspace_symbols',
+      kind: ToolKind.other,
+      arguments: '{"maxResults":20,"pattern":"UsageState"}',
+      state: WorkState.done,
+      meta: '20 hits',
+      startedAt: t0,
+      endedAt: t0.add(const Duration(seconds: 1)),
+    ),
+    ToolRow(
+      id: 'n2',
+      name: 'search',
+      kind: ToolKind.search,
+      arguments: '{"pattern":"snapshot_survives_reconnect","path":"crates/harbor-runtime/src"}',
+      state: WorkState.done,
+      meta: '3 matches',
+      startedAt: t0.add(const Duration(seconds: 1)),
+      endedAt: t0.add(const Duration(seconds: 2)),
+    ),
+    ToolRow(
+      id: 'n3',
+      name: 'read_file',
+      kind: ToolKind.read,
+      arguments: '{"path":"crates/harbor-runtime/src/usage/mod.rs","limit":80}',
+      state: WorkState.done,
+      meta: '80 lines',
+      startedAt: t0.add(const Duration(seconds: 2)),
+      endedAt: t0.add(const Duration(seconds: 3)),
+    ),
+    ToolRow(
+      id: 'n4',
+      name: 'run_command',
+      kind: ToolKind.exec,
+      arguments: '{"command":"cargo test -p harbor-runtime usage --no-fail-fast","cwd":"crates/harbor-runtime"}',
+      state: WorkState.failed,
+      exitCode: 101,
+      startedAt: t0.add(const Duration(seconds: 3)),
+      endedAt: t0.add(const Duration(seconds: 9)),
+    ),
+    ToolRow(
+      id: 'n5',
+      name: 'fetch_url',
+      kind: ToolKind.web,
+      arguments: '{"url":"https://docs.rs/tokio/latest/tokio/"}',
+      state: WorkState.done,
+      startedAt: t0.add(const Duration(seconds: 9)),
+      endedAt: t0.add(const Duration(seconds: 10)),
+    ),
+    ToolRow(
+      id: 'n6',
+      name: 'memory_recall',
+      kind: ToolKind.other,
+      arguments: '{"topic":"quota bar","limit":5,"recent":true}',
+      state: WorkState.done,
+      startedAt: t0.add(const Duration(seconds: 10)),
+      endedAt: t0.add(const Duration(seconds: 11)),
+    ),
+  ],
+);

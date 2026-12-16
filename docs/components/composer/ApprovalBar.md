@@ -20,14 +20,14 @@ import 'package:agent_kit/agent_kit.dart';
   <img alt="Approval bar at 520 px with the three buttons in a row under the request" src="shots/approval_bar_medium-light.png">
 </picture>
 
-*Medium, 520 px: the bar is below the 600 px compact threshold, so the three buttons sit in equal widths under the request, with no key hints. The gallery frame is labelled "actions under the request"; the code uses the compact layout here.*
+*Medium, 520 px: the bar is below the 600 px compact threshold, so the three buttons sit under the request at their own widths, with no key hints. The gallery frame is labelled "actions under the request"; the code uses the compact layout here.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="shots/approval_bar_phone-dark.png">
   <img alt="Approval bar at 390 px with three equal buttons under the request" src="shots/approval_bar_phone-light.png">
 </picture>
 
-*Phone, 390 px: the compact layout. The three buttons are equal width and have no key hints.*
+*Phone, 390 px: the compact layout. The three buttons keep their whole labels at 48 px high and wrap to a second line when a row is full; there are no key hints.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="shots/approval_bar_deny-dark.png">
@@ -63,7 +63,7 @@ A focus marker. Its `ApprovalKeyPane` wraps a pane of the workspace; only the fo
 
 ## Size classes
 
-- Compact is `size.isCompact` (below 600 px). Compact shows the three buttons equal width under the request, and drops the key hints (`approval_bar.dart:256`).
+- Compact is `size.isCompact` (below 600 px). Compact shows the three buttons in a `Wrap` under the request (each at its own width, spread over the row, wrapping when full so a label is never cut), and drops the key hints. By touch the buttons are 48 px high (`controlHeight`: `ControlSize.xxl`).
 - Not compact: key hints `1`, `2` and `3` show on the buttons (`keyHint: size.isCompact ? null : '1'`). Key hints also hide on touch (`KitButton`).
 - The `_WrapActs` layout puts the actions under the request when the request area is narrower than `_minWhat` (280 px) (`approval_bar.dart:573`).
 - In the compact layout the target is shortened with `shortenPath` (`approval_bar.dart:345`).
@@ -78,6 +78,7 @@ A focus marker. Its `ApprovalKeyPane` wraps a pane of the workspace; only the fo
 
 - Gallery scene: the Components scene (`apps/gallery/lib/src/components_scene.dart`). Specimens: the ApprovalBar frames in `apps/gallery/lib/components/composer.dart`.
 - Golden shots: `apps/gallery/test/component_shots_test.dart` writes `approval_bar_expanded`, `_medium`, `_phone` and `_deny` to `apps/gallery/test/goldens/shots/`. `scenes_golden_test.dart` covers the sheet as `components_1000_light.png` and `components_1000_dark.png`.
+- `packages/agent_kit/test/phone_test.dart`: whole approval labels at 48 px, the Steer and Queue touch targets, a whole tool name, and the narrow header title.
 - `packages/agent_kit/test/composer/approval_bar_test.dart`: the pill and age, Review diff, the keys, Deny with reason, the compact layout, narrow actions, two panes, and Details.
 - `packages/agent_kit/test/composer/composer_golden_test.dart`: the composer goldens include the bar.
 - `packages/agent_kit/test/compositions/agent_chat_pane_test.dart`: mentions the bar.

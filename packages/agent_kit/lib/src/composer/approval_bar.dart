@@ -262,11 +262,13 @@ class _ApprovalBarState extends State<ApprovalBar> {
           // A short pane scrolls the request; the actions stay in reach.
           Flexible(child: _Scroll(child: what)),
           const Gap(Space.sm),
-          Row(
+          // Every label shows whole: the buttons keep their own width and a
+          // full run wraps to the next line.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
             spacing: Space.sm,
-            children: [
-              for (final action in actions) Expanded(child: _Stretch(action)),
-            ],
+            runSpacing: Space.sm,
+            children: actions,
           ),
         ],
       );
@@ -320,7 +322,12 @@ class _ApprovalBarState extends State<ApprovalBar> {
     final buttons = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        KitButton(label: 'Back', kind: KitButtonKind.quiet, onTap: _back),
+        KitButton(
+          label: 'Back',
+          kind: KitButtonKind.quiet,
+          height: isTouch(t) ? ControlSize.xxl : null,
+          onTap: _back,
+        ),
         const Gap(Space.sm),
         KitButton(
           label: 'Deny',
@@ -398,17 +405,6 @@ class _Scroll extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       SingleChildScrollView(primary: false, child: child);
-}
-
-/// Gives a button the full width its parent allows.
-class _Stretch extends StatelessWidget {
-  const _Stretch(this.child);
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      SizedBox(width: double.infinity, child: child);
 }
 
 /// The two lines on the left: pill and age, then the action.
@@ -512,6 +508,7 @@ class _WhatState extends State<_What> {
                   KitButton(
                     label: 'Review diff',
                     kind: KitButtonKind.quiet,
+                    height: isTouch(t) ? ControlSize.xxl : null,
                     onTap: onReview,
                   ),
                 ],
@@ -520,6 +517,7 @@ class _WhatState extends State<_What> {
                   KitButton(
                     label: _details ? 'Hide details' : 'Details',
                     kind: KitButtonKind.quiet,
+                    height: isTouch(t) ? ControlSize.xxl : null,
                     onTap: () => setState(() => _details = !_details),
                   ),
                 ],

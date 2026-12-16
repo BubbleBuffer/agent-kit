@@ -4,6 +4,8 @@
 // and the meter's label together, as the mockup does when compact; the title
 // and branch truncate before that.
 
+import 'dart:math' as math;
+
 import 'package:agent_kit_core/agent_kit_core.dart' show ChatSummary, Usage;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -105,45 +107,53 @@ class ChatHeader extends StatelessWidget {
                   RailShowButton(gap: gap, size: button),
                   Expanded(
                     child: LayoutBuilder(
-                      builder: (context, title) => Row(
-                        children: [
-                          if (!narrow) ...[const _Tile(), Gap(gap)],
-                          Flexible(
-                            child: Text(
-                              chat.title,
-                              style: ts(
-                                theme.typeScale.ui,
-                                theme.ink,
-                                weight: Weight.strong,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                      builder: (context, title) => narrow
+                          ? _NarrowTitle(
+                              chat: chat,
+                              statusDetail: statusDetail,
+                              width: title.maxWidth,
+                              gap: gap,
+                            )
+                          : Row(
+                              children: [
+                                if (!narrow) ...[const _Tile(), Gap(gap)],
+                                Flexible(
+                                  child: Text(
+                                    chat.title,
+                                    style: ts(
+                                      theme.typeScale.ui,
+                                      theme.ink,
+                                      weight: Weight.strong,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Gap(gap),
+                                // The pill gives way (ellipsis) only when the title
+                                // has no room left at all.
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth:
+                                        title.maxWidth *
+                                        KitSizes.headerPillShare,
+                                  ),
+                                  child: StatusMark.pill(
+                                    chat.status,
+                                    detail: statusDetail,
+                                  ),
+                                ),
+                                if (!narrow && branch != null) ...[
+                                  Gap(gap),
+                                  Flexible(
+                                    child: _Branch(
+                                      branch: branch!,
+                                      worktree: worktree,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ),
-                          Gap(gap),
-                          // The pill gives way (ellipsis) only when the title
-                          // has no room left at all.
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth:
-                                  title.maxWidth * KitSizes.headerPillShare,
-                            ),
-                            child: StatusMark.pill(
-                              chat.status,
-                              detail: statusDetail,
-                            ),
-                          ),
-                          if (!narrow && branch != null) ...[
-                            Gap(gap),
-                            Flexible(
-                              child: _Branch(
-                                branch: branch!,
-                                worktree: worktree,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
                     ),
                   ),
                   if (fraction != null)
@@ -376,6 +386,68 @@ class ContextMeter extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The title and status of a narrow header. The title keeps its room first
+/// (whole, or cut only when it alone is too long); the status takes what is
+/// left, as a pill while that is [KitSizes.headerStatusMin] or more, else as
+/// its mark alone with the label in its tooltip and semantics.
+class _NarrowTitle extends StatelessWidget {
+  const _NarrowTitle({
+    required this.chat,
+    required this.statusDetail,
+    required this.width,
+    required this.gap,
+  });
+
+  final ChatSummary chat;
+  final String? statusDetail;
+  final double width;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.bb;
+    // What the status keeps at least: the mark alone, with its gap.
+    final markRoom = Sizes.dot + Space.xs + gap;
+    return Row(
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: width.isFinite ? math.max(0, width - markRoom) : width,
+          ),
+          child: Text(
+            chat.title,
+            style: ts(theme.typeScale.ui, theme.ink, weight: Weight.strong),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        Gap(gap),
+        Flexible(
+          child: LayoutBuilder(
+            builder: (context, room) {
+              if (room.maxWidth >= KitSizes.headerStatusMin) {
+                return StatusMark.pill(chat.status, detail: statusDetail);
+              }
+              final label = statusDetail == null
+                  ? statusLabel(chat.status)
+                  : '${statusLabel(chat.status)} · $statusDetail';
+              return chromeTooltip(
+                context,
+                label,
+                Semantics(
+                  label: label,
+                  excludeSemantics: true,
+                  child: StatusMark(chat.status, label: ''),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

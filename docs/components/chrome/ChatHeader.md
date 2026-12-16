@@ -34,7 +34,7 @@ import 'package:agent_kit/agent_kit.dart';
   <img alt="Chat header at 390 px with the status pill and no tile or branch" src="shots/chat_header_compact-light.png">
 </picture>
 
-*Compact, 390 px: the narrow header. The tile, the branch and the meter label are dropped.*
+*Compact, 390 px: the narrow header. The tile, the branch and the meter label are dropped, and the status shrinks to its mark before the title is cut.*
 
 ## Parameters
 
@@ -72,7 +72,7 @@ import 'package:agent_kit/agent_kit.dart';
 
 ## Size classes
 
-- Narrow: `constraints.hasBoundedWidth && constraints.maxWidth < SizeClass.mediumWidth` (600 px) (`chat_header.dart`). Narrow drops the tile, the branch and the meter label. The minimum height is 52 px when narrow (`KitSizes.compactHeader`), and `Layout.topbarHeight` otherwise; the pill gives way (ellipsis) when the title has no room.
+- Narrow: `constraints.hasBoundedWidth && constraints.maxWidth < SizeClass.mediumWidth` (600 px) (`chat_header.dart`). Narrow drops the tile, the branch and the meter label. The minimum height is 52 px when narrow (`KitSizes.compactHeader`), and `Layout.topbarHeight` otherwise. In a narrow header the title keeps its room first and the status takes what is left: a pill while that is `KitSizes.headerStatusMin` (96 px) or more, else the status mark alone (label in the tooltip and the semantics).
 - The meter button is at least `metrics.control` high: 44 px by touch, otherwise 32 px (`ContextMeter`).
 - The menu popover is 220 px wide (`_openMenu`).
 

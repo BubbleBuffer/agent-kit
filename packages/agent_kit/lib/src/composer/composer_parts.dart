@@ -56,10 +56,10 @@ abstract final class ComposerGlyphs {
 /// Whether the user points by touch: touch controls, no key hints.
 bool isTouch(BbTheme t) => t.touch;
 
-/// The height of the agent's buttons (`--ctl-h`: 32 with a pointer, bb-ui's
-/// touch control height by touch).
+/// The height of the agent's buttons (`--ctl-h`: 32 with a pointer, 48 by
+/// touch: bb-ui's mobile control, the smallest comfortable touch target).
 double controlHeight(BbTheme t) =>
-    isTouch(t) ? t.metrics.control.height : t.layout.controlHeight;
+    isTouch(t) ? ControlSize.xxl.height : t.layout.controlHeight;
 
 /// A shortcut hint: a small outlined mono label (`.kc`).
 class KeyCap extends StatelessWidget {

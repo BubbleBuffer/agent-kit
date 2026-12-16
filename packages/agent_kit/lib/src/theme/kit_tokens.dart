@@ -50,6 +50,10 @@ abstract final class KitSizes {
   /// takes, so a narrow header never overflows.
   static const double headerPillShare = .6;
 
+  /// In a narrow header the title keeps its room first. The status shows as a
+  /// pill while it has at least [headerStatusMin], else as its mark alone.
+  static const double headerStatusMin = 96;
+
   /// The context meter's bar in the chat header.
   static const double headerMeter = 40;
 
@@ -114,6 +118,10 @@ abstract final class KitSizes {
   /// minimum height with a pointer.
   static const double activityVerbCompact = 40, activityVerb = 44;
   static const double activityRow = 20;
+
+  /// The most of an activity row a long tool name takes; the target gives way
+  /// to the name up to this share.
+  static const double activityVerbShare = .5;
 
   /// An edit row narrower than this drops its +/− counts beside the name.
   static const double editRowCounts = 160;

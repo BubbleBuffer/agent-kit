@@ -930,7 +930,9 @@ class ComposerModeToggle extends StatelessWidget {
             : null,
         padding: const EdgeInsets.symmetric(horizontal: Space.sm),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: ControlSize.xs.height),
+          constraints: BoxConstraints(
+            minHeight: (t.touch ? ControlSize.xxl : ControlSize.xs).height,
+          ),
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
