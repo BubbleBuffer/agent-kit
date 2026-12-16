@@ -519,7 +519,6 @@ class _RowSpec {
   final String verb;
   final String target;
 
-  /// The target of an open row: the whole of what [target] shortens.
   /// The whole of what [target] shortens, when it does.
   final String? whole;
   String get openTarget => whole ?? target;
