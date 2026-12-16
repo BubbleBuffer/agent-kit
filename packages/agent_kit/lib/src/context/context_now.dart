@@ -55,7 +55,7 @@ class _ContextRowState extends State<ContextRow> {
   Widget build(BuildContext context) {
     final t = context.bb;
     final button = widget.onTap != null;
-    final radius = t.radii.field;
+    final radius = Radii.field;
     final border = widget.dashed
         ? null
         : Border.all(
@@ -537,7 +537,7 @@ class ContextDetail extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: t.surface2,
-              borderRadius: t.radii.field,
+              borderRadius: Radii.field,
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -691,7 +691,7 @@ class _Covered extends StatelessWidget {
       onTap: onTap,
       child: Hover(
         onTap: onTap,
-        radius: t.radii.md,
+        radius: Radii.md,
         hoverBackground: t.hover,
         pressedBackground: t.pressed,
         lift: 0,
@@ -750,7 +750,7 @@ class _BackButton extends StatelessWidget {
       onTap: onTap,
       child: Hover(
         onTap: onTap,
-        borderRadius: t.radii.ctl,
+        borderRadius: Radii.ctl,
         hoverBackground: t.hover,
         pressedBackground: t.pressed,
         lift: 0,

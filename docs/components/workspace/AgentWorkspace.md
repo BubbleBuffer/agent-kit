@@ -67,7 +67,7 @@ The other five shots show the same layout at other sizes and states.
 
 ## Behaviour
 
-- Layout by size class (`SizeClassBuilder`, thresholds `SizeClass.mediumWidth` and `SizeClass.expandedWidth`, 600 and 1000):
+- Layout by size class (`AdaptiveLayout`, thresholds `SizeClass.mediumWidth` and `SizeClass.expandedWidth`, 600 and 1000):
   - Expanded: the split tree, with dividers and a header on each pane.
   - Medium: one column. A 36 px bar of pane tabs (horizontally scrolling) above the front pane. The pane has a 1 px seam border and rounded corners.
   - Compact: the same tab bar at 52 px, a bottom rule and a "Back to chat" chevron, filling the screen. The pane has no border.
@@ -76,8 +76,8 @@ The other five shots show the same layout at other sizes and states.
 - Dividers (`wp-divider-<split id>-<index>`): a drag resizes the two neighbours. A drag past a pane's minimum previews hiding it (`wp-snap-hint`) and then collapses it. A double-click evens the split. Focused dividers take arrow keys to nudge (Up and Down for columns, Left and Right for rows), and Enter evens the split.
 - Edge tabs (`wp-edge-<node id>`): a collapsed pane or split shows a tab at its edge, labelled with the tabs it holds, that restores it at its previous size.
 - Dock by drag: a dragged tab shows a ghost (`wp-dock-ghost`) and a preview (`wp-dock-preview`). Five zones on each pane: left, right, top and bottom split the pane; the centre adds the tab to its group. A drop within about 22 px of the workspace edge makes a full-height or full-width split.
-- The + menu (`wp-menu`, barrier `wp-menu-barrier`) lists `kinds` (`wp-menu-<kind id>`). Choosing one adds a pane of that kind beside the pane the menu opened from (`besideLeaf`).
-- Keyboard: Escape cancels an active dock drag, a divider drag or an open + menu. The workspace has a focus node for these keys.
+- The + menu is a bb-ui popover (`showPopover` with a `MenuList`, key `wp-menu`; its barrier and Escape are the route's) that lists `kinds` (`wp-menu-<kind id>`). Choosing one adds a pane of that kind beside the pane the menu opened from (`besideLeaf`).
+- Keyboard: Escape cancels an active dock drag or a divider drag (the workspace has a focus node for these keys); it also closes an open + menu, which is a popover route. The workspace needs a `Navigator` above it for that menu.
 - Pane state: all pane contents sit in one flat stack keyed by tab id (`wp-content-<tab id>`), so a pane keeps its state when it is docked elsewhere or collapsed.
 
 ## Theme roles

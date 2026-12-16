@@ -8,7 +8,7 @@
 import 'package:agent_kit/agent_kit.dart';
 import 'package:agent_kit_core/agent_kit_core.dart'
     show AssistantMessage, TranscriptItem, UserMessage;
-import 'package:bb_ui/bb_ui.dart' show Ico, Space;
+import 'package:bb_ui/bb_ui.dart' show AdaptiveLayout, Ico, Space;
 import 'package:flutter/widgets.dart';
 
 /// One message of the fixture: the anchor `m$n` shown by the item `i$n`.
@@ -145,7 +145,7 @@ class _OutlineSceneState extends State<OutlineScene>
     );
     return ColoredBox(
       color: t.surface,
-      child: SizeClassBuilder(
+      child: AdaptiveLayout(
         builder: (context, sizeClass) {
           final pad = sizeClass.isCompact ? Space.md : Space.xxl;
           return Column(

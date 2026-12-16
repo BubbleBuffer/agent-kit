@@ -73,7 +73,7 @@ class ContextSpecimens extends StatelessWidget {
     final t = context.bb;
     return SizedBox(
       width: double.infinity,
-      child: SizeClassBuilder(
+      child: AdaptiveLayout(
         builder: (context, sizeClass) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -324,10 +324,10 @@ class _Frame extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border.all(color: t.seam),
-          borderRadius: BorderRadius.circular(t.radii.md),
+          borderRadius: BorderRadius.circular(Radii.md),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(t.radii.md),
+          borderRadius: BorderRadius.circular(Radii.md),
           child: SizedBox(width: width, height: height, child: child),
         ),
       ),

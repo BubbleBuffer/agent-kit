@@ -62,7 +62,7 @@ class ChromeIconButton extends StatelessWidget {
       onTap: onTap,
       child: Hover(
         onTap: onTap,
-        borderRadius: theme.radii.ctl,
+        borderRadius: Radii.ctl,
         selected: selected,
         selectedColor: theme.pressed,
         hoverBackground: hoverColor ?? theme.hover,

@@ -67,7 +67,6 @@ void main() {
     expect(t.layout.paneMinWidth, 200);
     expect(t.layout.paneMinHeight, 120);
     expect(t.layout.edgeTab, 28);
-    expect(t.motion.breathe, const Duration(milliseconds: 2400));
   });
 
   testWidgets('BbThemeScope gives BbTheme and the bb_ui AppTheme', (

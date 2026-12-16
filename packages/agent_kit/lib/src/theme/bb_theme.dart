@@ -40,36 +40,7 @@ class BbStatusStyle {
   final Color? line;
 }
 
-/// Motion tokens: bb-ui's durations and curves plus the breathe loop.
-@immutable
-class BbMotion {
-  const BbMotion();
-
-  Duration get fast => Motion.fast;
-  Duration get standard => Motion.standard;
-  Duration get sheet => Motion.sheet;
-  Duration get wiggle => Motion.wiggle;
-  Duration get breathe => KitMotion.standard.breathe;
-  Curve get ease => Motion.ease;
-  Curve get settle => Motion.settle;
-}
-
-/// Radii tokens (bb-ui's `Radii`).
-@immutable
-class BbRadii {
-  const BbRadii();
-
-  double get sm => Radii.sm;
-  double get md => Radii.md;
-  double get lg => Radii.lg;
-  double get sheet => Radii.sheet;
-  BorderRadius get ctl => Radii.ctl;
-  BorderRadius get field => Radii.field;
-  BorderRadius get panel => Radii.panel;
-  BorderRadius get pill => Radii.pill;
-}
-
-/// Semantic roles, status roles, type, metrics, radii, motion and the kit's
+/// Semantic roles, status roles, type, metrics and the kit's
 /// layout sizes.
 ///
 /// Build one from the bb-ui colours ([AppColors]); [BbThemeScope] does this from a
@@ -201,9 +172,6 @@ class BbTheme extends ThemeExtension<BbTheme> {
   /// The context meter's non-text segments: the fixed opening, the compacted
   /// summaries and the live messages.
   final Color ctxOpening, ctxSummary, ctxLive;
-
-  final BbRadii radii = const BbRadii();
-  final BbMotion motion = const BbMotion();
 
   /// bb-ui's type ramp for the [density].
   TypeScale get typeScale => density.type;

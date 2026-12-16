@@ -13,23 +13,30 @@
 // Pane contents sit in one flat stack keyed by tab id, so a pane keeps its
 // state when it is docked somewhere else.
 
-import 'dart:math' as math;
-
 import 'package:bb_ui/bb_ui.dart'
     show
+        AdaptiveLayout,
         Alpha,
-        AppTooltip,
         ControlSize,
         Gap,
         Hover,
+        Ico,
+        IconBtn,
         IconSize,
+        IntentAction,
         LucideIcon,
+        MenuItem,
+        MenuList,
+        Motion,
+        PickIntent,
         Radii,
         Space,
         Stroke,
+        ValueIntent,
         Weight,
         globalRectOf,
         kTransparent,
+        showPopover,
         ts;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -194,8 +201,35 @@ class _DividerDrag {
   String? snapId;
 }
 
+class _AddPaneIntent extends ValueIntent {
+  const _AddPaneIntent(this.leafId);
+  final String? leafId;
+
+  @override
+  List<Object?> get props => [leafId];
+}
+
+class _ToggleMaximiseIntent extends ValueIntent {
+  const _ToggleMaximiseIntent(this.leafId);
+  final String leafId;
+
+  @override
+  List<Object?> get props => [leafId];
+}
+
+class _ClosePaneIntent extends ValueIntent {
+  const _ClosePaneIntent(this.leafId);
+  final String leafId;
+
+  @override
+  List<Object?> get props => [leafId];
+}
+
+class _CloseSheetIntent extends Intent {
+  const _CloseSheetIntent();
+}
+
 class _AgentWorkspaceState extends State<AgentWorkspace> {
-  final _rootKey = GlobalKey();
   final _bodyKey = GlobalKey();
   final _focus = FocusNode(debugLabel: 'AgentWorkspace');
 
@@ -207,10 +241,6 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
   _DockDrag? _drag;
 
   _DividerDrag? _dividerDrag;
-
-  bool _menuOpen = false;
-  String? _menuLeaf;
-  Rect _menuAnchor = Rect.zero;
 
   WorkspaceController get _c => widget.controller;
 
@@ -262,25 +292,72 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
     WorkspaceSplit() => [for (final c in n.children) ..._leafList(c)],
   };
 
+  Map<Type, Action<Intent>> get _actions => {
+    _AddPaneIntent: IntentAction<_AddPaneIntent>(
+      (i, context) => _openMenu(context, i.leafId, globalRectOf(context)),
+    ),
+    _ToggleMaximiseIntent: IntentAction<_ToggleMaximiseIntent>(
+      (i, _) => _c.toggleMaximise(i.leafId),
+    ),
+    _ClosePaneIntent: IntentAction<_ClosePaneIntent>(
+      (i, _) => _c.closeLeaf(i.leafId),
+    ),
+    _CloseSheetIntent: IntentAction<_CloseSheetIntent>(
+      (_, _) => widget.onClose?.call(),
+      enabled: (_) => widget.onClose != null,
+    ),
+  };
+
+  /// A pane-header button: a muted bb_ui icon button in a [box] square.
+  Widget _headButton({
+    required Key key,
+    required Ico icon,
+    required String label,
+    required Intent intent,
+    IconSize size = IconSize.sm,
+    ControlSize box = ControlSize.sm,
+  }) => IconBtn(
+    icon,
+    key: key,
+    intent: intent,
+    size: box,
+    glyph: size,
+    color: context.bb.muted,
+    semanticLabel: label,
+  );
+
   // ----- menu -----
 
-  void _openMenu(String? leafId, Rect anchor) {
-    setState(() {
-      _menuOpen = true;
-      _menuLeaf = leafId;
-      _menuAnchor = anchor;
-    });
-    _focus.requestFocus();
-  }
-
-  void _closeMenu() {
-    if (_menuOpen) setState(() => _menuOpen = false);
-  }
-
-  void _pickKind(WorkspaceKind kind) {
-    final leaf = _menuLeaf;
-    setState(() => _menuOpen = false);
-    _c.addPane(kind.id, besideLeaf: leaf);
+  /// Opens the + menu under [anchor] and adds the kind picked beside
+  /// [leafId]. A bb_ui popover: the barrier, placement and Escape are its.
+  Future<void> _openMenu(
+    BuildContext context,
+    String? leafId,
+    Rect anchor,
+  ) async {
+    final picked = await showPopover<WorkspaceKind>(
+      context,
+      anchor,
+      (menu) => MenuList(
+        key: const ValueKey('wp-menu'),
+        width: KitSizes.paneMenu,
+        header: 'Add pane',
+        children: [
+          for (final k in widget.kinds)
+            MenuItem(
+              key: ValueKey('wp-menu-${k.id}'),
+              label: k.label,
+              leading: LucideIcon(
+                k.icon,
+                size: IconSize.sm.px,
+                color: menu.bb.muted,
+              ),
+              intent: PickIntent<WorkspaceKind>(k),
+            ),
+        ],
+      ),
+    );
+    if (picked != null && mounted) _c.addPane(picked.id, besideLeaf: leafId);
   }
 
   // ----- dock by drag -----
@@ -349,10 +426,6 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
       }
       if (_dividerDrag != null) {
         _dividerEnd(commit: false);
-        return KeyEventResult.handled;
-      }
-      if (_menuOpen) {
-        _closeMenu();
         return KeyEventResult.handled;
       }
     }
@@ -435,7 +508,7 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
       if (sizeClass.isCompact) {
         final dur = BbTheme.reducedMotion(context)
             ? Duration.zero
-            : t.motion.sheet;
+            : Motion.sheet;
         result = ExcludeSemantics(
           excluding: !widget.open,
           child: IgnorePointer(
@@ -443,7 +516,7 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
             child: AnimatedSlide(
               offset: Offset(0, widget.open ? 0 : 1),
               duration: dur,
-              curve: t.motion.ease,
+              curve: Motion.ease,
               child: result,
             ),
           ),
@@ -452,23 +525,22 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
       return Focus(
         focusNode: _focus,
         onKeyEvent: _key,
-        child: Semantics(
-          container: true,
-          label: 'Workspace',
-          child: Stack(
-            key: _rootKey,
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(child: result),
-              if (_menuOpen) ..._buildMenu(context, t),
-            ],
+        child: Actions(
+          actions: _actions,
+          child: Semantics(
+            container: true,
+            label: 'Workspace',
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [Positioned.fill(child: result)],
+            ),
           ),
         ),
       );
     }
 
     final forced = widget.sizeClass;
-    if (forced == null) return SizeClassBuilder(builder: buildFor);
+    if (forced == null) return AdaptiveLayout(builder: buildFor);
     return SizeClassScope(
       sizeClass: forced,
       child: Builder(builder: (context) => buildFor(context, forced)),
@@ -479,7 +551,7 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
     decoration: BoxDecoration(
       color: t.surface,
       border: Border.all(color: t.seam),
-      borderRadius: t.radii.panel,
+      borderRadius: Radii.panel,
     ),
     child: Center(
       child: Column(
@@ -487,13 +559,11 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
         children: [
           Text('No panes open', style: ts(t.typeScale.ui, t.muted)),
           const Gap(Space.sm),
-          Builder(
-            builder: (context) => _HeadButton(
-              key: const ValueKey('wp-add-empty'),
-              icon: LucideIcons.plus,
-              label: 'Add pane',
-              onTap: () => _openMenu(null, globalRectOf(context)),
-            ),
+          _headButton(
+            key: const ValueKey('wp-add-empty'),
+            icon: Ico.plus,
+            label: 'Add pane',
+            intent: const _AddPaneIntent(null),
           ),
         ],
       ),
@@ -676,8 +746,8 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
                 key: const ValueKey('wp-dock-preview'),
                 duration: BbTheme.reducedMotion(context)
                     ? Duration.zero
-                    : t.motion.fast,
-                curve: t.motion.ease,
+                    : Motion.fast,
+                curve: Motion.ease,
                 left: r.left,
                 top: r.top,
                 width: r.width,
@@ -688,7 +758,7 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
                       color: t.information.withValues(
                         alpha: KitAlpha.dockPreview,
                       ),
-                      borderRadius: t.radii.field,
+                      borderRadius: Radii.field,
                       border: Border.all(
                         color: t.threadStrong,
                         width: Stroke.regular,
@@ -745,7 +815,7 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
       decoration: BoxDecoration(
         color: t.surface,
         border: Border.all(color: t.seam),
-        borderRadius: t.radii.panel,
+        borderRadius: Radii.panel,
         boxShadow: maximised ? t.colors.seamHover : null,
       ),
       child: Column(
@@ -806,27 +876,25 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
               ),
             ),
             if (showAdd)
-              Builder(
-                builder: (context) => _HeadButton(
-                  key: ValueKey('wp-add-${leaf.id}'),
-                  icon: LucideIcons.plus,
-                  label: 'Add pane',
-                  onTap: () => _openMenu(leaf.id, globalRectOf(context)),
-                ),
+              _headButton(
+                key: ValueKey('wp-add-${leaf.id}'),
+                icon: Ico.plus,
+                label: 'Add pane',
+                intent: _AddPaneIntent(leaf.id),
               ),
-            _HeadButton(
+            _headButton(
               key: ValueKey('wp-max-${leaf.id}'),
-              icon: maximised ? LucideIcons.minimize2 : LucideIcons.maximize2,
+              icon: maximised ? Ico.minimize2 : Ico.maximize,
               label: maximised ? 'Restore pane' : 'Maximise pane',
               size: IconSize.xs,
-              onTap: () => _c.toggleMaximise(leaf.id),
+              intent: _ToggleMaximiseIntent(leaf.id),
             ),
-            _HeadButton(
+            _headButton(
               key: ValueKey('wp-close-${leaf.id}'),
-              icon: LucideIcons.x,
+              icon: Ico.close,
               label: 'Close pane',
               size: IconSize.xs,
-              onTap: () => _c.closeLeaf(leaf.id),
+              intent: _ClosePaneIntent(leaf.id),
             ),
           ],
         ),
@@ -880,25 +948,22 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
                   ),
                 ),
               ),
-              Builder(
-                builder: (context) => _HeadButton(
-                  key: const ValueKey('wp-ws-add'),
-                  icon: LucideIcons.plus,
-                  label: 'Add pane',
-                  size: compact ? IconSize.md : IconSize.sm,
-                  box: compact ? ControlSize.xl : ControlSize.sm,
-                  onTap: () =>
-                      _openMenu(layout.frontLeaf?.id, globalRectOf(context)),
-                ),
+              _headButton(
+                key: const ValueKey('wp-ws-add'),
+                icon: Ico.plus,
+                label: 'Add pane',
+                size: compact ? IconSize.md : IconSize.sm,
+                box: compact ? ControlSize.xl : ControlSize.sm,
+                intent: _AddPaneIntent(layout.frontLeaf?.id),
               ),
               if (compact)
-                _HeadButton(
+                _headButton(
                   key: const ValueKey('wp-sheet-close'),
-                  icon: LucideIcons.chevronDown,
+                  icon: Ico.chevronDown,
                   label: 'Back to chat',
                   size: IconSize.md,
                   box: ControlSize.xl,
-                  onTap: widget.onClose,
+                  intent: const _CloseSheetIntent(),
                 ),
             ],
           ),
@@ -909,12 +974,12 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
       decoration: BoxDecoration(
         color: t.surface,
         border: compact ? null : Border.all(color: t.seam),
-        borderRadius: compact ? null : t.radii.panel,
+        borderRadius: compact ? null : Radii.panel,
       ),
       child: Padding(
         padding: EdgeInsets.all(compact ? 0 : Space.hair),
         child: ClipRRect(
-          borderRadius: compact ? BorderRadius.zero : t.radii.panel,
+          borderRadius: compact ? BorderRadius.zero : Radii.panel,
           child: KeyedSubtree(
             key: ValueKey('wp-pane-${front.id}'),
             child: widget.paneBuilder(context, front),
@@ -934,105 +999,6 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
         ],
       ),
     );
-  }
-
-  // ----- the + menu -----
-
-  List<Widget> _buildMenu(BuildContext context, BbTheme t) {
-    const width = KitSizes.paneMenu;
-    final root = _rootKey.currentContext?.findRenderObject() as RenderBox?;
-    final anchor = root == null
-        ? _menuAnchor
-        : root.globalToLocal(_menuAnchor.topLeft) & _menuAnchor.size;
-    final maxLeft = root == null
-        ? Space.sm
-        : math.max(Space.sm, root.size.width - width - Space.sm);
-    // The menu's right edge sits a little past its + button's.
-    final left = (anchor.right + Space.xxl - width)
-        .clamp(Space.sm, maxLeft)
-        .toDouble();
-    return [
-      Positioned.fill(
-        child: GestureDetector(
-          key: const ValueKey('wp-menu-barrier'),
-          behavior: HitTestBehavior.opaque,
-          onTap: _closeMenu,
-        ),
-      ),
-      Positioned(
-        left: left,
-        top: anchor.bottom + Space.xxs,
-        width: width,
-        child: DecoratedBox(
-          key: const ValueKey('wp-menu'),
-          decoration: BoxDecoration(
-            color: t.surface,
-            border: Border.all(color: t.thread),
-            borderRadius: t.radii.panel,
-            boxShadow: t.colors.seamHover,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(Space.xxs),
-            child: Semantics(
-              label: 'Add pane',
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.sm,
-                      Space.xs,
-                      Space.sm,
-                      Space.xxs,
-                    ),
-                    child: Text(
-                      'Add pane',
-                      style: ts(t.typeScale.uiSmall, t.faint),
-                    ),
-                  ),
-                  for (final k in widget.kinds)
-                    Hover(
-                      key: ValueKey('wp-menu-${k.id}'),
-                      onTap: () => _pickKind(k),
-                      lift: 0,
-                      hoverBackground: t.hover,
-                      padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: t.metrics.row.height,
-                        ),
-                        child: Row(
-                          children: [
-                            LucideIcon(
-                              k.icon,
-                              size: IconSize.sm.px,
-                              color: t.muted,
-                            ),
-                            const Gap(Space.md),
-                            Expanded(
-                              child: Text(
-                                k.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: ts(
-                                  t.typeScale.ui,
-                                  t.ink,
-                                  weight: Weight.regular,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    ];
   }
 }
 
@@ -1190,47 +1156,6 @@ class _TabChip extends StatelessWidget {
   }
 }
 
-class _HeadButton extends StatelessWidget {
-  const _HeadButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.size = IconSize.sm,
-    this.box = ControlSize.sm,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  final IconSize size;
-  final ControlSize box;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bb;
-    return AppTooltip(
-      label: label,
-      child: Semantics(
-        button: true,
-        label: label,
-        child: Hover(
-          onTap: onTap,
-          lift: 0,
-          hoverBackground: t.hover,
-          child: SizedBox(
-            width: box.height,
-            height: box.height,
-            child: Center(
-              child: LucideIcon(icon, size: size.px, color: t.muted),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The caption and ghost pill: ink on surface (the snap hint, inverse), or a
 /// surface chip with a hairline (the preview caption and the drag ghost).
 class _Pill extends StatelessWidget {
@@ -1254,7 +1179,7 @@ class _Pill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: inverse ? t.ink : t.surface,
-        borderRadius: t.radii.pill,
+        borderRadius: Radii.pill,
         border: inverse ? null : Border.all(color: ghost ? t.thread : t.seam),
         boxShadow: ghost ? t.colors.seamHover : null,
       ),
@@ -1321,7 +1246,7 @@ class _EdgeTab extends StatelessWidget {
         lift: 0,
         background: t.surface,
         hoverBackground: t.hover,
-        borderRadius: t.radii.field,
+        borderRadius: Radii.field,
         border: Border.all(color: t.seam),
         child: ClipRect(
           child: vertical

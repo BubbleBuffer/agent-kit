@@ -399,7 +399,7 @@ class _AgentWorkbenchState extends State<AgentWorkbench> {
           builder: (context) {
             final whole =
                 RailScope.maybeOf(context)?.sizeClass ?? SizeClass.expanded;
-            return SizeClassBuilder(
+            return AdaptiveLayout(
               builder: (context, area) => LayoutBuilder(
                 builder: (context, box) =>
                     _area(context, t, whole, area, box.maxWidth),
@@ -510,7 +510,7 @@ class _AgentWorkbenchState extends State<AgentWorkbench> {
         child: ColoredBox(color: t.surface, child: content),
       );
     }
-    final radius = BorderRadius.vertical(top: Radius.circular(t.radii.sheet));
+    final radius = BorderRadius.vertical(top: Radius.circular(Radii.sheet));
     return KeyedSubtree(
       key: _sheetKey,
       child: Padding(

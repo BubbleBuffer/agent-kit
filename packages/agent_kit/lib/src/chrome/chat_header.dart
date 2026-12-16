@@ -364,7 +364,7 @@ class ContextMeter extends StatelessWidget {
         child: Hover(
           key: const ValueKey('header-context'),
           onTap: tap,
-          borderRadius: theme.radii.ctl,
+          borderRadius: Radii.ctl,
           hoverBackground: theme.hover,
           pressedBackground: theme.pressed,
           lift: 0,

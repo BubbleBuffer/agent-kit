@@ -3,6 +3,7 @@
 // size class builder so widgets lay out by the width given here.
 
 import 'package:agent_kit/agent_kit.dart';
+import 'package:bb_ui/bb_ui.dart' show AdaptiveLayout;
 import 'package:bb_ui/tokens.dart' show Density;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +38,7 @@ Future<void> pumpTranscript(
               child: SizedBox(
                 width: width,
                 height: height,
-                child: SizeClassBuilder(builder: (context, _) => child),
+                child: AdaptiveLayout(builder: (context, _) => child),
               ),
             ),
           ),

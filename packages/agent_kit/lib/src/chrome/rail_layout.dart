@@ -19,7 +19,7 @@ import 'rail_model.dart';
 /// Lays out [rail] (a `SessionRail`) and [child] by the width of its own
 /// area, and shows or hides the rail as [controller] says.
 ///
-/// It measures its area with a `SizeClassBuilder`, so [child] sees that
+/// It measures its area with a `AdaptiveLayout`, so [child] sees that
 /// class unless it measures its own. [RailScope] carries the controller to
 /// the rail's hide button and to `RailShowButton`.
 class RailLayout extends StatelessWidget {
@@ -36,7 +36,7 @@ class RailLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizeClassBuilder(
+    return AdaptiveLayout(
       builder: (context, sizeClass) => ListenableBuilder(
         listenable: controller,
         builder: (context, _) {

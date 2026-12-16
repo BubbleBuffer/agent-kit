@@ -173,7 +173,7 @@ class ScenePlaceholder extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: t.surface,
-            borderRadius: BorderRadius.circular(t.radii.sheet),
+            borderRadius: BorderRadius.circular(Radii.sheet),
             border: Border.all(color: t.seam),
             boxShadow: t.colors.stack,
           ),
@@ -224,7 +224,7 @@ class _AreaLine extends StatelessWidget {
   const _AreaLine();
 
   @override
-  Widget build(BuildContext context) => SizeClassBuilder(
+  Widget build(BuildContext context) => AdaptiveLayout(
     builder: (context, sizeClass) => LayoutBuilder(
       builder: (context, constraints) => Text(
         'Area ${constraints.maxWidth.round()} px → ${sizeClass.name}',

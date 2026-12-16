@@ -28,7 +28,7 @@ class CodeBlock extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: t.surface2,
-          borderRadius: BorderRadius.circular(t.radii.sm),
+          borderRadius: BorderRadius.circular(Radii.sm),
         ),
         child: SizedBox(
           width: double.infinity,

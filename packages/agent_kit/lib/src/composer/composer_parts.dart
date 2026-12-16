@@ -20,83 +20,32 @@ import '../theme/theme.dart';
 
 export '../shared/kit_icon.dart' show KitIcon;
 
-/// The Lucide glyphs the composer widgets draw (all three stroke weights).
+/// The Lucide glyphs the composer widgets draw (all three stroke weights): bb_ui's
+/// [Ico] glyphs where it has them.
 abstract final class ComposerGlyphs {
-  static const LucideGlyph square = (
-    LucideIcons.square300,
-    LucideIcons.square,
-    LucideIcons.square500,
-  );
-  static const LucideGlyph arrowUp = (
-    LucideIcons.arrowUp300,
-    LucideIcons.arrowUp,
-    LucideIcons.arrowUp500,
-  );
-  static const LucideGlyph arrowDown = (
-    LucideIcons.arrowDown300,
-    LucideIcons.arrowDown,
-    LucideIcons.arrowDown500,
-  );
-  static const LucideGlyph sendHorizontal = (
-    LucideIcons.sendHorizontal300,
-    LucideIcons.sendHorizontal,
-    LucideIcons.sendHorizontal500,
-  );
-  static const LucideGlyph chevronDown = (
-    LucideIcons.chevronDown300,
-    LucideIcons.chevronDown,
-    LucideIcons.chevronDown500,
-  );
-  static const LucideGlyph clock = (
-    LucideIcons.clock300,
-    LucideIcons.clock,
-    LucideIcons.clock500,
-  );
-  static const LucideGlyph x = (
-    LucideIcons.x300,
-    LucideIcons.x,
-    LucideIcons.x500,
-  );
-  static const LucideGlyph fileText = (
-    LucideIcons.fileText300,
-    LucideIcons.fileText,
-    LucideIcons.fileText500,
-  );
+  static final LucideGlyph square = icoGlyphs[Ico.square]!;
+  static final LucideGlyph arrowUp = icoGlyphs[Ico.arrowUp]!;
+  static final LucideGlyph arrowDown = icoGlyphs[Ico.arrowDown]!;
+  static final LucideGlyph sendHorizontal = icoGlyphs[Ico.sendHorizontal]!;
+  static final LucideGlyph chevronDown = icoGlyphs[Ico.chevronDown]!;
+  static final LucideGlyph clock = icoGlyphs[Ico.clock]!;
+  static final LucideGlyph x = icoGlyphs[Ico.close]!;
+  static final LucideGlyph fileText = icoGlyphs[Ico.page]!;
   static const LucideGlyph filePen = (
     LucideIcons.filePen300,
     LucideIcons.filePen,
     LucideIcons.filePen500,
   );
-  static const LucideGlyph terminal = (
-    LucideIcons.terminal300,
-    LucideIcons.terminal,
-    LucideIcons.terminal500,
-  );
-  static const LucideGlyph globe = (
-    LucideIcons.globe300,
-    LucideIcons.globe,
-    LucideIcons.globe500,
-  );
-  static const LucideGlyph search = (
-    LucideIcons.search300,
-    LucideIcons.search,
-    LucideIcons.search500,
-  );
+  static final LucideGlyph terminal = icoGlyphs[Ico.terminal]!;
+  static final LucideGlyph globe = icoGlyphs[Ico.globe]!;
+  static final LucideGlyph search = icoGlyphs[Ico.search]!;
   static const LucideGlyph wrench = (
     LucideIcons.wrench300,
     LucideIcons.wrench,
     LucideIcons.wrench500,
   );
-  static const LucideGlyph check = (
-    LucideIcons.check300,
-    LucideIcons.check,
-    LucideIcons.check500,
-  );
-  static const LucideGlyph messageSquare = (
-    LucideIcons.messageSquare300,
-    LucideIcons.messageSquare,
-    LucideIcons.messageSquare500,
-  );
+  static final LucideGlyph check = icoGlyphs[Ico.check]!;
+  static final LucideGlyph messageSquare = icoGlyphs[Ico.comment]!;
   static const LucideGlyph messageCircleQuestion = (
     LucideIcons.messageCircleQuestion300,
     LucideIcons.messageCircleQuestion,
@@ -133,7 +82,7 @@ class KeyCap extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: Space.xxs),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(t.radii.sm),
+            borderRadius: BorderRadius.circular(Radii.sm),
             border: Border.all(color: color.withValues(alpha: Alpha.wash)),
           ),
           child: Text(
@@ -273,7 +222,7 @@ class KitButton extends StatelessWidget {
       onTap: onTap,
       child: Hover(
         onTap: onTap,
-        borderRadius: quiet ? BorderRadius.circular(t.radii.md) : t.radii.ctl,
+        borderRadius: quiet ? BorderRadius.circular(Radii.md) : Radii.ctl,
         background: background,
         hoverBackground: hoverBg,
         pressedBackground: kind == KitButtonKind.primary
@@ -333,7 +282,7 @@ class KitIconButton extends StatelessWidget {
       onTap: onTap,
       child: Hover(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(t.radii.md),
+        borderRadius: BorderRadius.circular(Radii.md),
         child: SizedBox(
           width: s,
           height: s,
@@ -373,7 +322,7 @@ class BarSurface extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.surface,
-        borderRadius: t.radii.panel,
+        borderRadius: Radii.panel,
         border: Border.all(color: t.thread),
         boxShadow: t.colors.seam,
       ),

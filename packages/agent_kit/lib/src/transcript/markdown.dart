@@ -334,11 +334,7 @@ class _Prose extends StatelessWidget {
           code,
           language: language,
         ),
-        MdRule() => SizedBox(
-          height: Stroke.hair,
-          width: double.infinity,
-          child: ColoredBox(color: t.seam),
-        ),
+        MdRule() => HLine(color: t.seam),
       });
     }
     return Column(
@@ -453,7 +449,7 @@ class _MarkdownTextState extends State<MarkdownText> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: t.codeBackground,
-                borderRadius: BorderRadius.circular(t.radii.sm),
+                borderRadius: BorderRadius.circular(Radii.sm),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(

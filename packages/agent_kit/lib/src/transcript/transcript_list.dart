@@ -503,7 +503,7 @@ class _TranscriptListState extends State<TranscriptList> {
         (entries[i].item?.id ?? entries[i].insert!.id):
             i + (hasLeading ? 1 : 0),
     };
-    return SizeClassBuilder(
+    return AdaptiveLayout(
       builder: (context, sizeClass) {
         final compact = sizeClass.isCompact;
         Widget column(String id, int index, double gap, Widget child) => _Slot(
@@ -672,7 +672,7 @@ class JumpToLatestButton extends StatelessWidget {
       child: Hover(
         onTap: onTap,
         lift: 0,
-        borderRadius: t.radii.pill,
+        borderRadius: Radii.pill,
         background: color ?? t.surface,
         border: Border.all(color: t.thread),
         shadow: t.colors.seam,

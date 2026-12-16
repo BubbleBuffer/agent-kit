@@ -16,8 +16,8 @@ One sheet per public widget, grouped by the folder under `packages/agent_kit/lib
 
 ### theme
 
-- [BbTheme](components/theme/BbTheme.md): The one `ThemeExtension` of the kit: colour roles, status styles, radii, motion, type scale and layout tokens, with `BbThemeScope` to install it.
-- [SizeClassBuilder](components/theme/SizeClassBuilder.md): Measures its own width and gives its `builder` bb-ui's `SizeClass` for that width; this sheet also covers `SizeClass` .
+- [BbTheme](components/theme/BbTheme.md): The one `ThemeExtension` of the kit: colour roles, status styles, type scale and layout tokens, with `BbThemeScope` to install it.
+- [SizeClass](components/theme/SizeClass.md): The three size classes and their scope (bb-ui's); the builder that measures a container is bb-ui's `AdaptiveLayout`.
 
 ### status
 

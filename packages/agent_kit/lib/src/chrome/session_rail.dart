@@ -283,7 +283,7 @@ class SessionRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.sm),
             child: Hover(
               onTap: onTap,
-              borderRadius: theme.radii.ctl,
+              borderRadius: Radii.ctl,
               selected: selected,
               selectedColor: theme.railSelected,
               hoverBackground: theme.railHover,
@@ -366,7 +366,7 @@ class _LoadMoreRow extends StatelessWidget {
         child: Hover(
           key: const ValueKey('rail-load-more'),
           onTap: enabled ? onTap : null,
-          borderRadius: theme.radii.ctl,
+          borderRadius: Radii.ctl,
           hoverBackground: theme.railHover,
           pressedBackground: theme.railSelected,
           lift: 0,
@@ -444,7 +444,7 @@ class _WorkspaceButton extends StatelessWidget {
       child: Hover(
         key: const ValueKey('rail-workspace'),
         onTap: onTap,
-        borderRadius: theme.radii.ctl,
+        borderRadius: Radii.ctl,
         hoverBackground: theme.railHover,
         pressedBackground: theme.railSelected,
         lift: 0,
@@ -498,7 +498,7 @@ class _SearchRow extends StatelessWidget {
       child: Hover(
         key: const ValueKey('rail-search'),
         onTap: onTap,
-        borderRadius: theme.radii.ctl,
+        borderRadius: Radii.ctl,
         hoverBackground: theme.railHover,
         pressedBackground: theme.railSelected,
         lift: 0,
@@ -553,7 +553,7 @@ class _SettingsLink extends StatelessWidget {
       child: Hover(
         key: const ValueKey('rail-settings'),
         onTap: onTap,
-        borderRadius: theme.radii.ctl,
+        borderRadius: Radii.ctl,
         hoverBackground: theme.railHover,
         pressedBackground: theme.railSelected,
         lift: 0,

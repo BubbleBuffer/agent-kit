@@ -210,7 +210,7 @@ class _ApprovalBarState extends State<ApprovalBar> {
       child: Semantics(
         container: true,
         label: _denying ? 'Deny request' : 'Approval needed',
-        child: SizeClassBuilder(
+        child: AdaptiveLayout(
           builder: (context, size) => BarSurface(
             padding: EdgeInsets.fromLTRB(
               touch ? Space.md : Space.md,
@@ -535,7 +535,7 @@ class _WhatState extends State<_What> {
               width: double.infinity,
               padding: const EdgeInsets.all(Space.sm),
               decoration: BoxDecoration(
-                borderRadius: t.radii.field,
+                borderRadius: Radii.field,
                 border: Border.all(color: t.colors.borderSubtle),
               ),
               child: Text(

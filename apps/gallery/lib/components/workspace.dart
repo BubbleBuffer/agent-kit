@@ -186,7 +186,7 @@ class _Stage extends StatelessWidget {
             decoration: BoxDecoration(
               color: t.canvas,
               border: Border.all(color: t.seam),
-              borderRadius: BorderRadius.circular(t.radii.md),
+              borderRadius: BorderRadius.circular(Radii.md),
             ),
             child: Padding(
               padding: EdgeInsets.all(pad),
@@ -257,7 +257,7 @@ class FakeBrowserPane extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: t.surface2,
-                        borderRadius: t.radii.pill,
+                        borderRadius: Radii.pill,
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -441,7 +441,7 @@ class _AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: t.surface,
         border: Border.all(color: t.seam),
-        borderRadius: t.radii.field,
+        borderRadius: Radii.field,
       ),
       child: Padding(
         padding: const EdgeInsets.all(Space.md),

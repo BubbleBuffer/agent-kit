@@ -39,7 +39,7 @@ Does not read the size class. The title takes at most the space the dashed rule 
 ## Accessibility
 
 - The title is a text node. The bar and the rule carry no semantics.
-- The menu button is `OutlineMoreButton`: `Semantics(button: true, label: 'More')` with an `AppTooltip` labelled "More".
+- The menu button is `OutlineMoreButton`: a bb-ui `IconBtn` labelled "More" (button semantics and a tooltip).
 - No reduced-motion handling in this file.
 
 ## Gallery and tests

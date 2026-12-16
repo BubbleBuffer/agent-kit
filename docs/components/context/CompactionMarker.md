@@ -37,7 +37,7 @@ The widget reads `sizeClassOf(context).isCompact`:
 - Compact: "N episodes summarized" is left out, the hairline is replaced by a spacer, and the line may wrap to two lines. The sizes text (`41k → 9k`) stays.
 - Otherwise: one line, with the hairline between the text and the View button.
 
-`sizeClassOf` returns the nearest `SizeClassBuilder`'s class, or expanded when there is none (`transcript_support.dart`).
+`sizeClassOf` returns the nearest `AdaptiveLayout`'s class, or expanded when there is none (`transcript_support.dart`).
 
 ## Accessibility
 

@@ -1125,7 +1125,7 @@ class _ErrorLine extends StatelessWidget {
       label: message,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: t.radii.field,
+          borderRadius: Radii.field,
           border: Border.all(color: t.colors.borderStrong),
         ),
         child: Padding(

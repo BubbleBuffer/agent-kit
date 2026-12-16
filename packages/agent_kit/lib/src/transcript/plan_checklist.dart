@@ -34,7 +34,7 @@ class _PlanChecklistState extends State<PlanChecklist> {
     final count = '$done/${items.length}';
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: t.radii.field,
+        borderRadius: Radii.field,
         border: Border.all(color: t.colors.borderSubtle),
       ),
       child: Column(
@@ -49,7 +49,7 @@ class _PlanChecklistState extends State<PlanChecklist> {
             child: Hover(
               onTap: () => setState(() => _open = !_open),
               lift: 0,
-              borderRadius: t.radii.field,
+              borderRadius: Radii.field,
               padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.sm, 0),
               child: ConstrainedBox(
                 constraints: BoxConstraints(

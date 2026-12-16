@@ -33,17 +33,13 @@ class _ProbeState extends State<_Probe> {
 
 class _Rig {
   _Rig(this.controller) {
-    host = Overlay(
-      initialEntries: [
-        OverlayEntry(
-          builder: (_) => AgentWorkspace(
-            controller: controller,
-            kinds: kinds,
-            paneBuilder: (context, tab) => _Probe(tab.id, inits),
-            onClose: () => closed++,
-          ),
-        ),
-      ],
+    host = inNavigator(
+      AgentWorkspace(
+        controller: controller,
+        kinds: kinds,
+        paneBuilder: (context, tab) => _Probe(tab.id, inits),
+        onClose: () => closed++,
+      ),
     );
   }
 
@@ -409,16 +405,12 @@ void main() {
           child: SizedBox(
             width: 700,
             height: 500,
-            child: Overlay(
-              initialEntries: [
-                OverlayEntry(
-                  builder: (_) => AgentWorkspace(
-                    controller: c,
-                    kinds: kinds,
-                    paneBuilder: (context, tab) => Text('pane ${tab.id}'),
-                  ),
-                ),
-              ],
+            child: inNavigator(
+              AgentWorkspace(
+                controller: c,
+                kinds: kinds,
+                paneBuilder: (context, tab) => Text('pane ${tab.id}'),
+              ),
             ),
           ),
         ),

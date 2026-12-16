@@ -104,13 +104,7 @@ class CompactionMarker extends StatelessWidget {
               ),
               if (!compact)
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.md),
-                    child: ColoredBox(
-                      color: t.colors.borderSubtle,
-                      child: const SizedBox(height: Stroke.hair),
-                    ),
-                  ),
+                  child: HLine(color: t.colors.borderSubtle, indent: Space.md),
                 )
               else
                 const Spacer(),

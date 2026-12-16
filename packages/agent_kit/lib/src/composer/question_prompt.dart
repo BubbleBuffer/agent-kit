@@ -386,7 +386,7 @@ class _QuestionPromptState extends State<QuestionPrompt> {
       child: Semantics(
         container: true,
         label: many ? 'Questions from the agent' : 'Question from the agent',
-        child: SizeClassBuilder(
+        child: AdaptiveLayout(
           builder: (context, size) => BarSurface(
             // The option list reaches 4 px past the text on both sides, as in
             // the mockup (`.qo-list` has a -4 px margin); everything else
@@ -618,7 +618,7 @@ class _QuestionTab extends StatelessWidget {
       onTap: onTap,
       child: Hover(
         onTap: onTap,
-        borderRadius: t.radii.pill,
+        borderRadius: Radii.pill,
         background: active ? t.colors.bgSelectedBlock : null,
         hoverBackground: active ? t.colors.bgSelectedBlock : t.hover,
         lift: 0,
@@ -704,7 +704,7 @@ BoxDecoration _rowDecoration(
   required bool focus,
 }) => BoxDecoration(
   color: on ? t.colors.bgSelectedBlock : (hover ? t.hover : null),
-  borderRadius: BorderRadius.circular(t.radii.md),
+  borderRadius: BorderRadius.circular(Radii.md),
   border: Border.all(
     color: focus ? t.focus : (on ? t.seam : t.seam.withValues(alpha: 0)),
     width: focus ? Stroke.bold : Stroke.hair,
@@ -1069,7 +1069,7 @@ class _SkipButton extends StatelessWidget {
       onTap: onTap,
       child: Hover(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(t.radii.md),
+        borderRadius: BorderRadius.circular(Radii.md),
         padding: const EdgeInsets.symmetric(horizontal: Space.sm),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: t.metrics.row.height),

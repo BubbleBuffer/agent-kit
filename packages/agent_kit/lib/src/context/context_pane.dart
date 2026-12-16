@@ -192,8 +192,8 @@ class _ContextPaneState extends State<ContextPane> {
         alignment: .2,
         duration: BbTheme.reducedMotion(context)
             ? Duration.zero
-            : context.bb.motion.standard,
-        curve: context.bb.motion.ease,
+            : Motion.standard,
+        curve: Motion.ease,
       );
     });
   }
@@ -613,7 +613,7 @@ class _TabButton extends StatelessWidget {
           listenable: node,
           builder: (context, _) => Hover(
             onTap: onTap,
-            borderRadius: t.radii.ctl,
+            borderRadius: Radii.ctl,
             hoverBackground: t.hover,
             pressedBackground: t.pressed,
             lift: 0,
@@ -627,7 +627,7 @@ class _TabButton extends StatelessWidget {
                         FocusHighlightMode.traditional,
                 ink: t.ink,
                 focus: t.focus,
-                radius: t.radii.ctl,
+                radius: Radii.ctl,
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: height),
@@ -653,7 +653,7 @@ class _TabButton extends StatelessWidget {
                       DecoratedBox(
                         decoration: BoxDecoration(
                           color: t.pressed,
-                          borderRadius: t.radii.pill,
+                          borderRadius: Radii.pill,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(

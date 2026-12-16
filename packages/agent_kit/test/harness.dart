@@ -26,3 +26,10 @@ Future<void> pumpKit(
     ),
   );
 }
+
+/// [child] under a Navigator of its own, which brings an Overlay for tooltips
+/// and is where popovers (the workspace's + menu) are pushed.
+Widget inNavigator(Widget child) => Navigator(
+  onGenerateRoute: (_) =>
+      PageRouteBuilder<void>(pageBuilder: (_, _, _) => child),
+);

@@ -890,7 +890,7 @@ class ComposerModeToggle extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: t.pressed,
-          borderRadius: BorderRadius.circular(t.radii.md),
+          borderRadius: BorderRadius.circular(Radii.md),
         ),
         child: Padding(
           padding: const EdgeInsets.all(Space.hair),

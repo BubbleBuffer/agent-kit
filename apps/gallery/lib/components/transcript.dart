@@ -17,7 +17,7 @@ class TranscriptSpecimens extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    child: SizeClassBuilder(
+    child: AdaptiveLayout(
       builder: (context, sizeClass) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -153,11 +153,11 @@ class _Frame extends StatelessWidget {
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(t.radii.md),
+          borderRadius: BorderRadius.circular(Radii.md),
           border: Border.all(color: t.seam),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(t.radii.md),
+          borderRadius: BorderRadius.circular(Radii.md),
           child: child,
         ),
       ),

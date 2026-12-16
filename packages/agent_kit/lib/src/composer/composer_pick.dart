@@ -93,7 +93,7 @@ class ComposerPick extends StatelessWidget {
         onTap: choices.isEmpty ? null : () => _open(context),
         child: Hover(
           onTap: choices.isEmpty ? null : () => _open(context),
-          borderRadius: BorderRadius.circular(t.radii.md),
+          borderRadius: BorderRadius.circular(Radii.md),
           padding: const EdgeInsets.symmetric(horizontal: Space.sm),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: h),
@@ -110,7 +110,7 @@ class ComposerPick extends StatelessWidget {
                   ),
                 ),
                 const Gap(Space.xxs),
-                const KitIcon(ComposerGlyphs.chevronDown),
+                KitIcon(ComposerGlyphs.chevronDown),
               ],
             ),
           ),
