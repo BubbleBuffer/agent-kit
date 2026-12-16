@@ -853,6 +853,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
             child: Padding(
               padding: m.dockPadding,
               child: Center(
+                heightFactor: 1,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: contentWidth + 2 * m.dockGutter,
