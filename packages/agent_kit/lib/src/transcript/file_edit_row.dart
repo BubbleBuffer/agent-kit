@@ -110,7 +110,7 @@ class _FileEditRowState extends State<FileEditRow> {
             child: TextBtn(
               'Open',
               color: t.ink,
-              size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+              size: ControlSize.xs,
               intent: RunIntent(widget.onOpen!),
             ),
           );
@@ -120,7 +120,7 @@ class _FileEditRowState extends State<FileEditRow> {
             child: TextBtn(
               'Review diff',
               color: t.ink,
-              size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+              size: ControlSize.xs,
               intent: RunIntent(widget.onReviewDiff!),
             ),
           );
@@ -245,9 +245,7 @@ class _FileEditRowState extends State<FileEditRow> {
                         child: TextBtn(
                           _undoing ? 'Undoing…' : 'Undo',
                           color: t.ink,
-                          size: isTouch(context)
-                              ? ControlSize.md
-                              : ControlSize.xs,
+                          size: ControlSize.xs,
                           intent: RunIntent(_undo),
                         ),
                       ),

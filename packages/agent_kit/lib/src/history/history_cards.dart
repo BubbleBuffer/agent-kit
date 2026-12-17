@@ -472,7 +472,7 @@ class HistoryEpisodeCard extends StatelessWidget {
               'Show messages',
               key: ValueKey('history-episode-$id-messages'),
               color: t.muted,
-              size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+              size: ControlSize.xs,
               intent: RunIntent(() => show(HistoryEpisodeView.messages)),
             ),
           );
@@ -482,7 +482,7 @@ class HistoryEpisodeCard extends StatelessWidget {
               'Show action log',
               key: ValueKey('history-episode-$id-log'),
               color: t.muted,
-              size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+              size: ControlSize.xs,
               intent: RunIntent(() => show(HistoryEpisodeView.log)),
             ),
           );
@@ -492,7 +492,7 @@ class HistoryEpisodeCard extends StatelessWidget {
               'Show messages',
               key: ValueKey('history-episode-$id-messages'),
               color: t.muted,
-              size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+              size: ControlSize.xs,
               intent: RunIntent(() => show(HistoryEpisodeView.messages)),
             ),
           );
@@ -647,7 +647,7 @@ class _ActionLog extends StatelessWidget {
                   '+$rest more',
                   key: ValueKey('history-episode-${episode.id}-more'),
                   color: t.muted,
-                  size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+                  size: ControlSize.xs,
                   intent: RunIntent(() => controller.showMore(episode.id)),
                 ),
               ),

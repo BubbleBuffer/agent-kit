@@ -125,7 +125,7 @@ class _ExecOutputState extends State<ExecOutput> {
           child: TextBtn(
             showAllLabel,
             color: t.muted,
-            size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+            size: ControlSize.xs,
             intent: RunIntent(() {
               setState(() => _expanded = !_expanded);
               if (_expanded) widget.onShowAll?.call();
@@ -138,7 +138,7 @@ class _ExecOutputState extends State<ExecOutput> {
             'Open full output',
             icon: Ico.terminal,
             color: t.muted,
-            size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+            size: ControlSize.xs,
             intent: RunIntent(widget.onOpenFull!),
           ),
         ),

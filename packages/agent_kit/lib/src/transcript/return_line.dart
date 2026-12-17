@@ -96,7 +96,7 @@ class ReturnLine extends StatelessWidget {
                   child: TextBtn(
                     'Open',
                     color: t.ink,
-                    size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+                    size: ControlSize.xs,
                     intent: RunIntent(() => open(result.childId)),
                   ),
                 ),
@@ -155,7 +155,7 @@ class InterruptedNotice extends StatelessWidget {
                     'Resume',
                     icon: Ico.refresh,
                     color: t.ink,
-                    size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+                    size: ControlSize.xs,
                     intent: RunIntent(onResume!),
                   ),
                 ),

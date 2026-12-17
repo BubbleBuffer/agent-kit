@@ -586,10 +586,12 @@ class _AgentComposerState extends State<AgentComposer> {
   }) => SelectButton<KitChoice>(
     key: key,
     title: title,
+    menuHeader: title,
     value: _choice(choices, selectedId),
     placeholder: title,
     options: choices,
     labelOf: (c) => c.label,
+    detailOf: (c) => c.detail,
     intent: intent,
   );
 

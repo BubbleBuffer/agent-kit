@@ -120,7 +120,7 @@ One reference chip above the field.
 
 - The field is labelled `Message to the agent` (`_Field`, `agent_composer.dart`).
 - Each reference chip's remove button has the semantics label `Remove context`.
-- The model and workspace picks are bb-ui's `SelectButton`; with no selected choice it shows the title as its placeholder.
+- The model and workspace picks are bb-ui's `SelectButton`; the title is its menu header, a choice's `detail` is the second line of its option, and with no selected choice it shows the title as its placeholder.
 - The mention menu shows the header `No results` when there are no candidates.
 - Keys: Enter sends, or steers while running; Shift+Enter does not send; Ctrl+Enter queues while running (tests: `agent_composer_test.dart`). In the mention menu, the arrow keys move and Enter picks.
 

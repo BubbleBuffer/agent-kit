@@ -60,64 +60,6 @@ String formatBytes(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
-/// A text-only action that shrinks its label with an ellipsis. Only the
-/// context pane's long "Show the original messages" needs it: bb-ui's
-/// `TextBtn` does not shrink its label, and overflows in a narrow pane.
-class KitTextButton extends StatelessWidget {
-  const KitTextButton(
-    this.label, {
-    super.key,
-    this.onTap,
-    this.glyph,
-    this.color,
-  });
-
-  final String label;
-  final VoidCallback? onTap;
-  final LucideGlyph? glyph;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bb;
-    final c = color ?? t.muted;
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      label: label,
-      excludeSemantics: true,
-      child: Hover(
-        onTap: onTap,
-        lift: 0,
-        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight:
-                (isTouch(context) ? ControlSize.md : ControlSize.xs).height,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (glyph != null) ...[
-                glyphIcon(glyph!, size: IconSize.xs.px, color: c),
-                const Gap(Space.xxs),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ts(t.typeScale.uiSmall, c, weight: Weight.strong),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The chevron of a disclosure: down when open, right (rotated down) shut.
 class DisclosureChevron extends StatelessWidget {
   const DisclosureChevron({

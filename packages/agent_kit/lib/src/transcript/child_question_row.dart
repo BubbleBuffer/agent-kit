@@ -162,7 +162,7 @@ class _ChildQuestionRowState extends State<ChildQuestionRow> {
             'Open child',
             icon: Ico.arrowRight,
             color: t.muted,
-            size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+            size: ControlSize.xs,
             intent: RunIntent(() => widget.onOpenChild!(q.childId)),
           ),
         ),
@@ -173,7 +173,7 @@ class _ChildQuestionRowState extends State<ChildQuestionRow> {
             child: TextBtn(
               'Answer yourself',
               color: t.muted,
-              size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+              size: ControlSize.xs,
               intent: RunIntent(_toggle),
             ),
           ),
