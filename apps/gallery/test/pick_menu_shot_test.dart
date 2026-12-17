@@ -10,6 +10,7 @@ import 'package:agent_kit/agent_kit.dart';
 import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:agent_kit_gallery/gallery.dart';
 import 'package:bb_ui/bb_ui.dart' show MenuList, SelectButton;
+import 'package:bb_ui/tokens.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,11 @@ void main() {
           child: WidgetsApp(
             color: const Color(0xFF000000),
             debugShowCheckedModeBanner: false,
+            builder: (context, child) => BbThemeScope(
+              brightness: brightness,
+              density: Density.pointer,
+              child: child!,
+            ),
             pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
               settings: settings,
               pageBuilder: (context, _, _) => builder(context),
@@ -52,7 +58,9 @@ void main() {
       final pick = find
           .descendant(
             of: composer,
-            matching: find.byWidgetPredicate((w) => w is SelectButton<KitChoice>),
+            matching: find.byWidgetPredicate(
+              (w) => w is SelectButton<KitChoice>,
+            ),
           )
           .last;
       await tester.tap(pick);
@@ -70,7 +78,9 @@ void main() {
       );
       await expectLater(
         image,
-        matchesGoldenFile('goldens/shots/agent_composer_menu_${brightness.name}.png'),
+        matchesGoldenFile(
+          'goldens/shots/agent_composer_menu_${brightness.name}.png',
+        ),
       );
     });
   }
