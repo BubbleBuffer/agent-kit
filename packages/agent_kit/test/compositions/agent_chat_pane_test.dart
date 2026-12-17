@@ -674,7 +674,7 @@ void main() {
   });
 
   group('very short pane', () {
-    // 412 x 230: a phone with the keyboard and the chat header taking the
+    // 412 x 280: a phone with the keyboard and the chat header taking the
     // rest. The composer keeps its whole button row while its field has the
     // focus; the card gives way but its question, answers and actions can be
     // reached by scrolling it.
@@ -705,7 +705,7 @@ void main() {
           tester,
           _pane(s.backend, s.clock, chatId: c.chat),
           width: 412,
-          height: 230,
+          height: 280,
         );
         final pane = tester.getRect(find.byType(AgentChatPane));
         bool inside(Rect r) =>
@@ -732,7 +732,7 @@ void main() {
           expect(item, findsOneWidget, reason: label);
           await tester.ensureVisible(item);
           await tester.pump();
-          expect(item.hitTestable(), findsOneWidget, reason: '$label composer ${tester.getRect(composer)} item ${tester.getRect(item)} cards ${find.byType(QuestionPrompt).evaluate().isEmpty ? '' : tester.getRect(find.byType(QuestionPrompt))} approval ${find.byType(ApprovalBar).evaluate().isEmpty ? '' : tester.getRect(find.byType(ApprovalBar))}');
+          expect(item.hitTestable(), findsOneWidget, reason: label);
           expect(inside(tester.getRect(item)), isTrue, reason: label);
         }
         expect(

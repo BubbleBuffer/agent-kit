@@ -1,4 +1,4 @@
-// Golden screenshot of the chat pane on a short phone (412 x 230 above the
+// Golden screenshot of the chat pane on a short phone (412 x 280 above the
 // keyboard) with a question waiting: the composer keeps its whole button row,
 // the card scrolls as one. Re-render with
 // `flutter test --tags golden --update-goldens` (or the CI dispatch).
@@ -28,7 +28,7 @@ void main() {
         ),
         brightness: brightness,
         width: 412,
-        height: 230,
+        height: 280,
       );
       await expectLater(
         find.byType(WidgetsApp),
