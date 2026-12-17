@@ -211,23 +211,31 @@ class _ApprovalBarState extends State<ApprovalBar> {
         container: true,
         label: _denying ? 'Deny request' : 'Approval needed',
         child: AdaptiveLayout(
-          builder: (context, size) => BarSurface(
-            padding: EdgeInsets.fromLTRB(
-              touch ? Space.md : Space.md,
-              touch ? Space.md : Space.sm,
-              touch ? Space.md : Space.sm,
-              touch ? Space.md : Space.sm,
-            ),
-            child: _denying
-                ? _denyBody(context, t, size)
-                : _body(context, t, size),
+          builder: (context, size) => LayoutBuilder(
+            builder: (context, box) {
+              // Too little height for a fixed footer: the card scrolls as one
+              // and takes less padding.
+              final whole = size.isCompact && box.maxHeight < _wholeScroll;
+              final v = touch ? Space.md : Space.sm;
+              return BarSurface(
+                padding: EdgeInsets.fromLTRB(
+                  Space.md,
+                  whole ? Space.sm : v,
+                  touch ? Space.md : Space.sm,
+                  whole ? Space.xs : v,
+                ),
+                child: _denying
+                    ? _denyBody(context, t, size, whole)
+                    : _body(context, t, size, whole),
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _body(BuildContext context, BbTheme t, SizeClass size) {
+  Widget _body(BuildContext context, BbTheme t, SizeClass size, bool whole) {
     final what = _What(
       approval: widget.approval,
       now: widget.now,
@@ -258,32 +266,25 @@ class _ApprovalBarState extends State<ApprovalBar> {
       // Every label shows whole: equal thirds when they fit, else each at its
       // own width, wrapping when a row is full.
       final foot = _ActionRow(spacing: Space.sm, children: actions);
-      return LayoutBuilder(
-        builder: (context, box) {
-          // With too little height for a fixed footer the card scrolls as
-          // one, so the command and every button stay reachable.
-          final whole = box.maxHeight < _wholeScroll;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // A short pane scrolls the request; the actions stay in reach.
-              Flexible(
-                child: _Scroll(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      what,
-                      if (whole) ...[const Gap(Space.sm), foot],
-                    ],
-                  ),
-                ),
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // A short pane scrolls the request; the actions stay in reach.
+          Flexible(
+            child: _Scroll(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  what,
+                  if (whole) ...[const Gap(Space.sm), foot],
+                ],
               ),
-              if (!whole) ...[const Gap(Space.sm), foot],
-            ],
-          );
-        },
+            ),
+          ),
+          if (!whole) ...[const Gap(Space.sm), foot],
+        ],
       );
     }
     final acts = Row(
@@ -296,7 +297,12 @@ class _ApprovalBarState extends State<ApprovalBar> {
     );
   }
 
-  Widget _denyBody(BuildContext context, BbTheme t, SizeClass size) {
+  Widget _denyBody(
+    BuildContext context,
+    BbTheme t,
+    SizeClass size,
+    bool whole,
+  ) {
     final a = widget.approval;
     final subject = a.target ?? a.diff?.path;
     final h = controlHeight(t);
@@ -372,33 +378,28 @@ class _ApprovalBarState extends State<ApprovalBar> {
     );
     if (size.isCompact) {
       final foot = Align(alignment: Alignment.centerRight, child: buttons);
-      return LayoutBuilder(
-        builder: (context, box) {
-          final whole = box.maxHeight < _wholeScroll;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The field scrolls into view while typing; the buttons stay put
-              // unless there is no room for them.
-              Flexible(
-                child: _Scroll(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      title,
-                      const Gap(Space.sm),
-                      field,
-                      if (whole) ...[const Gap(Space.sm), foot],
-                    ],
-                  ),
-                ),
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The field scrolls into view while typing; the buttons stay put
+          // unless there is no room for them.
+          Flexible(
+            child: _Scroll(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  title,
+                  const Gap(Space.sm),
+                  field,
+                  if (whole) ...[const Gap(Space.sm), foot],
+                ],
               ),
-              if (!whole) ...[const Gap(Space.sm), foot],
-            ],
-          );
-        },
+            ),
+          ),
+          if (!whole) ...[const Gap(Space.sm), foot],
+        ],
       );
     }
     return Column(

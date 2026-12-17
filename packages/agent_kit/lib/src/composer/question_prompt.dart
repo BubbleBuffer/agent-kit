@@ -387,24 +387,25 @@ class _QuestionPromptState extends State<QuestionPrompt> {
         container: true,
         label: many ? 'Questions from the agent' : 'Question from the agent',
         child: AdaptiveLayout(
-          builder: (context, size) => BarSurface(
-            // The option list reaches 4 px past the text on both sides, as in
-            // the mockup (`.qo-list` has a -4 px margin); everything else
-            // takes `_inset` back.
-            padding: EdgeInsets.fromLTRB(
-              touch ? Space.xs : Space.sm,
-              Space.md,
-              touch ? Space.xs : Space.xs,
-              Space.sm,
-            ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                // With too little height left for a fixed footer the card
-                // scrolls as one (Skip and Next included), instead of the
-                // question shrinking to nothing above them.
-                final whole = box.maxHeight < _wholeScroll;
-                final foot = Padding(padding: _inset, child: _foot(t, many));
-                return Column(
+          builder: (context, size) => LayoutBuilder(
+            builder: (context, box) {
+              // With too little height left for a fixed footer the card
+              // scrolls as one (Skip and Next included), instead of the
+              // question shrinking to nothing above them; it then takes less
+              // padding, so more of it shows.
+              final whole = box.maxHeight < _wholeScroll;
+              final foot = Padding(padding: _inset, child: _foot(t, many));
+              return BarSurface(
+                // The option list reaches 4 px past the text on both sides, as
+                // in the mockup (`.qo-list` has a -4 px margin); everything
+                // else takes `_inset` back.
+                padding: EdgeInsets.fromLTRB(
+                  touch ? Space.xs : Space.sm,
+                  whole ? Space.sm : Space.md,
+                  touch ? Space.xs : Space.xs,
+                  whole ? Space.xs : Space.sm,
+                ),
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -431,9 +432,9 @@ class _QuestionPromptState extends State<QuestionPrompt> {
                     ),
                     if (!whole) ...[const Gap(Space.md), foot],
                   ],
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),

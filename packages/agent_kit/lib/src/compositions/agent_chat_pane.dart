@@ -845,7 +845,14 @@ class _AgentChatPaneState extends State<AgentChatPane> {
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: box.maxHeight),
             child: Padding(
-              padding: m.dockPadding,
+              // A short pane (a phone with the keyboard open) spends less on
+              // the dock's own padding.
+              padding: box.maxHeight - m.dockPadding.vertical < _shortDock
+                  ? m.dockPadding.copyWith(
+                      top: math.min(m.dockPadding.top, Space.xs),
+                      bottom: math.min(m.dockPadding.bottom, Space.sm),
+                    )
+                  : m.dockPadding,
               child: Center(
                 heightFactor: 1,
                 child: ConstrainedBox(
