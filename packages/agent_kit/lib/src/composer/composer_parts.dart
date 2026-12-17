@@ -38,7 +38,8 @@ abstract final class ComposerGlyphs {
   static final LucideGlyph wrench = icoGlyphs[Ico.wrench]!;
   static final LucideGlyph check = icoGlyphs[Ico.check]!;
   static final LucideGlyph messageSquare = icoGlyphs[Ico.comment]!;
-  static final LucideGlyph messageCircleQuestion = icoGlyphs[Ico.messageCircleQuestion]!;
+  static final LucideGlyph messageCircleQuestion =
+      icoGlyphs[Ico.messageCircleQuestion]!;
 }
 
 /// Whether the user points by touch: touch controls, no key hints.

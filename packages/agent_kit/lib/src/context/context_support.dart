@@ -7,6 +7,7 @@ import 'package:bb_ui/bb_ui.dart' show Ico, LucideGlyph, icoGlyphs;
 import 'package:flutter/widgets.dart';
 
 final LucideGlyph glyphLayers = icoGlyphs[Ico.layers]!;
+final LucideGlyph glyphHistory = icoGlyphs[Ico.history]!;
 final LucideGlyph glyphClock = icoGlyphs[Ico.clock]!;
 final LucideGlyph glyphHourglass = icoGlyphs[Ico.hourglass]!;
 final LucideGlyph glyphChevronLeft = icoGlyphs[Ico.chevronLeft]!;

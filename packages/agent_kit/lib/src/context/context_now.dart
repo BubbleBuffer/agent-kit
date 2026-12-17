@@ -6,7 +6,6 @@ import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import '../shared/run_intent.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import '../transcript/markdown.dart';
@@ -585,14 +584,11 @@ class ContextDetail extends StatelessWidget {
               padding: const EdgeInsets.only(top: Space.lg),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: RunActions(
-                  child: TextBtn(
-                    'Show the original messages',
-                    icon: Ico.history,
-                    color: t.ink,
-                    size: isTouch(context) ? ControlSize.md : ControlSize.xs,
-                    intent: RunIntent(() => onGoEpisode(episodes.first.id)),
-                  ),
+                child: KitTextButton(
+                  'Show the original messages',
+                  glyph: glyphHistory,
+                  color: t.ink,
+                  onTap: () => onGoEpisode(episodes.first.id),
                 ),
               ),
             ),

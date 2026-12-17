@@ -223,7 +223,9 @@ class _EventRow extends StatelessWidget {
                                 'Summary',
                                 icon: Ico.layers,
                                 color: t.ink,
-                                size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+                                size: isTouch(context)
+                                    ? ControlSize.md
+                                    : ControlSize.xs,
                                 intent: RunIntent(
                                   () => onGoSummary(e.summaryId!),
                                 ),

@@ -24,8 +24,7 @@ import 'package:flutter/widgets.dart';
 
 import '../chrome/chrome.dart';
 import '../composer/composer.dart';
-import '../composer/composer_parts.dart'
-    show KitButton;
+import '../composer/composer_parts.dart' show KitButton;
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import '../transcript/transcript.dart';
