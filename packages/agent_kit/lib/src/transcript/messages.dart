@@ -14,6 +14,7 @@ import 'package:agent_kit_core/agent_kit_core.dart'
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../composer/composer_parts.dart' show TouchArea;
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import 'markdown.dart';
@@ -47,6 +48,21 @@ class _UserBubbleState extends State<UserBubble> {
   bool _focused = false;
 
   Widget _rewind(BbTheme t, {required bool visible}) {
+    final button = Hover(
+      onTap: widget.onRewind,
+      lift: 0,
+      borderRadius: BorderRadius.circular(Radii.lg),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.xs,
+        vertical: Space.hair,
+      ),
+      child: Text(
+        'Rewind from here',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: ts(t.typeScale.uiSmall, t.muted),
+      ),
+    );
     return Opacity(
       opacity: visible ? KitAlpha.opaque : 0,
       child: Semantics(
@@ -55,21 +71,13 @@ class _UserBubbleState extends State<UserBubble> {
         excludeSemantics: true,
         child: Focus(
           onFocusChange: (focused) => setState(() => _focused = focused),
-          child: Hover(
-            onTap: widget.onRewind,
-            lift: 0,
-            borderRadius: BorderRadius.circular(Radii.lg),
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.xs,
-              vertical: Space.hair,
-            ),
-            child: Text(
-              'Rewind from here',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ts(t.typeScale.uiSmall, t.muted),
-            ),
-          ),
+          child: t.touch
+              ? TouchArea(
+                  minWidth: ControlSize.xl.height,
+                  minHeight: ControlSize.xl.height,
+                  child: button,
+                )
+              : button,
         ),
       ),
     );
@@ -80,6 +88,7 @@ class _UserBubbleState extends State<UserBubble> {
     final t = context.bb;
     final message = widget.message;
     final touch = t.touch;
+    final tapRefs = touch && widget.onRefTap != null;
     final rewind = widget.onRewind != null;
     final chips = message.refs
         .where((r) => r.start == null)
@@ -93,11 +102,11 @@ class _UserBubbleState extends State<UserBubble> {
         children: [
           if (chips.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(bottom: Space.xs),
+              padding: EdgeInsets.only(bottom: tapRefs ? 0 : Space.xs),
               child: Wrap(
                 alignment: WrapAlignment.end,
                 spacing: Space.xs,
-                runSpacing: Space.xs,
+                runSpacing: tapRefs ? 0 : Space.xs,
                 children: [
                   for (final ref in chips)
                     _ContextChip(ref: ref, onTap: widget.onRefTap),
@@ -155,7 +164,7 @@ class _UserBubbleState extends State<UserBubble> {
                 children: [
                   bubble,
                   Padding(
-                    padding: const EdgeInsets.only(top: Space.xxs),
+                    padding: EdgeInsets.only(top: touch ? 0 : Space.xxs),
                     child: _rewind(t, visible: touch || _hovered || _focused),
                   ),
                 ],
@@ -178,35 +187,42 @@ class _ContextChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.bb;
     final tap = onTap;
+    final chip = Hover(
+      onTap: tap == null ? null : () => tap(ref),
+      lift: 0,
+      borderRadius: Radii.pill,
+      border: Border.all(color: t.colors.borderSubtle),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.sm,
+        vertical: Space.xxs,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          glyphIcon(glyphFileText, size: IconSize.xs.px, color: t.muted),
+          const Gap(Space.xxs),
+          Flexible(
+            child: Text(
+              ref.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ts(t.typeScale.uiSmall, t.muted),
+            ),
+          ),
+        ],
+      ),
+    );
     return Semantics(
       button: tap != null,
       label: ref.label,
       excludeSemantics: true,
-      child: Hover(
-        onTap: tap == null ? null : () => tap(ref),
-        lift: 0,
-        borderRadius: Radii.pill,
-        border: Border.all(color: t.colors.borderSubtle),
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.sm,
-          vertical: Space.xxs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            glyphIcon(glyphFileText, size: IconSize.xs.px, color: t.muted),
-            const Gap(Space.xxs),
-            Flexible(
-              child: Text(
-                ref.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ts(t.typeScale.uiSmall, t.muted),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: t.touch && tap != null
+          ? TouchArea(
+              minWidth: ControlSize.xl.height,
+              minHeight: ControlSize.xl.height,
+              child: chip,
+            )
+          : chip,
     );
   }
 }

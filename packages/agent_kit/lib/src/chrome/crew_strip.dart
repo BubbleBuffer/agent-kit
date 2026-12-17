@@ -8,6 +8,7 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import '../composer/composer_parts.dart' show TouchArea;
 import '../status/status.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
@@ -117,7 +118,7 @@ class _CrewChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.bb;
-    return Hover(
+    final chip = Hover(
       onTap: onTap,
       borderRadius: Radii.pill,
       hoverBackground: theme.hover,
@@ -158,6 +159,12 @@ class _CrewChip extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (!theme.touch) return chip;
+    return TouchArea(
+      minWidth: ControlSize.xl.height,
+      minHeight: ControlSize.xl.height,
+      child: chip,
     );
   }
 }
