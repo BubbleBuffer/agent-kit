@@ -147,7 +147,7 @@ child question are `PlainField`s of two to eight (six) lines, the context meters
 and the header's context bar are `ProgressBar`s, the chat's error line is a
 compact `NoticeBanner`, and the chat's load failure, the workbench's empty list and the
 context pane's empty state are `EmptyState`s. Text buttons in the context,
-history and transcript widgets (Open, Undo, Review diff, Summary, Resume, Show messages) are `TextBtn`s at `ControlSize.xs`, the compact form with the same small text as the rows beside them; by touch they keep a touch area 32 px tall. `KitTextButton` was internal (not exported) and is gone. Glyphs bb-ui now has
+history and transcript widgets (Open, Undo, Review diff, Summary, Resume, Show messages) are `TextBtn`s at `ControlSize.xs`, the compact form with the same small text as the rows beside them; by touch they keep a tap area 32 px tall. `KitTextButton` was internal (not exported) and is gone. Glyphs bb-ui now has
 (panel-left, git-branch, bot, history, reply, ...) are taken from `Ico`.
 
 Fixed: the context meter (Now tab, header) and the compaction timeline's bars
