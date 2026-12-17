@@ -1,5 +1,6 @@
 // At touch density the small controls around the transcript and composer take
-// taps a full 44 dp area around their drawn size.
+// taps in an area around their drawn size: 44 dp, or the strip's height for the
+// crew chips.
 
 import 'package:agent_kit/agent_kit.dart';
 import 'package:agent_kit_core/agent_kit_core.dart';
@@ -48,10 +49,12 @@ Future<void> _pumpTouch(WidgetTester tester, Widget child) async {
 void main() {
   const near = 20.0;
 
-  testWidgets('touch controls take taps 20 dp above, below or beside their '
-      'centre', (tester) async {
+  testWidgets('touch controls take taps outside their drawn '
+      'size', (tester) async {
     const ref = KitRef(kind: 'page', id: 'p1', label: 'Approval expiry');
     final vertical = [Offset(0, -near), Offset(0, near)];
+    // The crew strip is 32 dp tall; its chips fill that height.
+    const strip = [Offset(0, -15), Offset(0, 15)];
     final cases =
         <
           ({
@@ -90,8 +93,8 @@ void main() {
               onOpenJob: (_) => onTap(),
             ),
             targets: [
-              (find.text('Survey quota'), vertical),
-              (find.text('cargo test'), vertical),
+              (find.text('Survey quota'), strip),
+              (find.text('cargo test'), strip),
             ],
           ),
           (
@@ -107,6 +110,8 @@ void main() {
       await _pumpTouch(tester, c.build(() => calls++));
       var expected = 0;
       for (final (target, offsets) in c.targets) {
+        await tester.ensureVisible(target);
+        await tester.pump();
         final center = tester.getCenter(target);
         for (final offset in offsets) {
           await tester.tapAt(center + offset);

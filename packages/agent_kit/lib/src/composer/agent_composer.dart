@@ -1037,7 +1037,7 @@ class ComposerRefChip extends StatelessWidget {
                 ),
               ),
             ),
-            if (trailing != null) trailing,
+            ?trailing,
           ],
         ),
       ),

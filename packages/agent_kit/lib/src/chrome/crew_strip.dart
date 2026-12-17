@@ -161,9 +161,11 @@ class _CrewChip extends StatelessWidget {
       ),
     );
     if (!theme.touch) return chip;
+    // The whole height of the strip takes the tap. A taller strip would take the
+    // room an approval needs on a short screen.
     return TouchArea(
       minWidth: ControlSize.xl.height,
-      minHeight: ControlSize.xl.height,
+      minHeight: ControlSize.md.height,
       child: chip,
     );
   }
