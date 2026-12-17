@@ -732,7 +732,20 @@ void main() {
           expect(item, findsOneWidget, reason: label);
           await tester.ensureVisible(item);
           await tester.pump();
-          expect(item.hitTestable(), findsOneWidget, reason: label);
+          final sc = find.ancestor(of: item, matching: find.byType(Scrollable));
+          final info = [
+            for (final e in sc.evaluate())
+              () {
+                final p = (e as StatefulElement).state as ScrollableState;
+                return '${p.position.pixels}/${p.position.maxScrollExtent}/${p.position.viewportDimension}';
+              }(),
+          ];
+          expect(
+            item.hitTestable(),
+            findsOneWidget,
+            reason:
+                '$label scrollers $info item ${tester.getRect(item)} composer ${tester.getRect(composer)} pane $pane',
+          );
           expect(inside(tester.getRect(item)), isTrue, reason: label);
         }
         expect(
