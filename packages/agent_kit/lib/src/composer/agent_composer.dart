@@ -499,6 +499,10 @@ class _AgentComposerState extends State<AgentComposer> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final touchRefs =
+        context.bb.touch &&
+        widget.refs.isNotEmpty &&
+        widget.onRemoveRef != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -519,9 +523,9 @@ class _AgentComposerState extends State<AgentComposer> {
         GestureDetector(
           onTap: _focus.requestFocus,
           child: FieldFrame(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               Space.md,
-              Space.md,
+              touchRefs ? 0 : Space.md,
               Space.sm,
               Space.sm,
             ),
@@ -531,8 +535,8 @@ class _AgentComposerState extends State<AgentComposer> {
               children: [
                 if (widget.refs.isNotEmpty) ...[
                   Wrap(
-                    spacing: Space.xxs,
-                    runSpacing: Space.xxs,
+                    spacing: touchRefs ? 0 : Space.xxs,
+                    runSpacing: touchRefs ? 0 : Space.xxs,
                     children: [
                       for (final r in widget.refs)
                         ComposerRefChip(
@@ -547,7 +551,7 @@ class _AgentComposerState extends State<AgentComposer> {
                         ),
                     ],
                   ),
-                  const Gap(Space.sm),
+                  Gap(touchRefs ? 0 : Space.sm),
                 ],
                 _Field(
                   fieldKey: widget.keys.field,
@@ -993,6 +997,78 @@ class ComposerRefChip extends StatelessWidget {
     final c = context.colors;
     final k = key;
     final remove = onRemove;
+    final xKey = k is ValueKey ? ValueKey('${k.value}-remove') : null;
+    Widget removeButton() => IconBtn(
+      Ico.close,
+      key: xKey,
+      size: ControlSize.xs,
+      glyph: IconSize.xs,
+      semanticLabel: 'Remove context',
+      intent: _RemoveRefIntent(ref),
+    );
+    Widget pill(Widget? trailing) => DecoratedBox(
+      decoration: BoxDecoration(color: c.bgSecondary, borderRadius: Radii.pill),
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: Space.xs,
+          right: remove == null ? Space.sm : 0,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon20(
+              switch (ref.kind) {
+                'selection' => Ico.text,
+                'chat' => Ico.comment,
+                _ => Ico.page,
+              },
+              size: IconSize.xs,
+              color: c.iconTertiary,
+            ),
+            const Gap(Space.xxs),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: Text(
+                  ref.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(context.type.uiSmall, c.textSecondary),
+                ),
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+      ),
+    );
+    final Widget body;
+    if (context.bb.touch && remove != null) {
+      final floor = ControlSize.xl.height;
+      final x = ControlSize.xs.height;
+      final bleed = (floor - x) / 2;
+      body = Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.only(top: bleed, bottom: bleed, right: bleed),
+            child: pill(SizedBox(width: x, height: x)),
+          ),
+          Positioned(
+            top: 0,
+            right: 0,
+            bottom: 0,
+            width: floor,
+            child: TouchArea(
+              minWidth: floor,
+              minHeight: floor,
+              child: removeButton(),
+            ),
+          ),
+        ],
+      );
+    } else {
+      body = pill(remove == null ? null : removeButton());
+    }
     return Actions(
       actions: {
         _RemoveRefIntent: IntentAction<_RemoveRefIntent>(
@@ -1000,53 +1076,7 @@ class ComposerRefChip extends StatelessWidget {
           enabled: (_) => remove != null,
         ),
       },
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.bgSecondary,
-          borderRadius: Radii.pill,
-        ),
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: Space.xs,
-            right: onRemove == null ? Space.sm : 0,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon20(
-                switch (ref.kind) {
-                  'selection' => Ico.text,
-                  'chat' => Ico.comment,
-                  _ => Ico.page,
-                },
-                size: IconSize.xs,
-                color: c.iconTertiary,
-              ),
-              const Gap(Space.xxs),
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxWidth),
-                  child: Text(
-                    ref.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(context.type.uiSmall, c.textSecondary),
-                  ),
-                ),
-              ),
-              if (onRemove != null)
-                IconBtn(
-                  Ico.close,
-                  key: k is ValueKey ? ValueKey('${k.value}-remove') : null,
-                  size: ControlSize.xs,
-                  glyph: IconSize.xs,
-                  semanticLabel: 'Remove context',
-                  intent: _RemoveRefIntent(ref),
-                ),
-            ],
-          ),
-        ),
-      ),
+      child: body,
     );
   }
 }

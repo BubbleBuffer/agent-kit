@@ -50,26 +50,34 @@ bool isTouch(BbTheme t) => t.touch;
 double controlHeight(BbTheme t) =>
     isTouch(t) ? ControlSize.xxl.height : t.layout.controlHeight;
 
-/// Gives [child] a touch area at least [minHeight] tall: the child keeps its
-/// drawn size and sits in the middle, and a tap in the space around it
-/// reaches the child. Neighbours in a row or a wrap stack their areas without
-/// overlap, since each one's layout box is the area.
+/// Gives [child] a touch area at least [minWidth] wide and [minHeight] tall:
+/// the child keeps its drawn size and sits in the middle, and a tap in the
+/// space around it reaches the child. Neighbours in a row or a wrap stack
+/// their areas without overlap, since each one's layout box is the area.
 class TouchArea extends SingleChildRenderObjectWidget {
-  const TouchArea({super.key, required this.minHeight, super.child});
+  const TouchArea({
+    super.key,
+    required this.minHeight,
+    this.minWidth = 0,
+    super.child,
+  });
 
   final double minHeight;
+  final double minWidth;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderTouchArea(minHeight);
+      _RenderTouchArea(minHeight, minWidth);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderTouchArea).minHeight = minHeight;
+      (renderObject as _RenderTouchArea)
+        ..minHeight = minHeight
+        ..minWidth = minWidth;
 }
 
 class _RenderTouchArea extends RenderShiftedBox {
-  _RenderTouchArea(this._minHeight) : super(null);
+  _RenderTouchArea(this._minHeight, this._minWidth) : super(null);
 
   double _minHeight;
   set minHeight(double value) {
@@ -78,11 +86,21 @@ class _RenderTouchArea extends RenderShiftedBox {
     markNeedsLayout();
   }
 
+  double _minWidth;
+  set minWidth(double value) {
+    if (value == _minWidth) return;
+    _minWidth = value;
+    markNeedsLayout();
+  }
+
   @override
   Size computeDryLayout(BoxConstraints constraints) {
     final size = child?.getDryLayout(constraints.loosen()) ?? Size.zero;
     return constraints.constrain(
-      Size(size.width, size.height < _minHeight ? _minHeight : size.height),
+      Size(
+        size.width < _minWidth ? _minWidth : size.width,
+        size.height < _minHeight ? _minHeight : size.height,
+      ),
     );
   }
 
@@ -96,12 +114,12 @@ class _RenderTouchArea extends RenderShiftedBox {
     c.layout(constraints.loosen(), parentUsesSize: true);
     size = constraints.constrain(
       Size(
-        c.size.width,
+        c.size.width < _minWidth ? _minWidth : c.size.width,
         c.size.height < _minHeight ? _minHeight : c.size.height,
       ),
     );
     (c.parentData! as BoxParentData).offset = Offset(
-      0,
+      (size.width - c.size.width) / 2,
       (size.height - c.size.height) / 2,
     );
   }
@@ -110,12 +128,14 @@ class _RenderTouchArea extends RenderShiftedBox {
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final c = child;
     if (c == null) return false;
-    final top = (c.parentData! as BoxParentData).offset.dy;
-    // A tap above or below the child lands on its nearest edge.
+    final data = c.parentData! as BoxParentData;
+    final left = data.offset.dx, top = data.offset.dy;
+    // A tap beside, above or below the child lands on its nearest edge.
+    final x = position.dx.clamp(left, left + c.size.width - 0.01);
     final y = position.dy.clamp(top, top + c.size.height - 0.01);
     return result.addWithPaintOffset(
-      offset: Offset(0, top),
-      position: Offset(position.dx, y),
+      offset: Offset(left, top),
+      position: Offset(x, y),
       hitTest: (result, local) => c.hitTest(result, position: local),
     );
   }
