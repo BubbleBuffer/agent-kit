@@ -397,39 +397,51 @@ class _QuestionPromptState extends State<QuestionPrompt> {
               touch ? Space.xs : Space.xs,
               Space.sm,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // A short pane scrolls the question and its options; Skip
-                // and Answer stay in reach.
-                Flexible(
-                  child: SingleChildScrollView(
-                    primary: false,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(padding: _inset, child: _head(t, many)),
-                        if (many) ...[
-                          const Gap(Space.xs),
-                          Padding(padding: _inset, child: _tabs(t)),
-                        ],
-                        const Gap(Space.xs),
-                        _body(context, t, size, touch),
-                      ],
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // With too little height left for a fixed footer the card
+                // scrolls as one (Skip and Next included), instead of the
+                // question shrinking to nothing above them.
+                final whole = box.maxHeight < _wholeScroll;
+                final foot = Padding(padding: _inset, child: _foot(t, many));
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // A short pane scrolls the question and its options; Skip
+                    // and Answer stay in reach.
+                    Flexible(
+                      child: SingleChildScrollView(
+                        primary: false,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(padding: _inset, child: _head(t, many)),
+                            if (many) ...[
+                              const Gap(Space.xs),
+                              Padding(padding: _inset, child: _tabs(t)),
+                            ],
+                            const Gap(Space.xs),
+                            _body(context, t, size, touch),
+                            if (whole) ...[const Gap(Space.md), foot],
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                const Gap(Space.md),
-                Padding(padding: _inset, child: _foot(t, many)),
-              ],
+                    if (!whole) ...[const Gap(Space.md), foot],
+                  ],
+                );
+              },
             ),
           ),
         ),
       ),
     );
   }
+
+  /// Below this height the whole card scrolls, its footer with it.
+  static const _wholeScroll = 280.0;
 
   Widget _head(BbTheme t, bool many) => Row(
     children: [

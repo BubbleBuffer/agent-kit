@@ -255,17 +255,35 @@ class _ApprovalBarState extends State<ApprovalBar> {
       ),
     ];
     if (size.isCompact) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // A short pane scrolls the request; the actions stay in reach.
-          Flexible(child: _Scroll(child: what)),
-          const Gap(Space.sm),
-          // Every label shows whole: equal thirds when they fit, else each at its
-          // own width, wrapping when a row is full.
-          _ActionRow(spacing: Space.sm, children: actions),
-        ],
+      // Every label shows whole: equal thirds when they fit, else each at its
+      // own width, wrapping when a row is full.
+      final foot = _ActionRow(spacing: Space.sm, children: actions);
+      return LayoutBuilder(
+        builder: (context, box) {
+          // With too little height for a fixed footer the card scrolls as
+          // one, so the command and every button stay reachable.
+          final whole = box.maxHeight < _wholeScroll;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // A short pane scrolls the request; the actions stay in reach.
+              Flexible(
+                child: _Scroll(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      what,
+                      if (whole) ...[const Gap(Space.sm), foot],
+                    ],
+                  ),
+                ),
+              ),
+              if (!whole) ...[const Gap(Space.sm), foot],
+            ],
+          );
+        },
       );
     }
     final acts = Row(
@@ -353,23 +371,34 @@ class _ApprovalBarState extends State<ApprovalBar> {
       ],
     );
     if (size.isCompact) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The field scrolls into view while typing; the buttons stay put.
-          Flexible(
-            child: _Scroll(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [title, const Gap(Space.sm), field],
+      final foot = Align(alignment: Alignment.centerRight, child: buttons);
+      return LayoutBuilder(
+        builder: (context, box) {
+          final whole = box.maxHeight < _wholeScroll;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The field scrolls into view while typing; the buttons stay put
+              // unless there is no room for them.
+              Flexible(
+                child: _Scroll(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      title,
+                      const Gap(Space.sm),
+                      field,
+                      if (whole) ...[const Gap(Space.sm), foot],
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-          const Gap(Space.sm),
-          Align(alignment: Alignment.centerRight, child: buttons),
-        ],
+              if (!whole) ...[const Gap(Space.sm), foot],
+            ],
+          );
+        },
       );
     }
     return Column(
@@ -389,6 +418,9 @@ class _ApprovalBarState extends State<ApprovalBar> {
     );
   }
 }
+
+/// Below this height the whole bar scrolls, its actions with it.
+const _wholeScroll = 240.0;
 
 /// Scrolls [child] when the bar is given less height than it needs. At its
 /// natural height it lays out exactly as [child] would.

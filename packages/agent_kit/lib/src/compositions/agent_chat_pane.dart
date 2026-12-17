@@ -984,9 +984,11 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     ];
     return LayoutBuilder(
       builder: (context, box) => _dockColumn(
-        // A short dock (a phone with the keyboard open) also lets the
-        // composer scroll, so the cards keep room for their actions.
+        // A short dock (a phone with the keyboard open) lets the composer
+        // scroll when even it does not fit, but it takes its height before
+        // the cards do.
         short: box.maxHeight < _shortDock,
+        height: box.maxHeight,
         cards: cards,
         extras: extras,
         composer: _composer(context, snap, running, models, profiles),
@@ -994,11 +996,12 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     );
   }
 
-  /// Below this dock height the composer shares the space with the cards.
+  /// Below this dock height the composer is capped to the dock and scrolls.
   static const _shortDock = 480.0;
 
   Widget _dockColumn({
     required bool short,
+    required double height,
     required List<Widget> cards,
     required List<Widget> extras,
     required Widget composer,
@@ -1030,9 +1033,11 @@ class _AgentChatPaneState extends State<AgentChatPane> {
               ),
             ),
           ),
+        // The composer is laid out first, at its own height, so its whole
+        // button row shows; the cards and the queue give way.
         if (short)
-          Flexible(
-            flex: 2,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: height),
             child: SingleChildScrollView(primary: false, child: composer),
           )
         else
