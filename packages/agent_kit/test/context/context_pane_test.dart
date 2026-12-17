@@ -1,4 +1,4 @@
-// ContextPane: the tabs' keyboard model, the summary detail (beside the list
+// ContextPane: the tabs, the summary detail (beside the list
 // when wide, replacing it when narrow, Esc back), forward and reverse links,
 // and optional fields that stay out of the way.
 
@@ -54,35 +54,16 @@ void main() {
   const narrow = Size(420, 800);
 
   group('tabs', () {
-    testWidgets('arrow keys, Home and End move and select', (tester) async {
+    testWidgets('a tap shows the tab', (tester) async {
       await pumpKit(tester, _pane(), size: wide);
       await _settle(tester);
       expect(find.byType(ContextNow), findsOneWidget);
 
-      await tester.tap(find.text('Now'));
-      await _settle(tester);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.tap(find.text('History'));
       await _settle(tester);
       expect(find.byType(ContextHistory), findsOneWidget);
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await _settle(tester);
-      expect(find.byType(ContextTimeline), findsOneWidget);
-
-      // Wraps around.
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await _settle(tester);
-      expect(find.byType(ContextNow), findsOneWidget);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.end);
-      await _settle(tester);
-      expect(find.byType(ContextTimeline), findsOneWidget);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.home);
-      await _settle(tester);
-      expect(find.byType(ContextNow), findsOneWidget);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.tap(find.text('Compactions'));
       await _settle(tester);
       expect(find.byType(ContextTimeline), findsOneWidget);
     });

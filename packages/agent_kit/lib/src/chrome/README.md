@@ -21,7 +21,7 @@ Status always goes through `StatusMark`. The rail follows the theme (see
 | `usage_view.dart` | `UsageByModel` and `ModelUsage`: tokens by model |
 | `chrome_format.dart` | `groupSessions`, `railDetail`, `chatAge`, `formatElapsed`, `formatTokens` |
 
-Not in the barrel: `chrome_icons.dart` (the Lucide glyphs bb_ui's `Ico` lacks),
+Not in the barrel: `chrome_icons.dart` (the glyphs the chrome draws, taken from bb_ui's `Ico`),
 `chrome_button.dart` and `crew_text.dart`.
 
 ## How the pieces fit

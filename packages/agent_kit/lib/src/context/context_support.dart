@@ -5,27 +5,13 @@
 import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:bb_ui/bb_ui.dart' show Ico, LucideGlyph, icoGlyphs;
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 final LucideGlyph glyphLayers = icoGlyphs[Ico.layers]!;
-const glyphHistory = (
-  LucideIcons.history300,
-  LucideIcons.history,
-  LucideIcons.history500,
-);
 final LucideGlyph glyphClock = icoGlyphs[Ico.clock]!;
 final LucideGlyph glyphHourglass = icoGlyphs[Ico.hourglass]!;
 final LucideGlyph glyphChevronLeft = icoGlyphs[Ico.chevronLeft]!;
-const glyphFoldVertical = (
-  LucideIcons.foldVertical300,
-  LucideIcons.foldVertical,
-  LucideIcons.foldVertical500,
-);
-const glyphAtSign = (
-  LucideIcons.atSign300,
-  LucideIcons.atSign,
-  LucideIcons.atSign500,
-);
+final LucideGlyph glyphFoldVertical = icoGlyphs[Ico.foldVertical]!;
+final LucideGlyph glyphAtSign = icoGlyphs[Ico.atSign]!;
 final LucideGlyph glyphCtxMessage = icoGlyphs[Ico.comment]!;
 final LucideGlyph glyphCtxEllipsis = icoGlyphs[Ico.more]!;
 

@@ -40,7 +40,7 @@ the gallery directly declare exactly this source:
   bb_ui:
     git:
       url: https://github.com/BubbleBuffer/bb-ui
-      ref: v0.18.0
+      ref: v0.19.1
       path: packages/bb_ui
 ```
 
@@ -57,7 +57,7 @@ the tag then.
 The bb-ui repository owns the vendored palette, colour generator, generated
 colours, neutral package tests and neutral component gallery. Agent widgets
 continue to read `BbTheme` roles derived from that palette. See
-[bb_tokens colour workflow](https://github.com/BubbleBuffer/bb-ui/blob/v0.18.0/packages/bb_tokens/README.md).
+[bb_tokens colour workflow](https://github.com/BubbleBuffer/bb-ui/blob/v0.19.1/packages/bb_tokens/README.md).
 
 ## Consuming the kit
 
@@ -68,7 +68,7 @@ resolved within the same Git checkout:
   agent_kit:
     git:
       url: https://github.com/BubbleBuffer/agent-kit.git
-      ref: v0.18.0
+      ref: v0.19.1
       path: packages/agent_kit
 ```
 
@@ -97,7 +97,7 @@ all existing golden PNGs stay here; neutral-gallery goldens live in bb-ui.
 ## Releasing
 
 1. Release the required bb-ui tag before updating its Git pin here. The
-   current kit pins bb-ui by its tag (`ref: v0.18.0`).
+   current kit pins bb-ui by its tag (`ref: v0.19.1`).
 2. Merge the agent-kit change with hosted CI green. Bump the three library
    versions together; the current release is `0.23.1`.
 3. Tag the green commit on `main` as `v0.23.1` and push the tag. (Releases 0.20.0 to 0.21.1 were never tagged; the
@@ -129,6 +129,31 @@ The workspace + menu is a bb-ui popover now: `AgentWorkspace` needs a
 already do), the menu opens left-aligned under its + button, and Escape and a
 tap outside close it as for any bb-ui popover. `ComposerGlyphs`' members are
 `static final` (taken from bb-ui's `Ico`), so they are not const.
+
+### Next release: bb-ui 0.19.1
+
+The kit moves to bb-ui `v0.19.1` (pinned by tag, with the 0.18.0 changes
+above in the same release) and uses its new controls where it had built the
+same by hand. Removed, with what to use instead:
+
+| Removed | Use |
+|---|---|
+| `ComposerPick` (`composer_pick.dart`) | bb-ui's `SelectButton` (`placeholder`, `menuHeader`, `detailOf`). The composer's model and workspace picks are `SelectButton`s whether or not a choice is selected; the title is the menu header and a choice's `detail` is the second line of its option (it was trailing text). |
+
+Also changed, without public API changes: the Context pane's tabs are bb-ui's
+`TabStrip` (underline tabs, one tab stop), the workspace dividers are
+`ResizeHandle`s (they show a focus ring), the text answers of a question and of a
+child question are `PlainField`s of two to eight (six) lines, the context meters
+and the header's context bar are `ProgressBar`s, the chat's error line is a
+compact `NoticeBanner`, and the chat's load failure, the workbench's empty list and the
+context pane's empty state are `EmptyState`s. Text buttons in the context,
+history and transcript widgets (Open, Undo, Review diff, Summary, Resume, Show messages) are `TextBtn`s at `ControlSize.xs`, the compact form with the same small text as the rows beside them; by touch they keep a tap area 32 px tall. `KitTextButton` was internal (not exported) and is gone. Glyphs bb-ui now has
+(panel-left, git-branch, bot, history, reply, ...) are taken from `Ico`.
+
+Fixed: the context meter (Now tab, header) and the compaction timeline's bars
+drew no fill, since the hand-built bar sized its fill with a widget that
+collapsed. They are `ProgressBar`s now and show the fill; the changed goldens
+(`context_meter_states`, `context_pane_*`) are the guard.
 
 ### 0.23.0: bb-ui 0.15.2
 

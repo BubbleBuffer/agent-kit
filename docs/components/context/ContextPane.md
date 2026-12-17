@@ -61,7 +61,7 @@ import 'package:agent_kit/agent_kit.dart';
 
 ## Theme roles
 
-`surface` (pane background), `ink`, `muted`, `faint`, `hover`, `pressed`, `focus` (tab buttons), `radii.ctl`, `radii.pill` (tab buttons, count badge), `colors.borderSubtle` (header rule and the detail's left rule), `colors.iconSecondary` (tab glyphs), `typeScale.ui`, `motion.standard` and `motion.ease` (scroll to a row, see Accessibility), `layout.contextSplit` (the wide breakpoint).
+`surface` (pane background), `ink`, `muted`, `faint`, `hover`, `pressed`, `radii.ctl`, `colors.borderSubtle` (header rule and the detail's left rule), `typeScale.ui`, `motion.standard` and `motion.ease` (scroll to a row, see Accessibility), `layout.contextSplit` (the wide breakpoint).
 
 ## Size classes
 
@@ -74,8 +74,8 @@ The value of `layout.contextSplit` comes from `KitLayout` in `bb_ui`. The number
 
 ## Accessibility
 
-- Each tab is a button node with `selected`, in a mutually exclusive group. Its label is the tab name and, when there are any, the count of applied compactions (for example "Compactions, 1").
-- Arrow Left and Right, Home and End move between tabs; Enter and Space select.
+- The tabs are bb-ui's `TabStrip` (label "Context views"). Each tab is a button node with `selected`, in a mutually exclusive group. Its label is the tab name and, when there are any, the count of applied compactions (for example "Compactions, 1").
+- The selected tab is the one tab stop: Arrow Left and Right, Home and End move between tabs and select.
 - Each tab panel has a `Semantics` label: "What the model sees now", "Original history", "Compactions over time".
 - Escape clears the open detail when the Now tab is shown (`_onKey`). The back button, which returns to the list, appears only in the narrow layout.
 - Scrolling to a selected row uses `motion.standard` and `motion.ease`, and a zero duration when `BbTheme.reducedMotion(context)` is true.

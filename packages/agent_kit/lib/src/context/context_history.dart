@@ -11,6 +11,7 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import '../shared/run_intent.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import '../transcript/transcript_support.dart';
@@ -378,11 +379,14 @@ class _EpisodeBlock extends StatelessWidget {
                           ),
                         ),
                         if (sumId != null && onGoSummary != null)
-                          KitTextButton(
-                            'Summary',
-                            glyph: glyphLayers,
-                            color: t.ink,
-                            onTap: () => onGoSummary!(sumId),
+                          RunActions(
+                            child: TextBtn(
+                              'Summary',
+                              icon: Ico.layers,
+                              color: t.ink,
+                              size: ControlSize.xs,
+                              intent: RunIntent(() => onGoSummary!(sumId)),
+                            ),
                           ),
                       ],
                     ),

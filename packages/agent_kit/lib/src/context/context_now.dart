@@ -6,6 +6,7 @@ import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../shared/run_intent.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import '../transcript/markdown.dart';
@@ -584,11 +585,14 @@ class ContextDetail extends StatelessWidget {
               padding: const EdgeInsets.only(top: Space.lg),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: KitTextButton(
-                  'Show the original messages',
-                  glyph: glyphHistory,
-                  color: t.ink,
-                  onTap: () => onGoEpisode(episodes.first.id),
+                child: RunActions(
+                  child: TextBtn(
+                    'Show the original messages',
+                    icon: Ico.history,
+                    color: t.ink,
+                    size: ControlSize.xs,
+                    intent: RunIntent(() => onGoEpisode(episodes.first.id)),
+                  ),
                 ),
               ),
             ),
@@ -635,26 +639,12 @@ class _TokenBar extends StatelessWidget {
           child: Text(label, style: ts(t.typeScale.uiSmall, t.muted)),
         ),
         Expanded(
-          child: SizedBox(
+          child: ProgressBar(
+            value: fraction.clamp(0.005, 1.0),
+            color: color,
+            trackColor: t.seam,
             height: KitSizes.shareBar,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: t.seam,
-                borderRadius: BorderRadius.circular(Radii.sm),
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: fraction <= 0 ? 0.005 : fraction,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: color,
-                      borderRadius: BorderRadius.circular(Radii.sm),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            borderRadius: BorderRadius.circular(Radii.sm),
           ),
         ),
         SizedBox(

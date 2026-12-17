@@ -21,7 +21,7 @@ Mockup parts: "Context view (scene F)" in `NOTES.md`; `.ctx-*`, `.mk` and
 
 ## Behaviour
 
-- **Tabs** are a roving tab stop: Left, Right, Home and End move and select.
+- **Tabs** are bb-ui's `TabStrip`: one tab stop; Left, Right, Home and End move and select.
 - **Detail.** From `KitLayout.contextSplit` (680 px) the summary detail sits
   beside the list; narrower it replaces the list behind a back button, and
   Esc goes back.
