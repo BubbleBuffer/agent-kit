@@ -99,21 +99,19 @@ all existing golden PNGs stay here; neutral-gallery goldens live in bb-ui.
 1. Release the required bb-ui tag before updating its Git pin here. The
    current kit pins bb-ui by its tag (`ref: v0.19.1`).
 2. Merge the agent-kit change with hosted CI green. Bump the three library
-   versions together; the current release is `0.23.1`.
-3. Tag the green commit on `main` as `v0.23.1` and push the tag. (Releases 0.20.0 to 0.21.1 were never tagged; the
-   last tag on the remote is `v0.23.0`.)
+   versions together; the current release is `0.24.0`.
+3. Tag the green commit on `main` as `v0.24.0` and push the tag. (Releases 0.20.0 to 0.21.1 were never tagged; the
+   last tag on the remote before it is `v0.23.1`.)
 
-### 0.23.1: chat fixes
+### 0.24.0: bb-ui 0.19.1, phone layout, context bars fixed
 
-- `agent_kit_bubblepaw` reads message and tool-result content that is a list of
-  blocks (host protocol 5 and later). Before, such a message ended the event
-  stream with an error, so the chat showed "Something went wrong." and could
-  miss live updates.
-- `AgentChatPane` scrolls the approval and question cards when the pane is
-  short, for example with a phone's keyboard open, and the composer keeps its
-  focus when the height changes.
-
-### Next release: bb-ui 0.18.0
+Phone layout (PR #81): the narrow chat header shows the title and the whole
+status when they fit, else the context bar goes first, then the title is cut and
+only "Waiting for you" and "Failed" keep their label (the other states shrink to
+their mark); the composer's Steer/Queue is bb-ui's `Segmented` on touch and
+Stop and Send sit on one row (wrapping when they do not fit), each in a 48 dp
+touch area; the approval buttons keep their whole labels at 48 px (equal thirds
+when they fit); a tool's own name is shown whole.
 
 The kit moves to bb-ui `v0.18.0` (pinned by tag) and uses its widgets where
 it had built the same thing by hand. Removed, with what to use instead:
@@ -130,7 +128,7 @@ already do), the menu opens left-aligned under its + button, and Escape and a
 tap outside close it as for any bb-ui popover. `ComposerGlyphs`' members are
 `static final` (taken from bb-ui's `Ico`), so they are not const.
 
-### Next release: bb-ui 0.19.1
+### bb-ui 0.19.1
 
 The kit moves to bb-ui `v0.19.1` (pinned by tag, with the 0.18.0 changes
 above in the same release) and uses its new controls where it had built the
@@ -154,6 +152,16 @@ Fixed: the context meter (Now tab, header) and the compaction timeline's bars
 drew no fill, since the hand-built bar sized its fill with a widget that
 collapsed. They are `ProgressBar`s now and show the fill; the changed goldens
 (`context_meter_states`, `context_pane_*`) are the guard.
+
+### 0.23.1: chat fixes
+
+- `agent_kit_bubblepaw` reads message and tool-result content that is a list of
+  blocks (host protocol 5 and later). Before, such a message ended the event
+  stream with an error, so the chat showed "Something went wrong." and could
+  miss live updates.
+- `AgentChatPane` scrolls the approval and question cards when the pane is
+  short, for example with a phone's keyboard open, and the composer keeps its
+  focus when the height changes.
 
 ### 0.23.0: bb-ui 0.15.2
 
