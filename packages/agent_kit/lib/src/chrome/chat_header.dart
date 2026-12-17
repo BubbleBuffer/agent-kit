@@ -334,20 +334,14 @@ class ContextMeter extends StatelessWidget {
             ),
             const Gap(Space.sm),
           ],
-          Container(
+          SizedBox(
             width: KitSizes.headerMeter,
-            height: Stroke.bold,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: theme.seam,
+            child: ProgressBar(
+              value: fraction.clamp(0.0, 1.0),
+              color: theme.threadStrong,
+              trackColor: theme.seam,
+              height: Stroke.bold,
               borderRadius: BorderRadius.circular(Radii.sm),
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: fraction.clamp(0.0, 1.0),
-                child: ColoredBox(color: theme.threadStrong),
-              ),
             ),
           ),
         ],

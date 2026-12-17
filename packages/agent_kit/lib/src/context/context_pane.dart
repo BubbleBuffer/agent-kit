@@ -19,11 +19,9 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 import '../transcript/markdown.dart';
-import '../transcript/transcript_support.dart';
 import 'context_history.dart';
 import 'context_meter_bar.dart';
 import 'context_now.dart';
-import 'context_support.dart';
 import 'context_timeline.dart';
 
 export 'context_history.dart' show HistoryLoader;
@@ -62,6 +60,13 @@ class ContextPaneController extends ChangeNotifier {
     _token++;
     notifyListeners();
   }
+}
+
+class _ShowTabIntent extends ValueIntent {
+  const _ShowTabIntent(this.tab);
+  final ContextTab tab;
+  @override
+  List<Object?> get props => [tab];
 }
 
 /// The Context pane.
@@ -302,10 +307,35 @@ class _ContextPaneState extends State<ContextPane> {
                       children: [
                         ContextMeterBar(view: view),
                         const Gap(Space.md),
-                        _Tabs(
-                          tab: _tab,
-                          compactionCount: applied,
-                          onSelect: (tab) => setState(() => _tab = tab),
+                        Actions(
+                          actions: {
+                            _ShowTabIntent: IntentAction<_ShowTabIntent>(
+                              (i, _) => setState(() => _tab = i.tab),
+                            ),
+                          },
+                          child: TabStrip<ContextTab>(
+                            value: _tab,
+                            semanticLabel: 'Context views',
+                            intent: _ShowTabIntent.new,
+                            tabs: [
+                              const TabOption(
+                                value: ContextTab.now,
+                                label: 'Now',
+                                icon: Ico.layers,
+                              ),
+                              const TabOption(
+                                value: ContextTab.history,
+                                label: 'History',
+                                icon: Ico.history,
+                              ),
+                              TabOption(
+                                value: ContextTab.compactions,
+                                label: 'Compactions',
+                                icon: Ico.foldVertical,
+                                count: applied,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -458,274 +488,4 @@ class _Loading extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The tab strip: a roving tab stop, Left and Right, Home and End move and
-/// select.
-class _Tabs extends StatefulWidget {
-  const _Tabs({
-    required this.tab,
-    required this.compactionCount,
-    required this.onSelect,
-  });
-
-  final ContextTab tab;
-  final int? compactionCount;
-  final ValueChanged<ContextTab> onSelect;
-
-  @override
-  State<_Tabs> createState() => _TabsState();
-}
-
-class _TabsState extends State<_Tabs> {
-  final _nodes = [
-    for (final _ in ContextTab.values) FocusNode(skipTraversal: false),
-  ];
-
-  @override
-  void dispose() {
-    for (final n in _nodes) {
-      n.dispose();
-    }
-    super.dispose();
-  }
-
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final count = ContextTab.values.length;
-    final i = widget.tab.index;
-    final key = event.logicalKey;
-    int? next;
-    if (key == LogicalKeyboardKey.arrowRight) {
-      next = (i + 1) % count;
-    } else if (key == LogicalKeyboardKey.arrowLeft) {
-      next = (i - 1 + count) % count;
-    } else if (key == LogicalKeyboardKey.home) {
-      next = 0;
-    } else if (key == LogicalKeyboardKey.end) {
-      next = count - 1;
-    }
-    if (next == null) return KeyEventResult.ignored;
-    widget.onSelect(ContextTab.values[next]);
-    final target = _nodes[next];
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (mounted) target.requestFocus();
-    });
-    return KeyEventResult.handled;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tabHeight = context.bb.metrics.listRow.height;
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onKeyEvent: _onKey,
-      child: Semantics(
-        container: true,
-        label: 'Context views',
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 0),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final tab in ContextTab.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: Space.hair),
-                    child: _TabButton(
-                      node: _nodes[tab.index],
-                      label: switch (tab) {
-                        ContextTab.now => 'Now',
-                        ContextTab.history => 'History',
-                        ContextTab.compactions => 'Compactions',
-                      },
-                      glyph: switch (tab) {
-                        ContextTab.now => glyphLayers,
-                        ContextTab.history => glyphHistory,
-                        ContextTab.compactions => glyphFoldVertical,
-                      },
-                      count: tab == ContextTab.compactions
-                          ? widget.compactionCount
-                          : null,
-                      selected: widget.tab == tab,
-                      height: tabHeight,
-                      onTap: () {
-                        widget.onSelect(tab);
-                        final node = _nodes[tab.index];
-                        SchedulerBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) node.requestFocus();
-                        });
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TabButton extends StatelessWidget {
-  const _TabButton({
-    required this.node,
-    required this.label,
-    required this.glyph,
-    required this.selected,
-    required this.height,
-    required this.onTap,
-    this.count,
-  });
-
-  final FocusNode node;
-  final String label;
-  final LucideGlyph glyph;
-  final int? count;
-  final bool selected;
-  final double height;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bb;
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      label: count == null ? label : '$label, $count',
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Focus(
-        focusNode: node,
-        canRequestFocus: selected,
-        onKeyEvent: (n, e) {
-          if (e is KeyDownEvent &&
-              (e.logicalKey == LogicalKeyboardKey.enter ||
-                  e.logicalKey == LogicalKeyboardKey.space)) {
-            onTap();
-            return KeyEventResult.handled;
-          }
-          return KeyEventResult.ignored;
-        },
-        child: ListenableBuilder(
-          listenable: node,
-          builder: (context, _) => Hover(
-            onTap: onTap,
-            borderRadius: Radii.ctl,
-            hoverBackground: t.hover,
-            pressedBackground: t.pressed,
-            lift: 0,
-            padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-            child: CustomPaint(
-              foregroundPainter: _TabMark(
-                selected: selected,
-                focused:
-                    node.hasFocus &&
-                    FocusManager.instance.highlightMode ==
-                        FocusHighlightMode.traditional,
-                ink: t.ink,
-                focus: t.focus,
-                radius: Radii.ctl,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    glyphIcon(
-                      glyph,
-                      size: IconSize.xs.px,
-                      color: t.colors.iconSecondary,
-                    ),
-                    const Gap(Space.xs),
-                    Text(
-                      label,
-                      style: ts(
-                        t.typeScale.ui,
-                        selected ? t.ink : t.muted,
-                        weight: Weight.strong,
-                      ),
-                    ),
-                    if (count != null) ...[
-                      const Gap(Space.xs),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: t.pressed,
-                          borderRadius: Radii.pill,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Space.xs,
-                          ),
-                          child: Text(
-                            '$count',
-                            style: tabular(
-                              ts(
-                                t.typeScale.caption,
-                                t.muted,
-                                weight: Weight.strong,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The ink underline of the selected tab and the focus ring.
-class _TabMark extends CustomPainter {
-  const _TabMark({
-    required this.selected,
-    required this.focused,
-    required this.ink,
-    required this.focus,
-    required this.radius,
-  });
-
-  final bool selected, focused;
-  final Color ink, focus;
-  final BorderRadius radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (selected) {
-      canvas.drawRRect(
-        RRect.fromLTRBR(
-          0,
-          size.height - 2,
-          size.width,
-          size.height,
-          const Radius.circular(Radii.sm),
-        ),
-        Paint()..color = ink,
-      );
-    }
-    if (focused) {
-      canvas.drawRRect(
-        radius.toRRect(Offset.zero & size).deflate(1),
-        Paint()
-          ..color = focus
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = Stroke.bold,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TabMark old) =>
-      old.selected != selected ||
-      old.focused != focused ||
-      old.ink != ink ||
-      old.focus != focus;
 }

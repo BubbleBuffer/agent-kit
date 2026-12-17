@@ -8,10 +8,10 @@
 
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../context/context_support.dart' show glyphCtxMessage;
 import '../outline/outline_chapter_widgets.dart' show outlineColor;
+import '../shared/run_intent.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import '../transcript/transcript_support.dart';
@@ -25,11 +25,7 @@ typedef HistoryMessagesBuilder = Widget Function(
   HistoryEpisode episode,
 );
 
-const _glyphReply = (
-  LucideIcons.reply300,
-  LucideIcons.reply,
-  LucideIcons.reply500,
-);
+final LucideGlyph _glyphReply = icoGlyphs[Ico.reply]!;
 
 /// Action rows an episode shows before "+N more".
 const historyActionsShown = 6;
@@ -471,22 +467,34 @@ class HistoryEpisodeCard extends StatelessWidget {
         void show(HistoryEpisodeView v) => controller.setEpisodeView(id, v);
         Widget? footer;
         if (hasActions && view == HistoryEpisodeView.log && canMessages) {
-          footer = KitTextButton(
-            'Show messages',
-            key: ValueKey('history-episode-$id-messages'),
-            onTap: () => show(HistoryEpisodeView.messages),
+          footer = RunActions(
+            child: TextBtn(
+              'Show messages',
+              key: ValueKey('history-episode-$id-messages'),
+              color: t.muted,
+              size: ControlSize.xs,
+              intent: RunIntent(() => show(HistoryEpisodeView.messages)),
+            ),
           );
         } else if (hasActions && view == HistoryEpisodeView.messages) {
-          footer = KitTextButton(
-            'Show action log',
-            key: ValueKey('history-episode-$id-log'),
-            onTap: () => show(HistoryEpisodeView.log),
+          footer = RunActions(
+            child: TextBtn(
+              'Show action log',
+              key: ValueKey('history-episode-$id-log'),
+              color: t.muted,
+              size: ControlSize.xs,
+              intent: RunIntent(() => show(HistoryEpisodeView.log)),
+            ),
           );
         } else if (!hasActions && !open && canMessages) {
-          footer = KitTextButton(
-            'Show messages',
-            key: ValueKey('history-episode-$id-messages'),
-            onTap: () => show(HistoryEpisodeView.messages),
+          footer = RunActions(
+            child: TextBtn(
+              'Show messages',
+              key: ValueKey('history-episode-$id-messages'),
+              color: t.muted,
+              size: ControlSize.xs,
+              intent: RunIntent(() => show(HistoryEpisodeView.messages)),
+            ),
           );
         }
         return Semantics(
@@ -634,10 +642,14 @@ class _ActionLog extends StatelessWidget {
             padding: EdgeInsets.only(left: Space.xxxl, top: Space.hair),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: KitTextButton(
-                '+$rest more',
-                key: ValueKey('history-episode-${episode.id}-more'),
-                onTap: () => controller.showMore(episode.id),
+              child: RunActions(
+                child: TextBtn(
+                  '+$rest more',
+                  key: ValueKey('history-episode-${episode.id}-more'),
+                  color: t.muted,
+                  size: ControlSize.xs,
+                  intent: RunIntent(() => controller.showMore(episode.id)),
+                ),
               ),
             ),
           ),

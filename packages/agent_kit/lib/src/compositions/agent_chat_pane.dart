@@ -24,8 +24,7 @@ import 'package:flutter/widgets.dart';
 
 import '../chrome/chrome.dart';
 import '../composer/composer.dart';
-import '../composer/composer_parts.dart'
-    show ComposerGlyphs, KitButton, KitIconButton;
+import '../composer/composer_parts.dart' show KitButton;
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import '../transcript/transcript.dart';
@@ -379,6 +378,10 @@ class AgentChatPane extends StatefulWidget {
   State<AgentChatPane> createState() => _AgentChatPaneState();
 }
 
+class _DismissErrorIntent extends Intent {
+  const _DismissErrorIntent();
+}
+
 class _AgentChatPaneState extends State<AgentChatPane> {
   static const _gap = KitSizes.chatGridGap;
   static const _sideWidth = KitSizes.chatSide;
@@ -710,39 +713,29 @@ class _AgentChatPaneState extends State<AgentChatPane> {
   }
 
   Widget _placeholder(BuildContext context) {
-    final t = context.bb;
     final failed = _loadError;
+    if (failed != null) {
+      return Semantics(
+        liveRegion: true,
+        container: true,
+        child: EmptyState(
+          title: 'Couldn’t load this chat',
+          message: failed,
+          action: KitButton(label: 'Retry', onTap: _retry),
+        ),
+      );
+    }
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(Space.xl),
-        child: failed == null
-            ? Semantics(
-                liveRegion: true,
-                label: 'Loading the chat',
-                child: Text('Loading…', style: ts(t.typeScale.ui, t.faint)),
-              )
-            : Semantics(
-                liveRegion: true,
-                container: true,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Couldn’t load this chat',
-                      textAlign: TextAlign.center,
-                      style: ts(t.typeScale.ui, t.ink, weight: Weight.strong),
-                    ),
-                    const Gap(Space.xxs),
-                    Text(
-                      failed,
-                      textAlign: TextAlign.center,
-                      style: ts(t.typeScale.uiSmall, t.muted),
-                    ),
-                    const Gap(Space.md),
-                    KitButton(label: 'Retry', onTap: _retry),
-                  ],
-                ),
-              ),
+        child: Semantics(
+          liveRegion: true,
+          label: 'Loading the chat',
+          child: Text(
+            'Loading…',
+            style: ts(context.bb.typeScale.ui, context.bb.faint),
+          ),
+        ),
       ),
     );
   }
@@ -852,7 +845,14 @@ class _AgentChatPaneState extends State<AgentChatPane> {
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: box.maxHeight),
             child: Padding(
-              padding: m.dockPadding,
+              // A short pane (a phone with the keyboard open) spends less on
+              // the dock's own padding.
+              padding: box.maxHeight - m.dockPadding.vertical < _shortDock
+                  ? m.dockPadding.copyWith(
+                      top: math.min(m.dockPadding.top, Space.xs),
+                      bottom: math.min(m.dockPadding.bottom, Space.sm),
+                    )
+                  : m.dockPadding,
               child: Center(
                 heightFactor: 1,
                 child: ConstrainedBox(
@@ -973,18 +973,29 @@ class _AgentChatPaneState extends State<AgentChatPane> {
         const Gap(Space.sm),
       ],
       if (_error != null) ...[
-        _ErrorLine(
-          message: _error!,
-          onDismiss: () => setState(() => _error = null),
+        Actions(
+          actions: {
+            _DismissErrorIntent: IntentAction<_DismissErrorIntent>(
+              (_, _) => setState(() => _error = null),
+            ),
+          },
+          child: NoticeBanner(
+            message: _error!,
+            kind: NoticeKind.danger,
+            compact: true,
+            intent: const _DismissErrorIntent(),
+          ),
         ),
         const Gap(Space.sm),
       ],
     ];
     return LayoutBuilder(
       builder: (context, box) => _dockColumn(
-        // A short dock (a phone with the keyboard open) also lets the
-        // composer scroll, so the cards keep room for their actions.
+        // A short dock (a phone with the keyboard open) lets the composer
+        // scroll when even it does not fit, but it takes its height before
+        // the cards do.
         short: box.maxHeight < _shortDock,
+        height: box.maxHeight,
         cards: cards,
         extras: extras,
         composer: _composer(context, snap, running, models, profiles),
@@ -992,11 +1003,12 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     );
   }
 
-  /// Below this dock height the composer shares the space with the cards.
+  /// Below this dock height the composer is capped to the dock and scrolls.
   static const _shortDock = 480.0;
 
   Widget _dockColumn({
     required bool short,
+    required double height,
     required List<Widget> cards,
     required List<Widget> extras,
     required Widget composer,
@@ -1028,9 +1040,11 @@ class _AgentChatPaneState extends State<AgentChatPane> {
               ),
             ),
           ),
+        // The composer is laid out first, at its own height, so its whole
+        // button row shows; the cards and the queue give way.
         if (short)
-          Flexible(
-            flex: 2,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: height),
             child: SingleChildScrollView(primary: false, child: composer),
           )
         else
@@ -1106,56 +1120,5 @@ class _AgentChatPaneState extends State<AgentChatPane> {
   static List<KitChoice> _withCurrent(List<KitChoice> choices, String? id) {
     if (id == null || choices.any((c) => c.id == id)) return choices;
     return [...choices, KitChoice(id: id, label: id)];
-  }
-}
-
-/// The one inline line for a failed command, with a dismiss button.
-class _ErrorLine extends StatelessWidget {
-  const _ErrorLine({required this.message, required this.onDismiss});
-
-  final String message;
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bb;
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: message,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: Radii.field,
-          border: Border.all(color: t.colors.borderStrong),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.only(left: Space.md, right: Space.hair),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Space.xs),
-                  child: ExcludeSemantics(
-                    child: Text(
-                      message,
-                      style: ts(
-                        t.typeScale.uiSmall,
-                        t.dangerInk,
-                        weight: Weight.strong,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              KitIconButton(
-                ComposerGlyphs.x,
-                label: 'Dismiss',
-                onTap: onDismiss,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

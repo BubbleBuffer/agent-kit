@@ -43,7 +43,7 @@ Does not read the size class. The block does not wrap: it scrolls sideways insid
 ## Accessibility
 
 - `Semantics(container: true, label: 'Output, N lines')`, with `, exited X` added when the exit code is non-zero.
-- "Show all" and "Open full output" are `KitTextButton`s, each with its own button semantics and label.
+- "Show all" and "Open full output" are bb-ui `TextBtn`s, each with its own button semantics and label.
 - No keyboard handling in this file.
 
 ## Gallery and tests

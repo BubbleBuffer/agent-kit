@@ -5,7 +5,7 @@ The bottom of a chat.
 | Widget | File | What it is |
 |---|---|---|
 | `AgentComposer` | `agent_composer.dart` | Multiline field ("Steer the agent…"), reference chips, model and workspace picks, the Steer/Queue switch, Stop (while running) and Send. Reports a `ComposerSubmission` (text, refs, and `send`/`steer`/`followup`). |
-| `ComposerPick`, `ComposerModeToggle`, `ComposerRefChip` | `composer_pick.dart`, `agent_composer.dart` | The pick buttons, the switch and the chips, reusable on their own. |
+| `ComposerModeToggle`, `ComposerRefChip` | `agent_composer.dart` | The switch and the chips, reusable on their own. |
 | `MentionSource`, `StaticMentionSource` | `mention_source.dart` | What the composer asks about `@query`; the host answers with `KitRef`s. |
 | `ApprovalBar` | `approval_bar.dart` | "Needs approval" pill, "waiting 12m" (from `requestedAt`, never a countdown), the action line, Review diff, Approve / For session / Deny with keys 1, 2, 3, and Deny's optional reason field. |
 | `QueuedRow` | `queued_row.dart` | A dashed row for one queued message: Send now, Edit (inline field) and ×. |

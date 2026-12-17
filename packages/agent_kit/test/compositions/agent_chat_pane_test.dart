@@ -5,9 +5,9 @@
 import 'dart:async';
 
 import 'package:agent_kit/agent_kit.dart';
-import 'package:agent_kit/src/composer/composer_parts.dart' show KitIconButton;
 import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/bb_ui.dart' show IconBtn;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -503,7 +503,7 @@ void main() {
 
       await tester.tap(
         find.byWidgetPredicate(
-          (w) => w is KitIconButton && w.label == 'Dismiss',
+          (w) => w is IconBtn && w.semanticLabel == 'Dismiss',
         ),
       );
       await tester.pump();
@@ -640,7 +640,7 @@ void main() {
 
   group('short pane', () {
     // A phone with the keyboard open gives the pane little height: the cards
-    // scroll, and their actions stay on screen and tappable.
+    // scroll, and their actions can be scrolled to and tapped.
     const cases = [
       (
         chat: quotaChatId,
@@ -663,9 +663,95 @@ void main() {
         expect(tester.takeException(), isNull);
         final pane = tester.getRect(find.byType(AgentChatPane));
         for (final label in c.actions) {
+          await tester.ensureVisible(find.text(label));
+          await tester.pump();
           final button = find.text(label).hitTestable();
           expect(button, findsOneWidget, reason: label);
           expect(pane.contains(tester.getCenter(button)), isTrue);
+        }
+      });
+    }
+  });
+
+  group('very short pane', () {
+    // 412 x 280: a phone with the keyboard and the chat header taking the
+    // rest. The composer keeps its whole button row while its field has the
+    // focus; the card gives way but its question, answers and actions can be
+    // reached by scrolling it.
+    const cases = [
+      (name: 'composer alone', chat: 'idle', reach: <String>[], field: false),
+      (
+        name: 'approval',
+        chat: quotaChatId,
+        reach: ['Approve', 'For session', 'Deny'],
+        field: false,
+      ),
+      (
+        name: 'question',
+        chat: questionChatId,
+        reach: [
+          'Should a stale quota figure show its age?',
+          'Only on hover',
+          'Skip',
+          'Next',
+        ],
+        field: true,
+      ),
+    ];
+    for (final c in cases) {
+      testWidgets(c.name, (tester) async {
+        final s = await playedBackend(tester);
+        await pumpApp(
+          tester,
+          _pane(s.backend, s.clock, chatId: c.chat),
+          width: 412,
+          height: 280,
+        );
+        final pane = tester.getRect(find.byType(AgentChatPane));
+        bool inside(Rect r) =>
+            r.top >= pane.top - 0.5 && r.bottom <= pane.bottom + 0.5;
+
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(AgentComposer),
+            matching: find.byType(EditableText),
+          ),
+          'half typed',
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final composer = find.byType(AgentComposer);
+        expect(
+          inside(tester.getRect(composer)),
+          isTrue,
+          reason: 'the composer, button row included, is not cut off',
+        );
+
+        for (final label in c.reach) {
+          final item = find.text(label);
+          expect(item, findsOneWidget, reason: label);
+          await tester.ensureVisible(item);
+          await tester.pump();
+          expect(item.hitTestable(), findsOneWidget, reason: label);
+          expect(inside(tester.getRect(item)), isTrue, reason: label);
+        }
+        expect(
+          inside(tester.getRect(composer)),
+          isTrue,
+          reason: 'scrolling the card does not move the composer',
+        );
+
+        if (c.field) {
+          final other = find.descendant(
+            of: find.byKey(const ValueKey('question-other')),
+            matching: find.byType(EditableText),
+          );
+          await tester.enterText(other, 'something');
+          for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 250));
+          }
+          expect(other.hitTestable(), findsOneWidget);
+          expect(inside(tester.getRect(other)), isTrue);
         }
       });
     }

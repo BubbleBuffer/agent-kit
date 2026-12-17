@@ -387,49 +387,62 @@ class _QuestionPromptState extends State<QuestionPrompt> {
         container: true,
         label: many ? 'Questions from the agent' : 'Question from the agent',
         child: AdaptiveLayout(
-          builder: (context, size) => BarSurface(
-            // The option list reaches 4 px past the text on both sides, as in
-            // the mockup (`.qo-list` has a -4 px margin); everything else
-            // takes `_inset` back.
-            padding: EdgeInsets.fromLTRB(
-              touch ? Space.xs : Space.sm,
-              Space.md,
-              touch ? Space.xs : Space.xs,
-              Space.sm,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // A short pane scrolls the question and its options; Skip
-                // and Answer stay in reach.
-                Flexible(
-                  child: SingleChildScrollView(
-                    primary: false,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(padding: _inset, child: _head(t, many)),
-                        if (many) ...[
-                          const Gap(Space.xs),
-                          Padding(padding: _inset, child: _tabs(t)),
-                        ],
-                        const Gap(Space.xs),
-                        _body(context, t, size, touch),
-                      ],
-                    ),
-                  ),
+          builder: (context, size) => LayoutBuilder(
+            builder: (context, box) {
+              // With too little height left for a fixed footer the card
+              // scrolls as one (Skip and Next included), instead of the
+              // question shrinking to nothing above them; it then takes less
+              // padding, so more of it shows.
+              final whole = box.maxHeight < _wholeScroll;
+              final foot = Padding(padding: _inset, child: _foot(t, many));
+              return BarSurface(
+                // The option list reaches 4 px past the text on both sides, as
+                // in the mockup (`.qo-list` has a -4 px margin); everything
+                // else takes `_inset` back.
+                padding: EdgeInsets.fromLTRB(
+                  touch ? Space.xs : Space.sm,
+                  whole ? Space.sm : Space.md,
+                  touch ? Space.xs : Space.xs,
+                  whole ? Space.xs : Space.sm,
                 ),
-                const Gap(Space.md),
-                Padding(padding: _inset, child: _foot(t, many)),
-              ],
-            ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // A short pane scrolls the question and its options; Skip
+                    // and Answer stay in reach.
+                    Flexible(
+                      child: SingleChildScrollView(
+                        primary: false,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(padding: _inset, child: _head(t, many)),
+                            if (many) ...[
+                              const Gap(Space.xs),
+                              Padding(padding: _inset, child: _tabs(t)),
+                            ],
+                            const Gap(Space.xs),
+                            _body(context, t, size, touch),
+                            if (whole) ...[const Gap(Space.md), foot],
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (!whole) ...[const Gap(Space.md), foot],
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
+
+  /// Below this height the whole card scrolls, its footer with it.
+  static const _wholeScroll = 280.0;
 
   Widget _head(BbTheme t, bool many) => Row(
     children: [
@@ -976,78 +989,28 @@ class _OtherRowState extends State<_OtherRow> {
 }
 
 /// The text-only answer: a field that grows from two lines.
-class _TextAnswer extends StatefulWidget {
+class _TextAnswer extends StatelessWidget {
   const _TextAnswer({required this.controller, required this.focusNode});
 
   final TextEditingController controller;
   final FocusNode focusNode;
 
   @override
-  State<_TextAnswer> createState() => _TextAnswerState();
-}
-
-class _TextAnswerState extends State<_TextAnswer> {
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_changed);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_changed);
-    super.dispose();
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
-  }
-
-  @override
   Widget build(BuildContext context) {
     final t = context.bb;
-    final style = ts(t.typeScale.body, t.ink, weight: Weight.regular);
     return FieldFrame(
       padding: const EdgeInsets.symmetric(
         horizontal: Space.md,
         vertical: Space.sm,
       ),
-      child: Semantics(
-        label: 'Answer',
-        textField: true,
-        multiline: true,
-        child: Stack(
-          children: [
-            if (widget.controller.text.isEmpty)
-              Positioned(
-                left: 0,
-                top: 0,
-                right: 0,
-                child: IgnorePointer(
-                  child: Text(
-                    'Type an answer…',
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: style.copyWith(color: t.faint),
-                  ),
-                ),
-              ),
-            EditableText(
-              controller: widget.controller,
-              focusNode: widget.focusNode,
-              style: style,
-              cursorColor: t.ink,
-              backgroundCursorColor: t.faint,
-              selectionColor: t.colors.textSelection,
-              selectionControls: noteSelectionControls,
-              cursorWidth: 1.5,
-              minLines: 2,
-              maxLines: 8,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
-            ),
-          ],
-        ),
+      child: PlainField(
+        controller: controller,
+        focusNode: focusNode,
+        style: ts(t.typeScale.body, t.ink, weight: Weight.regular),
+        placeholder: 'Type an answer…',
+        semanticLabel: 'Answer',
+        minLines: 2,
+        maxLines: 8,
       ),
     );
   }

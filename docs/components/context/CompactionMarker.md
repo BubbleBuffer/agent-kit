@@ -43,7 +43,7 @@ The widget reads `sizeClassOf(context).isCompact`:
 
 - The whole line is one `Semantics` node labelled with the title and the parts joined by commas. Its children are excluded.
 - A running line is a live region (`liveRegion: running`).
-- The View button is a `KitTextButton` with the label "View".
+- The View button is bb-ui's `TextBtn` with the label "View".
 - No reduced-motion handling in the code.
 
 ## Gallery and tests

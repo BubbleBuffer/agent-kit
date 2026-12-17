@@ -6,6 +6,7 @@ import 'package:agent_kit_core/agent_kit_core.dart'
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../shared/run_intent.dart';
 import '../status/status.dart';
 import '../theme/theme.dart';
 import 'transcript_support.dart';
@@ -91,10 +92,13 @@ class ReturnLine extends StatelessWidget {
               Expanded(child: line),
               if (!compact) ...[const Gap(Space.sm), pill],
               if (open != null)
-                KitTextButton(
-                  'Open',
-                  color: t.ink,
-                  onTap: () => open(result.childId),
+                RunActions(
+                  child: TextBtn(
+                    'Open',
+                    color: t.ink,
+                    size: ControlSize.xs,
+                    intent: RunIntent(() => open(result.childId)),
+                  ),
                 ),
             ],
           ),
@@ -146,11 +150,14 @@ class InterruptedNotice extends StatelessWidget {
                 ),
               ),
               if (onResume != null)
-                KitTextButton(
-                  'Resume',
-                  glyph: glyphRefresh,
-                  color: t.ink,
-                  onTap: onResume,
+                RunActions(
+                  child: TextBtn(
+                    'Resume',
+                    icon: Ico.refresh,
+                    color: t.ink,
+                    size: ControlSize.xs,
+                    intent: RunIntent(onResume!),
+                  ),
                 ),
             ],
           ),

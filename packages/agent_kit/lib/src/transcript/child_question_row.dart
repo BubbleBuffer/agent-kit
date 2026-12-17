@@ -20,22 +20,16 @@ import 'dart:async';
 import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../composer/composer_parts.dart' show KitButton, KitButtonKind;
+import '../shared/run_intent.dart';
 import '../status/status.dart';
 import '../theme/theme.dart';
 import 'transcript_support.dart';
 
-const _glyphBot = (LucideIcons.bot300, LucideIcons.bot, LucideIcons.bot500);
-final LucideGlyph _glyphArrowRight = icoGlyphs[Ico.arrowRight]!;
-const _glyphReply = (
-  LucideIcons.reply300,
-  LucideIcons.reply,
-  LucideIcons.reply500,
-);
+final LucideGlyph _glyphBot = icoGlyphs[Ico.bot]!;
+final LucideGlyph _glyphReply = icoGlyphs[Ico.reply]!;
 
 /// The row for [item].
 class ChildQuestionRow extends StatefulWidget {
@@ -163,15 +157,26 @@ class _ChildQuestionRowState extends State<ChildQuestionRow> {
     final canAnswer = widget.onAnswer != null;
     final actions = <Widget>[
       if (widget.onOpenChild != null)
-        KitTextButton(
-          'Open child',
-          glyph: _glyphArrowRight,
-          onTap: () => widget.onOpenChild!(q.childId),
+        RunActions(
+          child: TextBtn(
+            'Open child',
+            icon: Ico.arrowRight,
+            color: t.muted,
+            size: ControlSize.xs,
+            intent: RunIntent(() => widget.onOpenChild!(q.childId)),
+          ),
         ),
       if (canAnswer)
         _Expandable(
           expanded: _composing,
-          child: KitTextButton('Answer yourself', onTap: _toggle),
+          child: RunActions(
+            child: TextBtn(
+              'Answer yourself',
+              color: t.muted,
+              size: ControlSize.xs,
+              intent: RunIntent(_toggle),
+            ),
+          ),
         ),
     ];
 
@@ -432,55 +437,19 @@ class _AnswerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bb;
-    final style = ts(t.typeScale.body, t.ink);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.surface2,
-        borderRadius: Radii.field,
-        border: Border.all(color: t.seam),
+    return FieldFrame(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.md,
+        vertical: Space.sm,
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.md,
-          vertical: Space.sm,
-        ),
-        child: Semantics(
-          label: 'Your answer to the child',
-          textField: true,
-          multiline: true,
-          child: Stack(
-            children: [
-              if (controller.text.isEmpty)
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  right: 0,
-                  child: IgnorePointer(
-                    child: Text(
-                      hint,
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      style: style.copyWith(color: t.faint),
-                    ),
-                  ),
-                ),
-              EditableText(
-                controller: controller,
-                focusNode: focusNode,
-                style: style,
-                cursorColor: t.ink,
-                backgroundCursorColor: t.faint,
-                selectionColor: t.colors.textSelection,
-                selectionControls: noteSelectionControls,
-                cursorWidth: 1.5,
-                minLines: 2,
-                maxLines: 6,
-                keyboardType: TextInputType.multiline,
-                textInputAction: TextInputAction.newline,
-              ),
-            ],
-          ),
-        ),
+      child: PlainField(
+        controller: controller,
+        focusNode: focusNode,
+        style: ts(t.typeScale.body, t.ink),
+        placeholder: hint,
+        semanticLabel: 'Your answer to the child',
+        minLines: 2,
+        maxLines: 6,
       ),
     );
   }

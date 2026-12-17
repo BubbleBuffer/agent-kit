@@ -15,7 +15,7 @@ import 'package:agent_kit/agent_kit.dart';
 
 *Phone (scene C at 390 px). The shot shows the whole workbench at phone width, not the pane alone. The rail is behind the "Sessions" menu button at top left. The chat pane is the sheet: the crew strip under the header, the transcript, then the dock with the approval bar, the queued row and the composer. The gallery builds it with `AgentWorkbench`.*
 
-The dock never takes more than the pane's height. In a short pane (a phone with the keyboard open) the approval and question cards scroll their own body, and their buttons (Approve, For session, Deny; Skip, Back, Answer) stay pinned and reachable. At full height nothing changes.
+The dock never takes more than the pane's height. In a short pane (a phone with the keyboard open) the composer is laid out first, so its whole button row shows, and the cards give way: they scroll their own body with their buttons (Approve, For session, Deny; Skip, Back, Answer) pinned, and when under about 280 dp (240 for an approval) is left, the whole card scrolls as one, question, answers and buttons together. The question, an answer, the "Something else" field and every approval button stay reachable by scrolling the card. At full height nothing changes.
 
 ## Parameters
 
@@ -46,7 +46,7 @@ The dock never takes more than the pane's height. In a short pane (a phone with 
 
 ## Theme roles
 
-`BbTheme` roles read in `agent_chat_pane.dart`, including its private `_ErrorLine`:
+`BbTheme` roles read in `agent_chat_pane.dart`:
 
 - `typeScale.ui` and `typeScale.uiSmall`: the text sizes of the loading and failure states and the error line.
 - `faint`: "Loading…" (`:480`).
@@ -66,8 +66,8 @@ The pane does not read `SizeClass`. It measures its own width with a `LayoutBuil
 
 ## Accessibility
 
-- The "Loading the chat" text is a live region with that label (`agent_chat_pane.dart:478-479`). A load failure is a live region holding the message and a Retry button (`:483-500`).
-- The error line is a live region whose label is the message, with a "Dismiss" button (`:755`, `:779`).
+- The "Loading the chat" text is a live region with that label (`agent_chat_pane.dart:478-479`). A load failure is a live region holding an `EmptyState` with the message and a Retry button.
+- The error line is a compact danger `NoticeBanner` (a live region) with a "Dismiss" button.
 - Send, Stop and the approval decisions are drawn disabled when the pane's actions turn them off. They cannot be invoked by tap, key or semantics action (the pane's doc comment). The test "semantics call the controls disabled" checks the semantics.
 - Approval keys: with the approval bar on screen, the keys 1, 2 and 3 (no modifier) approve, approve for session, and open Deny (`composer/approval_bar.dart:128-150`). With several panes on screen, the keys go to the bar of the focused pane, or the pane focused last. Each pane is wrapped in `ApprovalKeyPane` (`agent_chat_pane.dart:415`; `approval_bar.dart:681-683`). Escape on the deny step goes back (`approval_bar.dart:298`).
 
@@ -76,7 +76,8 @@ The pane does not read `SizeClass`. It measures its own width with a `LayoutBuil
 - Gallery scene: none of its own. Scene B ("Scratch pane") is named for `AgentChatPane` in `apps/gallery/lib/src/scenes.dart:21-31`, but `buildScene` returns a placeholder for it (`:124-125`). The pane is seen in scenes A, C and F through `AgentWorkbench` (`scenes.dart:127-151`).
 - Golden: the shot is a copy of `apps/gallery/test/goldens/c_phone_390_light.png` (and `_dark.png`). `apps/gallery/test/scenes_golden_test.dart` writes it (scene phone at 390 × 844), not `component_shots_test.dart`. The copies are byte-identical to the scene goldens.
 - Other tests:
-  - `packages/agent_kit/test/compositions/agent_chat_pane_test.dart`: each command reaches the backend (approve, deny with reason, steer or queue, stop, edit and remove a queued input, send now, answer a question, resume and fork); capabilities hide controls; `paneActions` overrides; a failed command shows one dismissible line; a failed send gives the text back; the load failure offers Retry; read-only semantics; a chat switch closes the old feed.
+  - `packages/agent_kit/test/compositions/agent_chat_pane_test.dart`: each command reaches the backend (approve, deny with reason, steer or queue, stop, edit and remove a queued input, send now, answer a question, resume and fork); capabilities hide controls; `paneActions` overrides; a failed command shows one dismissible line; a failed send gives the text back; a 412 x 280 pane keeps the composer whole and reaches the card's question, answers and buttons; the load failure offers Retry; read-only semantics; a chat switch closes the old feed.
+  - `packages/agent_kit/test/compositions/short_pane_golden_test.dart`: golden of the pane at 412 x 280 with a question (`test/goldens/short_pane_question_light.png`, `_dark.png`).
   - `packages/agent_kit/test/transcript/child_question_test.dart`: mounts `AgentChatPane` for child-agent questions.
   - `packages/agent_kit/test/compositions/agent_workbench_test.dart`: mounts the pane through the workbench.
 - No package golden covers the pane.

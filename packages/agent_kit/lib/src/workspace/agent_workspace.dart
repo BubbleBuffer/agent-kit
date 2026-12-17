@@ -30,6 +30,7 @@ import 'package:bb_ui/bb_ui.dart'
         Motion,
         PickIntent,
         Radii,
+        ResizeHandle,
         Space,
         Stroke,
         ValueIntent,
@@ -194,10 +195,9 @@ class _Pending {
 }
 
 class _DividerDrag {
-  _DividerDrag(this.spec, this.startLayout, this.grab);
+  _DividerDrag(this.spec, this.startLayout);
   final DividerSpec spec;
   final WorkspaceLayout startLayout;
-  final double grab;
   String? snapId;
 }
 
@@ -434,21 +434,18 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
 
   // ----- dividers -----
 
-  void _dividerStart(DividerSpec spec, Offset global) {
-    final local = _local(global);
-    final along = spec.axis.isRow ? local.dx : local.dy;
-    final from = spec.axis.isRow ? spec.rect.left : spec.rect.top;
-    _dividerDrag = _DividerDrag(spec, _c.layout, along - from);
+  void _dividerStart(DividerSpec spec) {
+    _dividerDrag = _DividerDrag(spec, _c.layout);
     setState(() {});
   }
 
-  void _dividerUpdate(Offset global) {
+  /// [delta] is the distance the handle was dragged since the drag began.
+  void _dividerUpdate(double delta) {
     final d = _dividerDrag;
     if (d == null) return;
     final spec = d.spec;
-    final local = _local(global);
-    final along = spec.axis.isRow ? local.dx : local.dy;
-    final raw = along - d.grab - spec.pairStart;
+    final from = spec.axis.isRow ? spec.rect.left : spec.rect.top;
+    final raw = from + delta - spec.pairStart;
     final total = spec.pairExtent;
     final lo = spec.prevMin;
     final hi = total - spec.nextMin;
@@ -685,17 +682,19 @@ class _AgentWorkspaceState extends State<AgentWorkspace> {
               Positioned.fromRect(
                 key: ValueKey('wp-divider-${spec.splitId}-${spec.index}'),
                 rect: spec.rect,
-                child: _Divider(
-                  spec: spec,
-                  dragging:
-                      _dividerDrag?.spec.splitId == spec.splitId &&
-                      _dividerDrag?.spec.index == spec.index,
-                  onStart: (p) => _dividerStart(spec, p),
-                  onUpdate: _dividerUpdate,
-                  onEnd: (commit) => _dividerEnd(commit: commit),
-                  onEven: () => _c.evenSplit(spec.splitId, spec.index),
-                  onNudge: (d) => _dividerNudge(spec, d),
-                ),
+                child: !spec.enabled
+                    ? const SizedBox.expand()
+                    : ResizeHandle(
+                        axis: spec.axis.isRow ? Axis.horizontal : Axis.vertical,
+                        dragging:
+                            _dividerDrag?.spec.splitId == spec.splitId &&
+                            _dividerDrag?.spec.index == spec.index,
+                        onDragStart: () => _dividerStart(spec),
+                        onDragUpdate: _dividerUpdate,
+                        onDragEnd: (commit) => _dividerEnd(commit: commit),
+                        onEven: () => _c.evenSplit(spec.splitId, spec.index),
+                        onNudge: (d) => _dividerNudge(spec, d),
+                      ),
               ),
             );
           }
@@ -1270,141 +1269,6 @@ class _EdgeTab extends StatelessWidget {
                     ],
                   ),
                 ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A drag handle: drag, double-click to even, arrow keys to nudge.
-class _Divider extends StatefulWidget {
-  const _Divider({
-    required this.spec,
-    required this.dragging,
-    required this.onStart,
-    required this.onUpdate,
-    required this.onEnd,
-    required this.onEven,
-    required this.onNudge,
-  });
-
-  final DividerSpec spec;
-  final bool dragging;
-  final ValueChanged<Offset> onStart;
-  final ValueChanged<Offset> onUpdate;
-  final ValueChanged<bool> onEnd;
-  final VoidCallback onEven;
-  final ValueChanged<double> onNudge;
-
-  @override
-  State<_Divider> createState() => _DividerState();
-}
-
-class _DividerState extends State<_Divider> {
-  final _node = FocusNode(debugLabel: 'Divider');
-  bool _hover = false;
-  bool _focus = false;
-  int? _pointer;
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bb;
-    final spec = widget.spec;
-    final row = spec.axis.isRow;
-    if (!spec.enabled) return const SizedBox.expand();
-    final lit = _hover || _focus || widget.dragging;
-    final line = DecoratedBox(
-      decoration: BoxDecoration(
-        color: lit ? t.threadStrong : kTransparent,
-        borderRadius: BorderRadius.circular(Radii.sm),
-      ),
-      child: SizedBox(
-        width: row ? Stroke.bold : null,
-        height: row ? null : Stroke.bold,
-      ),
-    );
-    return Semantics(
-      label: 'Resize panes',
-      child: Focus(
-        focusNode: _node,
-        onFocusChange: (v) => setState(
-          () => _focus =
-              v &&
-              FocusManager.instance.highlightMode ==
-                  FocusHighlightMode.traditional,
-        ),
-        onKeyEvent: (node, event) {
-          if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-            return KeyEventResult.ignored;
-          }
-          final step = HardwareKeyboard.instance.isShiftPressed ? 64.0 : 16.0;
-          final k = event.logicalKey;
-          if (row && k == LogicalKeyboardKey.arrowLeft ||
-              !row && k == LogicalKeyboardKey.arrowUp) {
-            widget.onNudge(-step);
-            return KeyEventResult.handled;
-          }
-          if (row && k == LogicalKeyboardKey.arrowRight ||
-              !row && k == LogicalKeyboardKey.arrowDown) {
-            widget.onNudge(step);
-            return KeyEventResult.handled;
-          }
-          if (k == LogicalKeyboardKey.enter) {
-            widget.onEven();
-            return KeyEventResult.handled;
-          }
-          return KeyEventResult.ignored;
-        },
-        child: MouseRegion(
-          cursor: row
-              ? SystemMouseCursors.resizeColumn
-              : SystemMouseCursors.resizeRow,
-          onEnter: (_) => setState(() => _hover = true),
-          onExit: (_) => setState(() => _hover = false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onDoubleTap: widget.onEven,
-            child: Listener(
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: (e) {
-                if (_pointer != null) return;
-                _pointer = e.pointer;
-                _node.requestFocus();
-                widget.onStart(e.position);
-              },
-              onPointerMove: (e) {
-                if (e.pointer == _pointer) widget.onUpdate(e.position);
-              },
-              onPointerUp: (e) {
-                if (e.pointer != _pointer) return;
-                _pointer = null;
-                widget.onEnd(true);
-              },
-              onPointerCancel: (e) {
-                if (e.pointer != _pointer) return;
-                _pointer = null;
-                widget.onEnd(false);
-              },
-              child: Padding(
-                padding: row
-                    ? const EdgeInsets.symmetric(
-                        horizontal: Space.xxs,
-                        vertical: Space.md,
-                      )
-                    : const EdgeInsets.symmetric(
-                        horizontal: Space.md,
-                        vertical: Space.xxs,
-                      ),
-                child: line,
-              ),
-            ),
-          ),
         ),
       ),
     );

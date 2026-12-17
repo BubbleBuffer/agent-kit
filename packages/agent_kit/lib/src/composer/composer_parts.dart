@@ -12,7 +12,6 @@ import 'dart:math' as math;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../shared/kit_icon.dart';
 import '../shared/path_segments.dart';
@@ -32,26 +31,15 @@ abstract final class ComposerGlyphs {
   static final LucideGlyph clock = icoGlyphs[Ico.clock]!;
   static final LucideGlyph x = icoGlyphs[Ico.close]!;
   static final LucideGlyph fileText = icoGlyphs[Ico.page]!;
-  static const LucideGlyph filePen = (
-    LucideIcons.filePen300,
-    LucideIcons.filePen,
-    LucideIcons.filePen500,
-  );
+  static final LucideGlyph filePen = icoGlyphs[Ico.filePen]!;
   static final LucideGlyph terminal = icoGlyphs[Ico.terminal]!;
   static final LucideGlyph globe = icoGlyphs[Ico.globe]!;
   static final LucideGlyph search = icoGlyphs[Ico.search]!;
-  static const LucideGlyph wrench = (
-    LucideIcons.wrench300,
-    LucideIcons.wrench,
-    LucideIcons.wrench500,
-  );
+  static final LucideGlyph wrench = icoGlyphs[Ico.wrench]!;
   static final LucideGlyph check = icoGlyphs[Ico.check]!;
   static final LucideGlyph messageSquare = icoGlyphs[Ico.comment]!;
-  static const LucideGlyph messageCircleQuestion = (
-    LucideIcons.messageCircleQuestion300,
-    LucideIcons.messageCircleQuestion,
-    LucideIcons.messageCircleQuestion500,
-  );
+  static final LucideGlyph messageCircleQuestion =
+      icoGlyphs[Ico.messageCircleQuestion]!;
 }
 
 /// Whether the user points by touch: touch controls, no key hints.
