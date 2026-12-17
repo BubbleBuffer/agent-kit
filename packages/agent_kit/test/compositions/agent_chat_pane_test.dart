@@ -732,7 +732,7 @@ void main() {
           expect(item, findsOneWidget, reason: label);
           await tester.ensureVisible(item);
           await tester.pump();
-          expect(item.hitTestable(), findsOneWidget, reason: label);
+          expect(item.hitTestable(), findsOneWidget, reason: '$label composer ${tester.getRect(composer)} item ${tester.getRect(item)} cards ${find.byType(QuestionPrompt).evaluate().isEmpty ? '' : tester.getRect(find.byType(QuestionPrompt))} approval ${find.byType(ApprovalBar).evaluate().isEmpty ? '' : tester.getRect(find.byType(ApprovalBar))}');
           expect(inside(tester.getRect(item)), isTrue, reason: label);
         }
         expect(
