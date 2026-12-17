@@ -92,7 +92,7 @@ Expanded: tree. Medium: tabbed column. Compact: sheet. The class follows the nea
 
 - The workspace is a `Semantics` container labelled "Workspace".
 - The compact sheet is excluded from semantics while closed (`ExcludeSemantics`) and ignores pointers.
-- Dividers are labelled "Resize panes" and respond to arrow keys and Enter.
+- Dividers are bb-ui's `ResizeHandle`: labelled "Resize panes", they respond to arrow keys and Enter and show a focus ring.
 - Edge tabs read "Show <label>". Header buttons are `Semantics` buttons with their label and an `AppTooltip`.
 - The + menu is labelled "Add pane".
 - Reduced motion: the compact slide and the dock preview's movement use `Duration.zero` when `BbTheme.reducedMotion(context)` is true.

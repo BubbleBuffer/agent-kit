@@ -8,6 +8,7 @@ import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../shared/run_intent.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import '../transcript/transcript_support.dart';
@@ -217,11 +218,16 @@ class _EventRow extends StatelessWidget {
                         children: [
                           Expanded(child: Text(_title, style: name)),
                           if (e.summaryId != null)
-                            KitTextButton(
-                              'Summary',
-                              glyph: glyphLayers,
-                              color: t.ink,
-                              onTap: () => onGoSummary(e.summaryId!),
+                            RunActions(
+                              child: TextBtn(
+                                'Summary',
+                                icon: Ico.layers,
+                                color: t.ink,
+                                size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+                                intent: RunIntent(
+                                  () => onGoSummary(e.summaryId!),
+                                ),
+                              ),
                             ),
                         ],
                       ),
@@ -305,26 +311,12 @@ class _EventBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.bb;
-    Widget bar(double f, Color c) => SizedBox(
+    Widget bar(double f, Color c) => ProgressBar(
+      value: f.clamp(0.004, 1.0),
+      color: c,
+      trackColor: t.colors.borderSubtle,
       height: KitSizes.shareBar,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: t.colors.borderSubtle,
-          borderRadius: BorderRadius.circular(Radii.sm),
-        ),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: FractionallySizedBox(
-            widthFactor: f.clamp(0.004, 1.0),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: c,
-                borderRadius: BorderRadius.circular(Radii.sm),
-              ),
-            ),
-          ),
-        ),
-      ),
+      borderRadius: BorderRadius.circular(Radii.sm),
     );
     return ExcludeSemantics(
       child: Stack(

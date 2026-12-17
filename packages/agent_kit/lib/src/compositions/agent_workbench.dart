@@ -587,21 +587,11 @@ class _AgentWorkbenchState extends State<AgentWorkbench> {
         child: Text('Loading…', style: ts(t.typeScale.ui, t.faint)),
       );
     }
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _listError ?? 'No chats yet',
-            style: ts(t.typeScale.ui, t.muted),
-          ),
-          const Gap(Space.md),
-          if (_listError == null)
-            KitButton(label: 'New chat', onTap: _newChat)
-          else
-            KitButton(label: 'Retry', onTap: _refresh),
-        ],
-      ),
+    return EmptyState(
+      title: _listError ?? 'No chats yet',
+      action: _listError == null
+          ? KitButton(label: 'New chat', onTap: _newChat)
+          : KitButton(label: 'Retry', onTap: _refresh),
     );
   }
 }

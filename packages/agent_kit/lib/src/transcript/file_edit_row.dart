@@ -8,6 +8,7 @@ import 'package:agent_kit_core/agent_kit_core.dart' show FileChange, FileEdit;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../shared/run_intent.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import 'diff_view.dart';
@@ -105,13 +106,23 @@ class _FileEditRowState extends State<FileEditRow> {
         );
     final openButton = widget.onOpen == null
         ? null
-        : KitTextButton('Open', color: t.ink, onTap: widget.onOpen);
+        : RunActions(
+            child: TextBtn(
+              'Open',
+              color: t.ink,
+              size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+              intent: RunIntent(widget.onOpen!),
+            ),
+          );
     final reviewButton = widget.onReviewDiff == null
         ? null
-        : KitTextButton(
-            'Review diff',
-            color: t.ink,
-            onTap: widget.onReviewDiff,
+        : RunActions(
+            child: TextBtn(
+              'Review diff',
+              color: t.ink,
+              size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+              intent: RunIntent(widget.onReviewDiff!),
+            ),
           );
     final primary = created
         ? [?openButton]
@@ -229,10 +240,14 @@ class _FileEditRowState extends State<FileEditRow> {
                           'Undo failed',
                           style: ts(t.typeScale.uiSmall, t.dangerInk),
                         ),
-                      KitTextButton(
-                        _undoing ? 'Undoing…' : 'Undo',
-                        color: t.ink,
-                        onTap: _undoing ? null : _undo,
+                      RunActions(
+                        enabled: !_undoing,
+                        child: TextBtn(
+                          _undoing ? 'Undoing…' : 'Undo',
+                          color: t.ink,
+                          size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+                          intent: RunIntent(_undo),
+                        ),
                       ),
                     ],
                   ],

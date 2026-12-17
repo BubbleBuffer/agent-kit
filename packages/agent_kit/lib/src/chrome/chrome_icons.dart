@@ -4,51 +4,22 @@
 
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../shared/kit_icon.dart';
 
-const LucideGlyph glyphPanelLeftClose = (
-  LucideIcons.panelLeftClose300,
-  LucideIcons.panelLeftClose,
-  LucideIcons.panelLeftClose500,
-);
-const LucideGlyph glyphPanelLeftOpen = (
-  LucideIcons.panelLeftOpen300,
-  LucideIcons.panelLeftOpen,
-  LucideIcons.panelLeftOpen500,
-);
+final LucideGlyph glyphPanelLeftClose = icoGlyphs[Ico.panelLeftClose]!;
+final LucideGlyph glyphPanelLeftOpen = icoGlyphs[Ico.panelLeftOpen]!;
 final LucideGlyph glyphSquarePen = icoGlyphs[Ico.compose]!;
 final LucideGlyph glyphSearch = icoGlyphs[Ico.search]!;
 final LucideGlyph glyphSettings = icoGlyphs[Ico.settings]!;
-const LucideGlyph glyphFolderPen = (
-  LucideIcons.folderPen300,
-  LucideIcons.folderPen,
-  LucideIcons.folderPen500,
-);
+final LucideGlyph glyphFolderPen = icoGlyphs[Ico.folderPen]!;
 final LucideGlyph glyphChevronDown = icoGlyphs[Ico.chevronDown]!;
-const LucideGlyph glyphGitBranch = (
-  LucideIcons.gitBranch300,
-  LucideIcons.gitBranch,
-  LucideIcons.gitBranch500,
-);
-const LucideGlyph glyphLayoutPanelLeft = (
-  LucideIcons.layoutPanelLeft300,
-  LucideIcons.layoutPanelLeft,
-  LucideIcons.layoutPanelLeft500,
-);
+final LucideGlyph glyphGitBranch = icoGlyphs[Ico.gitBranch]!;
+final LucideGlyph glyphLayoutPanelLeft = icoGlyphs[Ico.layoutPanelLeft]!;
 final LucideGlyph glyphEllipsis = icoGlyphs[Ico.more]!;
 final LucideGlyph glyphMessageSquare = icoGlyphs[Ico.comment]!;
-const LucideGlyph glyphMenu = (
-  LucideIcons.menu300,
-  LucideIcons.menu,
-  LucideIcons.menu500,
-);
-const LucideGlyph glyphBot = (
-  LucideIcons.bot300,
-  LucideIcons.bot,
-  LucideIcons.bot500,
-);
+final LucideGlyph glyphMenu = icoGlyphs[Ico.menu]!;
+final LucideGlyph glyphBot = icoGlyphs[Ico.bot]!;
 final LucideGlyph glyphTerminal = icoGlyphs[Ico.terminal]!;
 
 /// A Lucide [glyph] at [size], drawn at the kit's 1.5 px stroke.

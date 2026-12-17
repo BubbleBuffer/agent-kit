@@ -72,7 +72,7 @@ import 'package:agent_kit/agent_kit.dart';
 
 - Option rows: Space selects; Up and Down move focus between rows (`_OptionRow`).
 - The "Something else" row has the semantics label `Other answer` (`_OtherRow`).
-- The text answer field has the placeholder `Type an answer…` (`_TextAnswer`).
+- The text answer field has the placeholder `Type an answer…` (`_TextAnswer`, a bb-ui `PlainField` of two to eight lines).
 - Digits 1 to 9 select options, and Enter sends (test: "number keys select, Enter sends").
 - Keyboard, digit and Enter handling is off when `captureKeys` is false.
 

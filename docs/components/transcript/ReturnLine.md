@@ -69,7 +69,7 @@ The text is 13/16 at weight 500, set from a fixed `TypeSpec` in the file, not fr
 
 - `ReturnLine`: `Semantics(container: true, label: '<task> <verb>')`. The Open button keeps its own button semantics.
 - `InterruptedNotice`: `Semantics(container: true, label: <text>)`. The Resume button keeps its own button semantics.
-- No keyboard handling in either file. Taps on the buttons are `KitTextButton`'s.
+- No keyboard handling in either file. Taps on the buttons are bb-ui `TextBtn`'s.
 
 ## Gallery and tests
 

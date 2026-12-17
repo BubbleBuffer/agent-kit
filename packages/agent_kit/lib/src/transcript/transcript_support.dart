@@ -3,7 +3,6 @@
 
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../shared/kit_icon.dart';
 import '../shared/path_segments.dart';
@@ -15,25 +14,12 @@ final LucideGlyph glyphCheck = icoGlyphs[Ico.check]!;
 final LucideGlyph glyphTerminal = icoGlyphs[Ico.terminal]!;
 final LucideGlyph glyphArrowDown = icoGlyphs[Ico.arrowDown]!;
 final LucideGlyph glyphFileText = icoGlyphs[Ico.page]!;
-const glyphFilePen = (
-  LucideIcons.filePen300,
-  LucideIcons.filePen,
-  LucideIcons.filePen500,
-);
+final LucideGlyph glyphFilePen = icoGlyphs[Ico.filePen]!;
 final LucideGlyph glyphFilePlus = icoGlyphs[Ico.filePlus]!;
-const glyphListChecks = (
-  LucideIcons.listChecks300,
-  LucideIcons.listChecks,
-  LucideIcons.listChecks500,
-);
+final LucideGlyph glyphListChecks = icoGlyphs[Ico.listChecks]!;
 final LucideGlyph glyphEye = icoGlyphs[Ico.eye]!;
-final LucideGlyph glyphRefresh = icoGlyphs[Ico.refresh]!;
 final LucideGlyph glyphCircleCheck = icoGlyphs[Ico.circleCheck]!;
-const glyphCircleX = (
-  LucideIcons.circleX300,
-  LucideIcons.circleX,
-  LucideIcons.circleX500,
-);
+final LucideGlyph glyphCircleX = icoGlyphs[Ico.circleX]!;
 
 /// A Lucide glyph at the kit's 1.5 px visual stroke.
 Widget glyphIcon(LucideGlyph g, {required double size, required Color color}) =>
@@ -72,63 +58,6 @@ String formatBytes(int bytes) {
   if (bytes < 1024) return '$bytes B';
   if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-}
-
-/// A text-only action (`.btn-text` in the mockup): 12/16 semibold, muted,
-/// with an optional 14 px glyph before the label.
-class KitTextButton extends StatelessWidget {
-  const KitTextButton(
-    this.label, {
-    super.key,
-    this.onTap,
-    this.glyph,
-    this.color,
-  });
-
-  final String label;
-  final VoidCallback? onTap;
-  final LucideGlyph? glyph;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.bb;
-    final c = color ?? t.muted;
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      label: label,
-      excludeSemantics: true,
-      child: Hover(
-        onTap: onTap,
-        lift: 0,
-        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight:
-                (isTouch(context) ? ControlSize.md : ControlSize.xs).height,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (glyph != null) ...[
-                glyphIcon(glyph!, size: IconSize.xs.px, color: c),
-                const Gap(Space.xxs),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ts(t.typeScale.uiSmall, c, weight: Weight.strong),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// The chevron of a disclosure: down when open, right (rotated down) shut.

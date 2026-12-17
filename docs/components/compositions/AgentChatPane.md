@@ -46,7 +46,7 @@ The dock never takes more than the pane's height. In a short pane (a phone with 
 
 ## Theme roles
 
-`BbTheme` roles read in `agent_chat_pane.dart`, including its private `_ErrorLine`:
+`BbTheme` roles read in `agent_chat_pane.dart`:
 
 - `typeScale.ui` and `typeScale.uiSmall`: the text sizes of the loading and failure states and the error line.
 - `faint`: "Loading…" (`:480`).
@@ -66,8 +66,8 @@ The pane does not read `SizeClass`. It measures its own width with a `LayoutBuil
 
 ## Accessibility
 
-- The "Loading the chat" text is a live region with that label (`agent_chat_pane.dart:478-479`). A load failure is a live region holding the message and a Retry button (`:483-500`).
-- The error line is a live region whose label is the message, with a "Dismiss" button (`:755`, `:779`).
+- The "Loading the chat" text is a live region with that label (`agent_chat_pane.dart:478-479`). A load failure is a live region holding an `EmptyState` with the message and a Retry button.
+- The error line is a compact danger `NoticeBanner` (a live region) with a "Dismiss" button.
 - Send, Stop and the approval decisions are drawn disabled when the pane's actions turn them off. They cannot be invoked by tap, key or semantics action (the pane's doc comment). The test "semantics call the controls disabled" checks the semantics.
 - Approval keys: with the approval bar on screen, the keys 1, 2 and 3 (no modifier) approve, approve for session, and open Deny (`composer/approval_bar.dart:128-150`). With several panes on screen, the keys go to the bar of the focused pane, or the pane focused last. Each pane is wrapped in `ApprovalKeyPane` (`agent_chat_pane.dart:415`; `approval_bar.dart:681-683`). Escape on the deny step goes back (`approval_bar.dart:298`).
 

@@ -1,6 +1,6 @@
 # AgentComposer
 
-The message field and send bar at the foot of a chat. This sheet also covers its parts: ComposerModeToggle, ComposerRefChip, ComposerPick and the mention source types (MentionSource, StaticMentionSource, MentionRowLook).
+The message field and send bar at the foot of a chat. This sheet also covers its parts: ComposerModeToggle, ComposerRefChip and the mention source types (MentionSource, StaticMentionSource, MentionRowLook).
 
 ```dart
 import 'package:agent_kit/agent_kit.dart';
@@ -93,18 +93,6 @@ One reference chip above the field.
 | `onRemove` | `VoidCallback?` | The chip's remove button callback. |
 | `maxWidth` | `double` | Default `280`. |
 
-### ComposerPick
-
-A pick button that opens a menu of choices.
-
-| Parameter | Type | Notes |
-|---|---|---|
-| `title` | `String` | Required. The menu header and the semantics label. |
-| `choices` | `List<KitChoice>` | Required. The choices. |
-| `onSelected` | `ValueChanged<KitChoice>` | Required. Called with the picked choice. |
-| `selectedId` | `String?` | The selected choice. |
-| `placeholder` | `String?` | Text shown when nothing is selected. |
-
 ### Mention sources
 
 | Type | Members | Notes |
@@ -132,7 +120,7 @@ A pick button that opens a menu of choices.
 
 - The field is labelled `Message to the agent` (`_Field`, `agent_composer.dart`).
 - Each reference chip's remove button has the semantics label `Remove context`.
-- `ComposerPick` has the semantics label `"$title: $text"` (`composer_pick.dart`).
+- The model and workspace picks are bb-ui's `SelectButton`; with no selected choice it shows the title as its placeholder.
 - The mention menu shows the header `No results` when there are no candidates.
 - Keys: Enter sends, or steers while running; Shift+Enter does not send; Ctrl+Enter queues while running (tests: `agent_composer_test.dart`). In the mention menu, the arrow keys move and Enter picks.
 

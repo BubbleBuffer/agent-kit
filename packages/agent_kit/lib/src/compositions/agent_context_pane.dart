@@ -86,16 +86,7 @@ class _AgentContextPaneState extends State<AgentContextPane> {
       final t = context.bb;
       return ColoredBox(
         color: t.surface,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(Space.xl),
-            child: Text(
-              'This chat has no context data yet.',
-              textAlign: TextAlign.center,
-              style: ts(t.typeScale.ui, t.faint, weight: Weight.regular),
-            ),
-          ),
-        ),
+        child: const EmptyState(title: 'This chat has no context data yet.'),
       );
     }
     final backend = widget.backend;

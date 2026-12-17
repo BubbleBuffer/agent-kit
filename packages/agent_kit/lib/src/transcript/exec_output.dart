@@ -6,6 +6,7 @@ import 'package:agent_kit_core/agent_kit_core.dart' show ToolOutput;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../shared/run_intent.dart';
 import '../theme/theme.dart';
 import 'transcript_support.dart';
 
@@ -120,18 +121,26 @@ class _ExecOutputState extends State<ExecOutput> {
         : 'Show all $total lines';
     final buttons = <Widget>[
       if (lines.isNotEmpty && (clamped || _expanded))
-        KitTextButton(
-          showAllLabel,
-          onTap: () {
-            setState(() => _expanded = !_expanded);
-            if (_expanded) widget.onShowAll?.call();
-          },
+        RunActions(
+          child: TextBtn(
+            showAllLabel,
+            color: t.muted,
+            size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+            intent: RunIntent(() {
+              setState(() => _expanded = !_expanded);
+              if (_expanded) widget.onShowAll?.call();
+            }),
+          ),
         ),
       if (widget.onOpenFull != null)
-        KitTextButton(
-          'Open full output',
-          glyph: glyphTerminal,
-          onTap: widget.onOpenFull,
+        RunActions(
+          child: TextBtn(
+            'Open full output',
+            icon: Ico.terminal,
+            color: t.muted,
+            size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+            intent: RunIntent(widget.onOpenFull!),
+          ),
         ),
     ];
 

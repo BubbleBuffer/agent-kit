@@ -25,7 +25,6 @@ import 'package:flutter/widgets.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
 import 'composer_parts.dart' show TouchArea;
-import 'composer_pick.dart';
 import 'mention_source.dart';
 
 // The composer's own commands. Each control below sends one of these and the
@@ -584,28 +583,15 @@ class _AgentComposerState extends State<AgentComposer> {
     required List<KitChoice> choices,
     required String? selectedId,
     required Intent Function(KitChoice) intent,
-    required ValueChanged<KitChoice>? onSelected,
-  }) {
-    final current = _choice(choices, selectedId);
-    if (current == null) {
-      return ComposerPick(
-        key: key,
-        title: title,
-        choices: choices,
-        selectedId: selectedId,
-        placeholder: title,
-        onSelected: (c) => onSelected?.call(c),
-      );
-    }
-    return SelectButton<KitChoice>(
-      key: key,
-      title: title,
-      value: current,
-      options: choices,
-      labelOf: (c) => c.label,
-      intent: intent,
-    );
-  }
+  }) => SelectButton<KitChoice>(
+    key: key,
+    title: title,
+    value: _choice(choices, selectedId),
+    placeholder: title,
+    options: choices,
+    labelOf: (c) => c.label,
+    intent: intent,
+  );
 
   Widget _bar(BuildContext context) {
     final showWorkspace = widget.workspaces.isNotEmpty;
@@ -641,7 +627,6 @@ class _AgentComposerState extends State<AgentComposer> {
           choices: widget.workspaces,
           selectedId: widget.workspaceId,
           intent: _SetWorkspaceIntent.new,
-          onSelected: widget.workspaceLocked ? null : widget.onWorkspaceChanged,
         ),
       if (showModel)
         _pickFor(
@@ -650,7 +635,6 @@ class _AgentComposerState extends State<AgentComposer> {
           choices: widget.models,
           selectedId: widget.modelId,
           intent: _SetModelIntent.new,
-          onSelected: widget.onModelChanged,
         ),
     ];
     // On touch each control keeps its drawn height and gets a 48 dp touch

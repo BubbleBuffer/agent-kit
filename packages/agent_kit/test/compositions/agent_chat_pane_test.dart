@@ -5,9 +5,9 @@
 import 'dart:async';
 
 import 'package:agent_kit/agent_kit.dart';
-import 'package:agent_kit/src/composer/composer_parts.dart' show KitIconButton;
 import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:agent_kit_core/fake.dart';
+import 'package:bb_ui/bb_ui.dart' show IconBtn;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -503,7 +503,7 @@ void main() {
 
       await tester.tap(
         find.byWidgetPredicate(
-          (w) => w is KitIconButton && w.label == 'Dismiss',
+          (w) => w is IconBtn && w.semanticLabel == 'Dismiss',
         ),
       );
       await tester.pump();

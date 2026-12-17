@@ -7,6 +7,7 @@ import 'package:agent_kit_core/agent_kit_core.dart';
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../shared/run_intent.dart';
 import '../status/status.dart';
 import '../theme/theme.dart';
 import '../transcript/transcript_support.dart';
@@ -109,7 +110,14 @@ class CompactionMarker extends StatelessWidget {
               else
                 const Spacer(),
               if (onView != null && !running)
-                KitTextButton('View', color: t.ink, onTap: onView),
+                RunActions(
+                  child: TextBtn(
+                    'View',
+                    color: t.ink,
+                    size: isTouch(context) ? ControlSize.md : ControlSize.xs,
+                    intent: RunIntent(onView!),
+                  ),
+                ),
             ],
           ),
         ),
