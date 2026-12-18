@@ -101,13 +101,13 @@ final _sheets = <_Sheet>[
       'system_notice_lines',
       () => [_nth(SystemLineView, 0), _nth(NoticeLineView, 4)],
     ),
-    _Shot('activity_group_collapsed', _one(ActivityGroupView, 1)),
-    _Shot('activity_group_open', _one(ActivityGroupView, 2)),
-    _Shot('activity_group_running', _one(ActivityGroupView, 3)),
-    _Shot('activity_group_mixed', _one(ActivityGroupView, 5)),
+    _Shot('activity_group_collapsed', _one(ActivityGroupView, 0)),
+    _Shot('activity_group_open', _one(ActivityGroupView, 1)),
+    _Shot('activity_group_running', _one(ActivityGroupView, 2)),
+    _Shot('activity_group_mixed', _one(ActivityGroupView, 4)),
     _Shot('exec_output', _one(ExecOutput, 1)),
     _Shot('file_edit_row', _range(FileEditRow, 2, 4)),
-    _Shot('diff_view', _one(DiffView, 1)),
+    _Shot('diff_view', _one(DiffView, 2)),
     _Shot('plan_checklist', _range(PlanChecklist, 0, 1)),
     _Shot('return_line', _range(ReturnLine, 1, 2)),
     _Shot('interrupted_notice', _one(InterruptedNotice, 1)),
@@ -194,14 +194,6 @@ void main() {
         final boundary =
             root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final bounds = Offset.zero & boundary.size;
-        if (sheet.scene == GalleryScene.components) {
-          // ignore: avoid_print
-          print(
-            'PROBE ${brightness.name} ${[
-              for (final t in <Type>[ExecOutput, DiffView, FileEditRow, ActivityGroupView, ReturnLine, UserBubble, ChildQuestionRow, PlanChecklist, CompactionMarker, TranscriptList, ApprovalBar, EditsCard]) '$t=${find.byType(t).evaluate().length}',
-            ].join(' ')}',
-          );
-        }
         for (final shot in sheet.shots) {
           Rect? rect;
           for (final f in shot.pick()) {
