@@ -44,6 +44,7 @@ One sheet per public widget, grouped by the folder under `packages/agent_kit/lib
 - [ApprovalBar](components/composer/ApprovalBar.md): The bar above the composer that asks the user to approve or deny a tool call, with the sibling ApprovalKeyPane (the focus marker that decides which bar answers the keys).
 - [QuestionAnswerLines](components/composer/QuestionAnswerLines.md): The resolved question as it reads in the transcript: one line per question, with the answer or "Skipped".
 - [QuestionPrompt](components/composer/QuestionPrompt.md): The card above the composer that asks the user one or more questions and sends the answers.
+- [LiveStrip](components/composer/LiveStrip.md): What the agent is doing now: the current step, elapsed time, tokens, plan step and Stop, above the composer.
 - [QueuedRow](components/composer/QueuedRow.md): One queued message above the composer, with Send now, Edit and Remove, and an inline edit field.
 
 ### chrome

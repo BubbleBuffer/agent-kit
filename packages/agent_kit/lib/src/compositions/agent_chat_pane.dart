@@ -989,6 +989,18 @@ class _AgentChatPaneState extends State<AgentChatPane> {
         const Gap(Space.sm),
       ],
     ];
+    final strip = running && !_draft
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: LiveStrip(
+              status: LiveStatus.of(snap),
+              now: widget.now,
+              onStop: _paneActions.stop
+                  ? () => _run(() => backend.cancel(id))
+                  : null,
+            ),
+          )
+        : null;
     return LayoutBuilder(
       builder: (context, box) => _dockColumn(
         // A short dock (a phone with the keyboard open) lets the composer
@@ -998,6 +1010,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
         height: box.maxHeight,
         cards: cards,
         extras: extras,
+        strip: strip,
         composer: _composer(context, snap, running, models, profiles),
       ),
     );
@@ -1011,6 +1024,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     required double height,
     required List<Widget> cards,
     required List<Widget> extras,
+    required Widget? strip,
     required Widget composer,
   }) {
     // One key whether the composer sits in the column or in its scroll view,
@@ -1040,6 +1054,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
               ),
             ),
           ),
+        ?strip,
         // The composer is laid out first, at its own height, so its whole
         // button row shows; the cards and the queue give way.
         if (short)
@@ -1097,6 +1112,8 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     return AgentComposer(
       onSubmit: slot.submit,
       running: slot.running,
+      // The live strip above carries Stop.
+      showStop: false,
       canSend: slot.canSend,
       placeholder: slot.placeholder,
       onStop: slot.onStop,

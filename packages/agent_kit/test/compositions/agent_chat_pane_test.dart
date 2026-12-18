@@ -33,6 +33,10 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump();
 }
 
+// The Stop button lives in the live strip and has no text.
+Finder _control(String label) =>
+    label == 'Stop' ? find.byKey(LiveStrip.stopKey) : find.text(label);
+
 void main() {
   group('commands reach the backend', () {
     testWidgets('approve for session', (tester) async {
@@ -110,7 +114,7 @@ void main() {
     testWidgets('stop cancels the run', (tester) async {
       final s = await playedBackend(tester);
       await pumpApp(tester, _pane(s.backend, s.clock));
-      await tester.tap(find.text('Stop'));
+      await tester.tap(find.byKey(LiveStrip.stopKey));
       await _settle(tester);
       expect(lastArgs(s.backend, 'cancel')[0], quotaChatId);
     });
@@ -318,7 +322,7 @@ void main() {
           isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
           reason: label,
         );
-        await tester.tap(find.text(label));
+        await tester.tap(_control(label));
         await _settle(tester);
       }
       await tester.tap(find.byType(EditableText).last);
@@ -380,7 +384,7 @@ void main() {
             await _settle(tester);
             expect(lastArgs(s.backend, 'followup')[1], 'then docs');
           case KitCapability.cancel:
-            await tester.tap(find.text('Stop'));
+            await tester.tap(find.byKey(LiveStrip.stopKey));
             await _settle(tester);
             expect(lastArgs(s.backend, 'cancel')[0], quotaChatId);
           case KitCapability.approve:
@@ -412,7 +416,7 @@ void main() {
       await tester.tap(find.text('Approve'));
       await _settle(tester);
       expect(lastArgs(s.backend, 'decideApproval')[1], 'ap1');
-      await tester.tap(find.text('Stop'));
+      await tester.tap(find.byKey(LiveStrip.stopKey));
       await _settle(tester);
       expect(lastArgs(s.backend, 'cancel')[0], quotaChatId);
     });
@@ -554,7 +558,7 @@ void main() {
       expect(find.text('Quota bar flickers on reconnect'), findsOneWidget);
       expect(find.text('Needs approval'), findsOneWidget);
       expect(find.byType(ApprovalBar), findsOneWidget);
-      expect(find.text('Stop'), findsOneWidget);
+      expect(find.byKey(LiveStrip.stopKey), findsOneWidget);
       expect(find.text('This chat is read-only.'), findsOneWidget);
     });
 
@@ -566,7 +570,7 @@ void main() {
       s.backend.commands.clear(); // the pane's own reads on opening
 
       for (final label in ['Send', 'Stop', 'Approve', 'For session', 'Deny']) {
-        await tester.tap(find.text(label));
+        await tester.tap(_control(label));
         await _settle(tester);
       }
       for (final key in [
