@@ -679,24 +679,39 @@ class _AgentComposerState extends State<AgentComposer> {
       ],
       touchArea(send),
     ];
-    Widget buttons() => Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
+    Widget buttons() => LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(
+            child: Align(
               alignment: Alignment.centerLeft,
-              child: Row(mainAxisSize: MainAxisSize.min, children: picks),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(mainAxisSize: MainAxisSize.min, children: picks),
+              ),
             ),
           ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: Space.sm,
-          children: actions,
-        ),
-      ],
+          // At a very large text size the buttons scale down rather than
+          // overflow the row; otherwise they keep their size.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: constraints.hasBoundedWidth
+                  ? constraints.maxWidth
+                  : double.infinity,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: Space.sm,
+                children: actions,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
     final bar = LayoutBuilder(
       builder: (context, constraints) {
