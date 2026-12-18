@@ -228,6 +228,7 @@ class AgentChatPane extends StatefulWidget {
     this.composerBuilder,
     this.now,
     this.showCrewStrip = true,
+    this.showApprovalNote = true,
     this.sideBuilder,
     this.workspaceShown = false,
     this.onToggleWorkspace,
@@ -281,6 +282,10 @@ class AgentChatPane extends StatefulWidget {
   /// Whether the crew strip shows under the header when the chat has child
   /// agents or jobs.
   final bool showCrewStrip;
+
+  /// Whether approval cards offer "Add note". Off for a backend that does not
+  /// carry a note on approve.
+  final bool showApprovalNote;
 
   /// The column beside the transcript at the expanded size (the crew ledger).
   /// It gets the snapshot; null from the builder, or no builder, means no
@@ -934,6 +939,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
                 ? null
                 : () => widget.onReviewApproval!(approvals[i]),
             enabled: _paneActions.decide,
+            allowNote: widget.showApprovalNote,
             onDecide: (decision) {
               if (!_paneActions.decide) return;
               _run(() => backend.decideApproval(id, approvals[i].id, decision));

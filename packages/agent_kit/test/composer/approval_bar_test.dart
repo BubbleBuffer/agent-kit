@@ -388,4 +388,22 @@ void main() {
     expect(decisions.single.choice, ApprovalChoice.approve);
     expect(decisions.single.reason, 'only in tests');
   });
+
+  testWidgets('with allowNote off there is no Add note and Approve still '
+      'works', (tester) async {
+    final decisions = <ApprovalDecision>[];
+    await pumpComposer(
+      tester,
+      ApprovalBar(
+        approval: fixtureApproval,
+        now: fixtureNow,
+        onDecide: decisions.add,
+        allowNote: false,
+      ),
+    );
+    expect(find.text('Add note'), findsNothing);
+    await tester.tap(find.text('Approve'));
+    expect(decisions.single.choice, ApprovalChoice.approve);
+    expect(decisions.single.reason, isNull);
+  });
 }
