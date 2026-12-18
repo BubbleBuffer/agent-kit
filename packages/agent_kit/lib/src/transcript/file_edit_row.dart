@@ -116,6 +116,7 @@ class _FileEditRowState extends State<FileEditRow> {
     final openButton = widget.onOpen == null
         ? null
         : RunActions(
+            tall: true,
             child: TextBtn(
               'Open',
               color: t.ink,
@@ -126,6 +127,7 @@ class _FileEditRowState extends State<FileEditRow> {
     final reviewButton = widget.onReviewDiff == null
         ? null
         : RunActions(
+            tall: true,
             child: TextBtn(
               'Review diff',
               color: t.ink,
@@ -256,6 +258,7 @@ class _FileEditRowState extends State<FileEditRow> {
                           style: ts(t.typeScale.uiSmall, t.dangerInk),
                         ),
                       RunActions(
+                        tall: true,
                         enabled: !_undoing,
                         child: TextBtn(
                           _undoing ? 'Undoing…' : 'Undo',
@@ -297,6 +300,7 @@ class _FileEditRowState extends State<FileEditRow> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: RunActions(
+                        tall: true,
                         child: TextBtn(
                           'Show full diff',
                           color: t.muted,

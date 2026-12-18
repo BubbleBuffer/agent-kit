@@ -112,6 +112,7 @@ class TurnEnd extends StatelessWidget {
               ),
               if (review != null && files > 0)
                 RunActions(
+                  tall: true,
                   child: TextBtn(
                     'Review changes',
                     color: t.ink,

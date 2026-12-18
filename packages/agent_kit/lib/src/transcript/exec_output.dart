@@ -133,6 +133,7 @@ class _ExecOutputState extends State<ExecOutput> {
     final buttons = <Widget>[
       if (lines.isNotEmpty && (clamped || _expanded))
         RunActions(
+          tall: true,
           child: TextBtn(
             showAllLabel,
             color: t.muted,
@@ -145,6 +146,7 @@ class _ExecOutputState extends State<ExecOutput> {
         ),
       if (widget.onOpenFull != null)
         RunActions(
+          tall: true,
           child: TextBtn(
             'Open full output',
             icon: Ico.terminal,

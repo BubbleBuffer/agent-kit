@@ -111,6 +111,7 @@ class CompactionMarker extends StatelessWidget {
                 const Spacer(),
               if (onView != null && !running)
                 RunActions(
+                  tall: true,
                   child: TextBtn(
                     'View',
                     color: t.ink,
