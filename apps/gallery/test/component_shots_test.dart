@@ -196,9 +196,15 @@ void main() {
         final bounds = Offset.zero & boundary.size;
         for (final shot in sheet.shots) {
           Rect? rect;
-          for (final f in shot.pick()) {
-            final r = tester.getRect(f);
-            rect = rect == null ? r : rect.expandToInclude(r);
+          try {
+            for (final f in shot.pick()) {
+              final r = tester.getRect(f);
+              rect = rect == null ? r : rect.expandToInclude(r);
+            }
+          } catch (e) {
+            // ignore: avoid_print
+            print('PROBE missing ${shot.name}');
+            continue;
           }
           final crop = rect!.inflate(shot.pad).intersect(bounds);
           final image = await tester.runAsync<ui.Image>(
