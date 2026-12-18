@@ -616,6 +616,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
       onRewind: _caps.has(KitCapability.rewind)
           ? (message) => _run(() => backend.rewind(_id, message.id))
           : null,
+      onReviewChanges: a.onReviewChanges,
       summaryOf: a.summaryOf,
       activityFooter: a.activityFooter,
       finishedActivityOpen: a.finishedActivityOpen,
@@ -822,6 +823,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
             plan: snap.plan,
             inserts: _inserts(snap),
             actions: _actions(),
+            running: running,
             controller: _transcript,
             layout: widget.turnLayout,
             contentWidth: contentWidth,

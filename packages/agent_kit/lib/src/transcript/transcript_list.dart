@@ -16,7 +16,8 @@ import 'package:agent_kit_core/agent_kit_core.dart'
         FileEdit,
         NoticeLine,
         PlanItem,
-        TranscriptItem;
+        TranscriptItem,
+        UserMessage;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/widgets.dart';
@@ -25,6 +26,7 @@ import '../theme/theme.dart';
 import 'plan_checklist.dart';
 import 'transcript_item.dart';
 import 'transcript_support.dart';
+import 'turn_end.dart';
 
 /// Where a transcript view was: the first visible item and how many px of it
 /// were scrolled above the top edge.
@@ -126,6 +128,7 @@ class TranscriptList extends StatefulWidget {
     this.contentWidth = 720,
     this.followThreshold = 24,
     this.layout = TurnLayout.chronological,
+    this.running = false,
     this.rowGap = 14,
     this.gapBefore,
     this.gutter = 16,
@@ -171,6 +174,9 @@ class TranscriptList extends StatefulWidget {
 
   /// How the items of a turn are ordered.
   final TurnLayout layout;
+
+  /// Whether the agent is running: the last turn then has no closing line yet.
+  final bool running;
 
   /// The space above every row after the first, and above [trailing].
   final double rowGap;
@@ -449,6 +455,39 @@ class _TranscriptListState extends State<TranscriptList> {
     return out;
   }
 
+  /// The rows of [ordered], with a closing line after each finished turn that
+  /// did something.
+  List<_Row> _rows(List<TranscriptItem> ordered) {
+    final out = <_Row>[];
+    final turns = turnsOf(ordered);
+    for (var n = 0; n < turns.length; n++) {
+      final turn = [for (final i in turns[n]) ordered[i]];
+      for (final i in turn) {
+        out.add(
+          _Row(
+            i.id,
+            i,
+            (context) => TranscriptItemView(i, actions: widget.actions),
+          ),
+        );
+      }
+      final last = n == turns.length - 1;
+      // A turn that starts with a message and holds work, and is over.
+      if ((last && widget.running) || turn.first is! UserMessage) continue;
+      final summary = TurnSummary.of(turn);
+      if (summary.isEmpty) continue;
+      out.add(
+        _Row(
+          'turn-end-${turn.last.id}',
+          null,
+          (context) =>
+              TurnEnd(summary, onReview: widget.actions.onReviewChanges),
+        ),
+      );
+    }
+    return out;
+  }
+
   double _gapBefore(_Row? prev, _Row cur) {
     if (prev == null) return 0;
     return widget.gapBefore?.call(prev.id, cur.id) ?? widget.rowGap;
@@ -462,14 +501,7 @@ class _TranscriptListState extends State<TranscriptList> {
             for (final e in widget.entries!)
               _Row(e.id, null, (context) => e.builder(context)),
           ]
-        : [
-            for (final i in _ordered(widget.items, widget.layout))
-              _Row(
-                i.id,
-                i,
-                (context) => TranscriptItemView(i, actions: widget.actions),
-              ),
-          ];
+        : _rows(_ordered(widget.items, widget.layout));
     final Widget? leading = widget.plan.isEmpty
         ? widget.leading
         : widget.leading == null

@@ -45,6 +45,7 @@ class TranscriptActions {
     this.onViewContext,
     this.onAnswerChildQuestion,
     this.onResume,
+    this.onReviewChanges,
     this.onRewind,
     this.summaryOf,
     this.activityFooter,
@@ -89,6 +90,10 @@ class TranscriptActions {
 
   /// "Resume" on an interrupted notice.
   final VoidCallback? onResume;
+
+  /// "Review changes" on a turn's closing line: gets the edits that stand.
+  /// Null leaves the button out.
+  final ValueChanged<List<FileEdit>>? onReviewChanges;
 
   /// "Rewind from here" on a user message. Null leaves it out.
   final ValueChanged<UserMessage>? onRewind;

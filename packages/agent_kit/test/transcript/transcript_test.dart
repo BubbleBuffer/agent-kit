@@ -826,4 +826,32 @@ void main() {
       expect(find.text('Open'), findsOneWidget);
     });
   });
+
+  group('turn end', () {
+    testWidgets('a finished turn closes with its time and files; a running '
+        'one does not', (tester) async {
+      List<FileEdit>? reviewed;
+      Widget list({required bool running}) => TranscriptList(
+        running: running,
+        actions: TranscriptActions(onReviewChanges: (e) => reviewed = e),
+        items: [userMessage(), activityGroup(), modifiedEdit()],
+      );
+      await pumpTranscript(tester, list(running: true), height: 1400);
+      expect(find.byType(TurnEnd), findsNothing);
+
+      await pumpTranscript(tester, list(running: false), height: 1400);
+      final summary = TurnSummary.of([activityGroup(), modifiedEdit()]);
+      expect(summary.files, 1);
+      expect(find.byType(TurnEnd), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TurnEnd),
+          matching: find.textContaining('1 file'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Review changes'));
+      expect(reviewed, hasLength(1));
+    });
+  });
 }

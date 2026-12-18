@@ -60,7 +60,7 @@ String activitySummary(ActivityGroup group) {
     if (other > 0) '$other other ${other == 1 ? 'call' : 'calls'}',
     if (failed > 0) '$failed failed',
   ];
-  final ms = group.isRunning ? null : _elapsedMs(group);
+  final ms = group.isRunning ? null : activityElapsedMs(group);
   if (parts.isEmpty) {
     parts.add(
       group.isRunning
@@ -78,7 +78,9 @@ String activitySummary(ActivityGroup group) {
   return parts.join(' · ');
 }
 
-int? _elapsedMs(ActivityGroup group) {
+/// How long [group] took, from its start to its last finished tool; null
+/// without times.
+int? activityElapsedMs(ActivityGroup group) {
   DateTime? start = group.at;
   DateTime? end;
   for (final row in group.rows.whereType<ToolRow>()) {
