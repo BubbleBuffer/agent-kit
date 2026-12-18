@@ -530,6 +530,11 @@ class _WhatState extends State<_What> {
   Approval get approval => widget.approval;
   VoidCallback? get onReview => widget.onReview;
   DateTime? get now => widget.now;
+  int? get position => widget.position;
+  int? get total => widget.total;
+  bool get noting => widget.noting;
+  VoidCallback? get onNote => widget.onNote;
+  Widget? get noteField => widget.noteField;
 
   static LucideGlyph _glyph(ToolKind kind) => switch (kind) {
     ToolKind.edit || ToolKind.write => ComposerGlyphs.filePen,
