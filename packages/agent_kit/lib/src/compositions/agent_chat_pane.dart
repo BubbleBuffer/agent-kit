@@ -927,6 +927,8 @@ class _AgentChatPaneState extends State<AgentChatPane> {
             now: widget.now,
             composerEmpty: composerEmpty,
             captureKeys: i == 0,
+            position: i + 1,
+            total: approvals.length,
             onReview:
                 widget.onReviewApproval == null || approvals[i].diff == null
                 ? null

@@ -29,14 +29,26 @@ class LiveStatus {
     this.outputTokens,
     this.planDone,
     this.planTotal,
+    this.waitUntil,
+    this.attempt,
+    this.retrying = false,
   });
 
   /// Reads the status of a running turn from [snap]: the newest running tool
   /// (or "Thinking…"), or what the turn waits for; "Working" otherwise.
   factory LiveStatus.of(ChatSnapshot snap) {
     final plan = snap.plan;
+    final run = snap.run;
+    final waiting = run != null && run.isWaiting;
     return LiveStatus(
-      step: _stepOf(snap),
+      step: waiting
+          ? (run.waitReason == 'retry'
+                ? 'Retrying'
+                : 'Waiting for ${run.waitReason ?? 'quota'}')
+          : _stepOf(snap),
+      waitUntil: waiting ? run.waitingUntil : null,
+      attempt: waiting ? run.waitAttempt : null,
+      retrying: waiting && run.waitReason == 'retry',
       startedAt: snap.run?.startedAt,
       outputTokens: snap.usage?.outputTokens,
       planDone: plan.isEmpty
@@ -57,6 +69,25 @@ class LiveStatus {
 
   /// Plan steps done and in all.
   final int? planDone, planTotal;
+
+  /// While the run waits: when it goes on, and (for a retry) which try is
+  /// next.
+  final DateTime? waitUntil;
+  final int? attempt;
+
+  /// Whether the wait is a retry, which reads "Attempt 2 · retrying in 12s".
+  final bool retrying;
+
+  /// [step] with the countdown to [waitUntil] at [now], when the run waits.
+  String stepAt(DateTime now) {
+    final until = waitUntil;
+    if (until == null) return step;
+    final left = math.max(0, until.difference(now).inSeconds);
+    final time = left < 60 ? '${left}s' : '${left ~/ 60}m ${left % 60}s';
+    if (!retrying) return '$step  ·  resumes in $time';
+    final n = attempt;
+    return n == null ? 'Retrying in $time' : 'Attempt $n  ·  retrying in $time';
+  }
 
   static String _stepOf(ChatSnapshot snap) {
     if (snap.pendingApprovals.isNotEmpty) return 'Waiting for approval';
@@ -123,7 +154,8 @@ class _LiveStripState extends State<LiveStrip> {
   }
 
   void _sync() {
-    if (widget.now == null && widget.status.startedAt != null) {
+    if (widget.now == null &&
+        (widget.status.startedAt != null || widget.status.waitUntil != null)) {
       _timer ??= Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});
       });
@@ -145,6 +177,7 @@ class _LiveStripState extends State<LiveStrip> {
     final s = widget.status;
     final started = s.startedAt;
     final now = widget.now ?? DateTime.now();
+    final step = s.stepAt(now);
     final tokens = s.outputTokens;
     final meta = <String>[
       if (started != null)
@@ -164,7 +197,7 @@ class _LiveStripState extends State<LiveStrip> {
       child: Semantics(
         container: true,
         liveRegion: true,
-        label: s.step,
+        label: step,
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: Radii.field,
@@ -187,7 +220,7 @@ class _LiveStripState extends State<LiveStrip> {
                             const Gap(Space.xs),
                             Expanded(
                               child: Text(
-                                s.step,
+                                step,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: ts(

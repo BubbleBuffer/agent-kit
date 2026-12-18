@@ -232,6 +232,14 @@ final class ApprovalDecision extends KitValue {
     ApprovalChoice.approveForSession,
   );
 
+  /// Approve this call with a note for the agent.
+  const ApprovalDecision.approveWithNote(String note)
+    : this._(ApprovalChoice.approve, note);
+
+  /// Approve this tool for the session with a note for the agent.
+  const ApprovalDecision.approveForSessionWithNote(String note)
+    : this._(ApprovalChoice.approveForSession, note);
+
   /// Deny, optionally saying why.
   const ApprovalDecision.deny([String? reason])
     : this._(ApprovalChoice.deny, reason);
@@ -239,7 +247,7 @@ final class ApprovalDecision extends KitValue {
   /// What the user chose.
   final ApprovalChoice choice;
 
-  /// The deny reason.
+  /// The deny reason, or the note sent with an approval.
   final String? reason;
 
   @override

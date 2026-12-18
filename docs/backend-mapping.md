@@ -64,7 +64,7 @@ below describes gateway operations, not permissions granted by that adapter.
 | `chat.settings` | Model read from runs/`run_started`; no model-list/settings or profile RPC. | `run_started.model`; profile missing. |
 | `chat.workspace` | Host-bound workspace is supplied by the application; no branch/worktree data in stdio state. | Session project id/name. |
 | `run.started` | `run_started {model}`; `run_quota_resumed` also clears the wait on the same run. | Same kinds. |
-| `run.waiting` | `run_waiting_for_quota.wait {resume_at, reason}`. | Kind exists; structured quota fields missing. |
+| `run.waiting` | `run_waiting_for_quota.wait {resume_at, reason}`. | Kind exists; structured quota fields missing. | New optional `attempt` (which try a retry wait comes before) shows as "Attempt N · retrying in Xs" in the live strip when `reason` is `retry`.
 | `run.finished` | `run_finished {status,error}`; completed, failed, cancelled, interrupted. | Same kind/status. |
 | `message.user` | Canonical user IDs/text are recovered from `session.state.messages`; run events omit them. | Reload after run start/steering. |
 | `message.delta` | `text_delta` is provisional, `paragraph` confirms it. Matching prefixes emit only the missing suffix. Mismatch/retry requests resnapshot. | `paragraph`. |

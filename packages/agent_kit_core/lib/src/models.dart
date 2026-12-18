@@ -1266,6 +1266,7 @@ final class RunInfo extends KitValue {
     this.error,
     this.waitingUntil,
     this.waitReason,
+    this.waitAttempt,
   });
 
   /// Reads run info from JSON.
@@ -1278,6 +1279,7 @@ final class RunInfo extends KitValue {
     error: j.strOpt('error'),
     waitingUntil: j.timeOpt('waitingUntil'),
     waitReason: j.strOpt('waitReason'),
+    waitAttempt: j.intOpt('waitAttempt'),
   );
 
   /// The run's id.
@@ -1304,6 +1306,9 @@ final class RunInfo extends KitValue {
   /// While waiting for provider quota: why.
   final String? waitReason;
 
+  /// While waiting to retry: which try comes next.
+  final int? waitAttempt;
+
   /// Whether the run is still active (including a quota wait).
   bool get isActive => outcome == null;
 
@@ -1321,6 +1326,7 @@ final class RunInfo extends KitValue {
     'error': error,
     'waitingUntil': timeJson(waitingUntil),
     'waitReason': waitReason,
+    'waitAttempt': waitAttempt,
   });
 }
 

@@ -56,4 +56,27 @@ void main() {
     await tester.tap(find.byKey(LiveStrip.stopKey));
     expect(stopped, 1);
   });
+
+  testWidgets('a retry wait counts down with the attempt', (tester) async {
+    final t0 = DateTime.utc(2026, 12, 1, 12);
+    final snap = ChatSnapshot(
+      chatId: 'c',
+      run: RunInfo(
+        id: 'r',
+        waitReason: 'retry',
+        waitAttempt: 3,
+        waitingUntil: t0.add(const Duration(seconds: 30)),
+      ),
+    );
+    await pumpKit(
+      tester,
+      inNavigator(
+        LiveStrip(
+          status: LiveStatus.of(snap),
+          now: t0.add(const Duration(seconds: 18)),
+        ),
+      ),
+    );
+    expect(find.text('Attempt 3  ·  retrying in 12s'), findsOneWidget);
+  });
 }
