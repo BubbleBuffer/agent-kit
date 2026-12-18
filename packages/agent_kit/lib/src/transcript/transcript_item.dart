@@ -133,10 +133,14 @@ class TranscriptItemView extends StatelessWidget {
     this.item, {
     super.key,
     this.actions = const TranscriptActions(),
+    this.openEdit = false,
   });
 
   final TranscriptItem item;
   final TranscriptActions actions;
+
+  /// Whether an edit item starts with its diff open (the newest one does).
+  final bool openEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -167,6 +171,7 @@ class TranscriptItemView extends StatelessWidget {
     ),
     final FileEdit e => FileEditRow(
       e,
+      initiallyOpen: openEdit,
       onReviewDiff: actions.onReviewDiff == null
           ? null
           : () => actions.onReviewDiff!(e),

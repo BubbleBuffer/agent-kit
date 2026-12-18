@@ -853,4 +853,63 @@ void main() {
       expect(reviewed, hasLength(1));
     });
   });
+
+  group('edits', () {
+    FileEdit longEdit(String id, String path) => FileEdit(
+      id: id,
+      diff: FileDiff(
+        path: path,
+        hunks: [
+          DiffHunk(
+            oldStart: 1,
+            newStart: 1,
+            lines: [
+              for (var i = 1; i <= 10; i++) DiffLine(DiffOp.ctx, 'before $i'),
+              const DiffLine(DiffOp.add, 'added'),
+              for (var i = 1; i <= 10; i++) DiffLine(DiffOp.ctx, 'after $i'),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    testWidgets('an open diff keeps 3 lines of context and Show full diff '
+        'shows the rest', (tester) async {
+      await pumpTranscript(
+        tester,
+        SingleChildScrollView(
+          child: FileEditRow(longEdit('e', 'a/b.dart'), initiallyOpen: true),
+        ),
+        height: 900,
+      );
+      expect(find.text('before 7'), findsNothing);
+      expect(find.text('before 8'), findsOneWidget);
+      expect(find.text('after 3'), findsOneWidget);
+      expect(find.text('after 4'), findsNothing);
+      await tester.tap(find.text('Show full diff'));
+      await tester.pump();
+      expect(find.text('before 1'), findsOneWidget);
+      expect(find.text('Show full diff'), findsNothing);
+    });
+
+    testWidgets('consecutive edits are one card and the newest opens', (
+      tester,
+    ) async {
+      await pumpTranscript(
+        tester,
+        TranscriptList(
+          items: [
+            userMessage(),
+            longEdit('e1', 'a/one.dart'),
+            longEdit('e2', 'a/two.dart'),
+          ],
+        ),
+        height: 1200,
+      );
+      expect(find.byType(EditsCard), findsOneWidget);
+      expect(find.text('Edited a/one.dart'), findsOneWidget);
+      expect(find.text('Edited a/two.dart'), findsOneWidget);
+      expect(find.byType(DiffView), findsOneWidget);
+    });
+  });
 }

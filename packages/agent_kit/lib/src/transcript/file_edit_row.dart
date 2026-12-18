@@ -23,6 +23,8 @@ class FileEditRow extends StatefulWidget {
     this.onUndo,
     this.onOpen,
     this.openEveryEdit = false,
+    this.bare = false,
+    this.contextLines = 3,
   });
 
   final FileEdit edit;
@@ -44,13 +46,20 @@ class FileEditRow extends StatefulWidget {
   /// Show "Open" on modified and deleted files too, beside Review diff.
   final bool openEveryEdit;
 
+  /// Draws no border of its own, for a row inside an [EditsCard].
+  final bool bare;
+
+  /// Unchanged lines kept around each change in the open diff; "Show full
+  /// diff" shows the rest. Null shows the whole diff.
+  final int? contextLines;
+
   @override
   State<FileEditRow> createState() => _FileEditRowState();
 }
 
 class _FileEditRowState extends State<FileEditRow> {
   late bool _open = widget.initiallyOpen;
-  bool _undoing = false, _undoFailed = false;
+  bool _undoing = false, _undoFailed = false, _full = false;
   String? _refusal;
 
   Future<void> _undo() async {
@@ -130,11 +139,17 @@ class _FileEditRowState extends State<FileEditRow> {
     final countStyle = ts(t.typeScale.uiSmall, t.ink, weight: Weight.strong);
     final added = diff.added;
     final removed = diff.removed;
+    final trimTo = widget.contextLines;
+    final shown = _full || trimTo == null
+        ? diff
+        : trimDiffContext(diff, trimTo);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: Radii.field,
-        border: Border.all(color: t.colors.borderSubtle),
-      ),
+      decoration: widget.bare
+          ? const BoxDecoration()
+          : BoxDecoration(
+              borderRadius: Radii.field,
+              border: Border.all(color: t.colors.borderSubtle),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -273,7 +288,25 @@ class _FileEditRowState extends State<FileEditRow> {
                 Space.md,
                 Space.md,
               ),
-              child: DiffView(diff),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DiffView(shown),
+                  if (!identical(shown, diff))
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: RunActions(
+                        child: TextBtn(
+                          'Show full diff',
+                          color: t.muted,
+                          size: ControlSize.xs,
+                          intent: RunIntent(() => setState(() => _full = true)),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
         ],
       ),

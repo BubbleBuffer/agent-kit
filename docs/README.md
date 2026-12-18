@@ -37,6 +37,7 @@ One sheet per public widget, grouped by the folder under `packages/agent_kit/lib
 - [SystemLineView](components/transcript/SystemLineView.md): A system line: small, centred, faint text such as "Context compacted".
 - [TranscriptList](components/transcript/TranscriptList.md): The scrolling column of a chat's transcript.
 - [UserBubble](components/transcript/UserBubble.md): The user's message: context chips above a right-aligned text bubble, with an optional "Rewind from here" action.
+- [EditsCard](components/transcript/EditsCard.md): Consecutive file edits as one card of file rows.
 - [TurnEnd](components/transcript/TurnEnd.md): The closing line of a finished turn: time worked, files changed with +/-, and Review changes.
 
 ### composer

@@ -7,6 +7,7 @@ export 'activity_group.dart';
 export 'child_question_row.dart';
 export 'code_block.dart';
 export 'diff_view.dart';
+export 'edits_card.dart';
 export 'exec_output.dart';
 export 'file_edit_row.dart';
 export 'markdown.dart';

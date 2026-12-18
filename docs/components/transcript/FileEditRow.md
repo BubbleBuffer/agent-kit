@@ -15,6 +15,10 @@ import 'package:agent_kit/agent_kit.dart';
 
 *The three "Files / edit rows" specimens. First, a modified file with `initiallyOpen: true`, Review diff and Undo. Second, a created file with Open and Undo. Third, the same modified file with `undone: true`: its name is struck through, "Undone" replaces the buttons, and none are drawn even though `onReviewDiff` is set.*
 
+## Open diff
+
+The open diff keeps 3 unchanged lines around each change (`contextLines`, null for all); the lines left out become the break between hunks and "Show full diff" below the diff shows them. In the transcript the newest edit of the chat starts open (`TranscriptItemView.openEdit`). `bare` draws the row without its own border, for an [EditsCard](EditsCard.md).
+
 ## Parameters
 
 | Parameter | Type | Notes |

@@ -23,6 +23,7 @@ import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
+import 'edits_card.dart';
 import 'plan_checklist.dart';
 import 'transcript_item.dart';
 import 'transcript_support.dart';
@@ -460,14 +461,40 @@ class _TranscriptListState extends State<TranscriptList> {
   List<_Row> _rows(List<TranscriptItem> ordered) {
     final out = <_Row>[];
     final turns = turnsOf(ordered);
+    final lastEditId = ordered.whereType<FileEdit>().lastOrNull?.id;
     for (var n = 0; n < turns.length; n++) {
       final turn = [for (final i in turns[n]) ordered[i]];
-      for (final i in turn) {
+      for (var k = 0; k < turn.length; k++) {
+        final i = turn[k];
+        final newest = i.id == lastEditId;
+        // Consecutive edits are one card, unless the host draws items itself.
+        if (i is FileEdit && widget.actions.itemBuilder == null) {
+          final run = [i];
+          while (k + 1 < turn.length && turn[k + 1] is FileEdit) {
+            run.add(turn[++k] as FileEdit);
+          }
+          if (run.length > 1) {
+            final open = run.last.id == lastEditId;
+            out.add(
+              _Row(
+                run.first.id,
+                null,
+                (context) =>
+                    EditsCard(run, actions: widget.actions, openLast: open),
+              ),
+            );
+            continue;
+          }
+        }
         out.add(
           _Row(
             i.id,
             i,
-            (context) => TranscriptItemView(i, actions: widget.actions),
+            (context) => TranscriptItemView(
+              i,
+              actions: widget.actions,
+              openEdit: newest,
+            ),
           ),
         );
       }
