@@ -30,7 +30,10 @@ class RunActions extends StatelessWidget {
   final bool enabled;
 
   /// Whether the transcript's text actions take taps in a 44 dp area on touch.
-  /// Off, the child is at least `ControlSize.md` tall (rows with a fixed height).
+  /// Off, the child is at least `ControlSize.md` tall (rows with a fixed
+  /// height).
+  final bool tall;
+
   final Widget child;
 
   @override
