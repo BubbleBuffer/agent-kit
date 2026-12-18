@@ -1004,17 +1004,28 @@ class _AgentChatPaneState extends State<AgentChatPane> {
           )
         : null;
     return LayoutBuilder(
-      builder: (context, box) => _dockColumn(
+      builder: (context, box) {
         // A short dock (a phone with the keyboard open) lets the composer
         // scroll when even it does not fit, but it takes its height before
-        // the cards do.
-        short: box.maxHeight < _shortDock,
-        height: box.maxHeight,
-        cards: cards,
-        extras: extras,
-        strip: strip,
-        composer: _composer(context, snap, running, models, profiles),
-      ),
+        // the cards do. It has no room for the strip either: Stop then sits
+        // in the composer.
+        final short = box.maxHeight < _shortDock;
+        return _dockColumn(
+          short: short,
+          height: box.maxHeight,
+          cards: cards,
+          extras: extras,
+          strip: short ? null : strip,
+          composer: _composer(
+            context,
+            snap,
+            running,
+            models,
+            profiles,
+            stopInComposer: short || strip == null,
+          ),
+        );
+      },
     );
   }
 
@@ -1075,8 +1086,9 @@ class _AgentChatPaneState extends State<AgentChatPane> {
     ChatSnapshot snap,
     bool running,
     List<KitChoice> models,
-    List<KitChoice> profiles,
-  ) {
+    List<KitChoice> profiles, {
+    required bool stopInComposer,
+  }) {
     final backend = widget.backend;
     final id = _id;
     final canSend =
@@ -1115,7 +1127,7 @@ class _AgentChatPaneState extends State<AgentChatPane> {
       onSubmit: slot.submit,
       running: slot.running,
       // The live strip above carries Stop.
-      showStop: false,
+      showStop: stopInComposer,
       canSend: slot.canSend,
       placeholder: slot.placeholder,
       onStop: slot.onStop,

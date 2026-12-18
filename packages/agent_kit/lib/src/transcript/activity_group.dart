@@ -33,7 +33,8 @@ typedef ActivitySummaryBuilder = String Function(ActivityGroup group);
 
 /// The summary line of [group], from verb counts: "Searched 2× · Read 3
 /// files · Ran 1 command · 1 failed". Time parts are appended only when the
-/// backend sent durations: "· Worked 48s · thought 6s". A group with no calls
+/// backend sent durations: "· Worked 48s". Thinking is not counted here: it
+/// has its own line above the group ([ThoughtLine]). A group with no calls
 /// reads "Working" while it runs, "Worked" (with its time) after. A host that
 /// wants other wording passes its own [ActivitySummaryBuilder].
 String activitySummary(ActivityGroup group) {
@@ -71,9 +72,6 @@ String activitySummary(ActivityGroup group) {
     );
   } else if (ms != null) {
     parts.add('Worked ${formatDuration(ms)}');
-  }
-  if (group.thinkingMs > 0) {
-    parts.add('thought ${formatDuration(group.thinkingMs)}');
   }
   return parts.join(' · ');
 }
@@ -149,84 +147,186 @@ class _ActivityGroupViewState extends State<ActivityGroupView> {
 
   late String? _openRow = widget.initiallyOpenRow;
 
+  late bool _thoughtOpen = widget.group.rows.any(
+    (r) => r is ThinkingRow && r.id == widget.initiallyOpenRow,
+  );
+
   @override
   Widget build(BuildContext context) {
     final t = context.bb;
     final group = widget.group;
     final compact = sizeClassOf(context).isCompact;
     final summary = (widget.summaryOf ?? activitySummary)(group);
+    // Thinking is not a tool call: it gets its own line above the group.
+    final thoughts = group.rows.whereType<ThinkingRow>().toList();
+    final rows = group.rows.where((r) => r is! ThinkingRow).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (thoughts.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: rows.isEmpty ? 0 : Space.xs),
+            child: ThoughtLine(
+              thoughts,
+              open: _thoughtOpen,
+              onToggle: () => setState(() => _thoughtOpen = !_thoughtOpen),
+            ),
+          ),
+        if (rows.isNotEmpty) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Transform.translate(
+              offset: const Offset(-6, 0),
+              child: Semantics(
+                button: true,
+                expanded: _open,
+                label: summary,
+                excludeSemantics: true,
+                child: Hover(
+                  onTap: () => setState(() => _toggled = !_open),
+                  lift: 0,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: Space.xs,
+                    vertical: isTouch(context) ? Space.sm : Space.xs,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DisclosureChevron(open: _open),
+                      const Gap(Space.xs),
+                      Flexible(
+                        child: Text(
+                          summary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ts(t.typeScale.uiSmall, t.faint),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_open)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.hair, left: Space.xs),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(color: t.colors.borderSubtle),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: Space.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final row in rows)
+                        EvidenceRow(
+                          key: ValueKey(row.id),
+                          row: row,
+                          compact: compact,
+                          open: _openRow == row.id,
+                          onToggle: () => setState(
+                            () => _openRow = _openRow == row.id ? null : row.id,
+                          ),
+                          onOpenOutput: widget.onOpenOutput,
+                          onOpenChild: widget.onOpenChild,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (_open && widget.footer != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.hair, left: Space.lg),
+              child: widget.footer,
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The thinking of a group as its own muted line: "Thought for 6s" with a
+/// chevron, closed. Open, it shows the reasoning text. While thinking streams
+/// it reads "Thinking…". Without text there is nothing to open.
+class ThoughtLine extends StatelessWidget {
+  const ThoughtLine(
+    this.rows, {
+    super.key,
+    required this.open,
+    required this.onToggle,
+  });
+
+  final List<ThinkingRow> rows;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bb;
+    final streaming = rows.any((r) => r.streaming);
+    final ms = rows.fold<int>(0, (n, r) => n + (r.durationMs ?? 0));
+    final text = [
+      for (final r in rows)
+        if ((r.text ?? '').trim().isNotEmpty) r.text!.trim(),
+    ].join('\n\n');
+    final label = streaming
+        ? 'Thinking…'
+        : ms > 0
+        ? 'Thought for ${formatDuration(ms)}'
+        : 'Thought';
+    final canOpen = text.isNotEmpty;
+    final line = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon20(Ico.sparkles, size: IconSize.xs, color: t.muted),
+        const Gap(Space.xs),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ts(t.typeScale.uiSmall, t.muted, weight: Weight.regular),
+          ),
+        ),
+        if (canOpen) ...[const Gap(Space.xs), DisclosureChevron(open: open)],
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: Transform.translate(
-            offset: const Offset(-6, 0),
-            child: Semantics(
-              button: true,
-              expanded: _open,
-              label: summary,
-              excludeSemantics: true,
-              child: Hover(
-                onTap: () => setState(() => _toggled = !_open),
-                lift: 0,
-                padding: EdgeInsets.symmetric(
-                  horizontal: Space.xs,
-                  vertical: isTouch(context) ? Space.sm : Space.xs,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    DisclosureChevron(open: _open),
-                    const Gap(Space.xs),
-                    Flexible(
-                      child: Text(
-                        summary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ts(t.typeScale.uiSmall, t.faint),
-                      ),
+          child: Semantics(
+            button: canOpen,
+            expanded: canOpen ? open : null,
+            label: label,
+            excludeSemantics: true,
+            child: canOpen
+                ? Hover(
+                    onTap: onToggle,
+                    lift: 0,
+                    padding: EdgeInsets.symmetric(
+                      vertical: isTouch(context) ? Space.sm : Space.xxs,
                     ),
-                  ],
-                ),
-              ),
-            ),
+                    child: line,
+                  )
+                : line,
           ),
         ),
-        if (_open && group.rows.isNotEmpty)
+        if (open && canOpen)
           Padding(
-            padding: const EdgeInsets.only(top: Space.hair, left: Space.xs),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(left: BorderSide(color: t.colors.borderSubtle)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(left: Space.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final row in group.rows)
-                      EvidenceRow(
-                        key: ValueKey(row.id),
-                        row: row,
-                        compact: compact,
-                        open: _openRow == row.id,
-                        onToggle: () => setState(
-                          () => _openRow = _openRow == row.id ? null : row.id,
-                        ),
-                        onOpenOutput: widget.onOpenOutput,
-                        onOpenChild: widget.onOpenChild,
-                      ),
-                  ],
-                ),
-              ),
+            padding: const EdgeInsets.only(top: Space.xxs, left: Space.xs),
+            child: Text(
+              text,
+              style: ts(t.typeScale.ui, t.muted, weight: Weight.regular),
             ),
-          ),
-        if (_open && widget.footer != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.hair, left: Space.lg),
-            child: widget.footer,
           ),
       ],
     );

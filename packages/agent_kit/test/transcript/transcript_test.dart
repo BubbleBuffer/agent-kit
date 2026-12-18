@@ -132,7 +132,7 @@ void main() {
     test('summary line', () {
       expect(
         activitySummary(activityGroup()),
-        'Searched 1× · Read 2 files · Ran 1 command · Started 1 agent · 1 failed · Worked 48s · thought 6s',
+        'Searched 1× · Read 2 files · Ran 1 command · Started 1 agent · 1 failed · Worked 48s',
       );
       expect(
         activitySummary(
@@ -219,13 +219,13 @@ void main() {
     testWidgets('opens into rows, one at a time', (tester) async {
       await pumpTranscript(tester, ActivityGroupView(activityGroup()));
       const summary =
-          'Searched 1× · Read 2 files · Ran 1 command · Started 1 agent · 1 failed · Worked 48s · thought 6s';
+          'Searched 1× · Read 2 files · Ran 1 command · Started 1 agent · 1 failed · Worked 48s';
       expect(find.text(summary), findsOneWidget);
       expect(find.text('exec'), findsNothing);
 
       await tester.tap(find.text(summary));
       await tester.pump();
-      for (final verb in ['think', 'read', 'grep', 'exec', 'spawn']) {
+      for (final verb in ['read', 'grep', 'exec', 'spawn']) {
         expect(find.text(verb), findsWidgets, reason: verb);
       }
       expect(find.text('212 lines'), findsOneWidget);
@@ -236,11 +236,10 @@ void main() {
       await tester.pump();
       expect(find.text('Show all 20 lines'), findsOneWidget);
 
-      await tester.tap(
-        find.text('Compared Codex and Claude Code usage handling'),
-      );
+      // Thinking is its own line above the group, closed until tapped.
+      expect(find.text('think'), findsNothing);
+      await tester.tap(find.text('Thought for 6s'));
       await tester.pump();
-      expect(find.text('Show all 20 lines'), findsNothing);
       expect(
         find.text(
           'Compared Codex and Claude Code usage handling\n'

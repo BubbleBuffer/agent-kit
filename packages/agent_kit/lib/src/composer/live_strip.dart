@@ -171,7 +171,7 @@ class _LiveStripState extends State<LiveStrip> {
             border: Border.all(color: t.colors.borderSubtle),
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: BoxConstraints(minHeight: ControlSize.xl.height),
             child: Padding(
               padding: const EdgeInsets.only(left: Space.sm),
               child: Row(

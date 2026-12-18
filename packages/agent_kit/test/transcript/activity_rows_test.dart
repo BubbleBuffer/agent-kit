@@ -67,21 +67,37 @@ void main() {
       expect(chevronTurns(tester, 'p2'), -.25);
     });
 
-    testWidgets('a thinking row shows one only with reasoning text', (
-      tester,
-    ) async {
-      await pumpTranscript(
+    testWidgets('thinking is its own closed line above the tool rows, with '
+        'a chevron only when there is reasoning text', (tester) async {
+      Future<void> pump(List<ActivityRow> rows) => pumpTranscript(
         tester,
-        ActivityGroupView(
-          groupOf(const [
-            ThinkingRow(id: 't1', text: 'Weighed the options', durationMs: 900),
-            ThinkingRow(id: 't2', durationMs: 900),
-          ]),
-          initiallyOpen: true,
-        ),
+        ActivityGroupView(groupOf(rows), initiallyOpen: true),
       );
-      expect(chevronIn('t1'), findsOneWidget);
-      expect(chevronIn('t2'), findsNothing);
+      await pump([
+        const ThinkingRow(
+          id: 't1',
+          text: 'Weighed the options',
+          durationMs: 6000,
+        ),
+        doneTool('a'),
+      ]);
+      expect(find.text('think'), findsNothing);
+      expect(find.text('Weighed the options'), findsNothing);
+      final chevron = find.descendant(
+        of: find.byType(ThoughtLine),
+        matching: find.byType(DisclosureChevron),
+      );
+      expect(chevron, findsOneWidget);
+      await tester.tap(find.text('Thought for 6s'));
+      await tester.pump();
+      expect(find.text('Weighed the options'), findsOneWidget);
+
+      await pump([
+        const ThinkingRow(id: 't2', durationMs: 6000),
+        doneTool('a'),
+      ]);
+      expect(find.text('Thought for 6s'), findsOneWidget);
+      expect(chevron, findsNothing);
     });
 
     testWidgets('rows that cannot open line up with the ones that can', (
