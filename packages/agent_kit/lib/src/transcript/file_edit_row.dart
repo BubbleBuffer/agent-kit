@@ -184,7 +184,7 @@ class _FileEditRowState extends State<FileEditRow> {
                               constraints: BoxConstraints(
                                 minHeight:
                                     (isTouch(context)
-                                            ? ControlSize.lg
+                                            ? ControlSize.xl
                                             : ControlSize.md)
                                         .height,
                               ),

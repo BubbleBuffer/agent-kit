@@ -24,6 +24,7 @@ import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/widgets.dart';
 
+import '../composer/composer_parts.dart' show TouchArea;
 import '../theme/theme.dart';
 import 'edits_card.dart';
 import 'plan_checklist.dart';
@@ -853,28 +854,31 @@ class JumpToLatestButton extends StatelessWidget {
       button: true,
       label: shown,
       excludeSemantics: true,
-      child: Hover(
-        onTap: onTap,
-        lift: 0,
-        borderRadius: Radii.pill,
-        background: color ?? t.surface,
-        border: Border.all(color: t.thread),
-        shadow: t.colors.seam,
-        padding: EdgeInsets.symmetric(
-          horizontal: Space.md,
-          vertical: isTouch(context) ? Space.sm : Space.xs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            glyphIcon(glyphArrowDown, size: IconSize.xs.px, color: t.ink),
-            const Gap(Space.xs),
-            Text(
-              shown,
-              maxLines: 1,
-              style: ts(t.typeScale.uiSmall, t.ink, weight: Weight.strong),
-            ),
-          ],
+      child: TouchArea(
+        minHeight: isTouch(context) ? ControlSize.xl.height : 0,
+        child: Hover(
+          onTap: onTap,
+          lift: 0,
+          borderRadius: Radii.pill,
+          background: color ?? t.surface,
+          border: Border.all(color: t.thread),
+          shadow: t.colors.seam,
+          padding: EdgeInsets.symmetric(
+            horizontal: Space.md,
+            vertical: isTouch(context) ? Space.sm : Space.xs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              glyphIcon(glyphArrowDown, size: IconSize.xs.px, color: t.ink),
+              const Gap(Space.xs),
+              Text(
+                shown,
+                maxLines: 1,
+                style: ts(t.typeScale.uiSmall, t.ink, weight: Weight.strong),
+              ),
+            ],
+          ),
         ),
       ),
     );

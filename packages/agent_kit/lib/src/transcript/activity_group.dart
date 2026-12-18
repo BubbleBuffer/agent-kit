@@ -21,7 +21,7 @@ import 'package:agent_kit_core/agent_kit_core.dart'
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import '../composer/composer_parts.dart' show shortenPath;
+import '../composer/composer_parts.dart' show TouchArea, shortenPath;
 import '../status/status.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
@@ -183,27 +183,30 @@ class _ActivityGroupViewState extends State<ActivityGroupView> {
                 expanded: _open,
                 label: summary,
                 excludeSemantics: true,
-                child: Hover(
-                  onTap: () => setState(() => _toggled = !_open),
-                  lift: 0,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Space.xs,
-                    vertical: isTouch(context) ? Space.sm : Space.xs,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      DisclosureChevron(open: _open),
-                      const Gap(Space.xs),
-                      Flexible(
-                        child: Text(
-                          summary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ts(t.typeScale.uiSmall, t.faint),
+                child: TouchArea(
+                  minHeight: isTouch(context) ? ControlSize.xl.height : 0,
+                  child: Hover(
+                    onTap: () => setState(() => _toggled = !_open),
+                    lift: 0,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Space.xs,
+                      vertical: isTouch(context) ? Space.sm : Space.xs,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DisclosureChevron(open: _open),
+                        const Gap(Space.xs),
+                        Flexible(
+                          child: Text(
+                            summary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ts(t.typeScale.uiSmall, t.faint),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

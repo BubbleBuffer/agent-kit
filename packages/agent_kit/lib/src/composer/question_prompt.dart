@@ -629,37 +629,44 @@ class _QuestionTab extends StatelessWidget {
           : (skipped ? '$header, skipped' : header),
       excludeSemantics: true,
       onTap: onTap,
-      child: Hover(
-        onTap: onTap,
-        borderRadius: Radii.pill,
-        background: active ? t.colors.bgSelectedBlock : null,
-        hoverBackground: active ? t.colors.bgSelectedBlock : t.hover,
-        lift: 0,
-        border: Border.all(color: active ? t.seam : t.colors.borderSubtle),
-        padding: const EdgeInsets.symmetric(horizontal: Space.md),
-        // Inside the hairline border; grows with the text size.
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: h - 2 * Stroke.hair),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (done) ...[
-                KitIcon(ComposerGlyphs.check, size: IconSize.xs, color: color),
-                const Gap(Space.xxs),
+      child: TouchArea(
+        minHeight: isTouch(t) ? ControlSize.xl.height : 0,
+        child: Hover(
+          onTap: onTap,
+          borderRadius: Radii.pill,
+          background: active ? t.colors.bgSelectedBlock : null,
+          hoverBackground: active ? t.colors.bgSelectedBlock : t.hover,
+          lift: 0,
+          border: Border.all(color: active ? t.seam : t.colors.borderSubtle),
+          padding: const EdgeInsets.symmetric(horizontal: Space.md),
+          // Inside the hairline border; grows with the text size.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: h - 2 * Stroke.hair),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (done) ...[
+                  KitIcon(
+                    ComposerGlyphs.check,
+                    size: IconSize.xs,
+                    color: color,
+                  ),
+                  const Gap(Space.xxs),
+                ],
+                Text(
+                  header,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: skipped
+                      ? ts(
+                          t.typeScale.uiSmall,
+                          t.faint,
+                          weight: Weight.regular,
+                        ).copyWith(fontStyle: FontStyle.italic)
+                      : style,
+                ),
               ],
-              Text(
-                header,
-                maxLines: 1,
-                softWrap: false,
-                style: skipped
-                    ? ts(
-                        t.typeScale.uiSmall,
-                        t.faint,
-                        weight: Weight.regular,
-                      ).copyWith(fontStyle: FontStyle.italic)
-                    : style,
-              ),
-            ],
+            ),
           ),
         ),
       ),
