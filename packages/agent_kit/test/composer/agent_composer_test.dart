@@ -194,6 +194,25 @@ void main() {
     expect(model.center.dy, closeTo(send.center.dy, 8));
   });
 
+  testWidgets('the one-row running bar does not overflow at large text on a '
+      'phone', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpComposer(
+      tester,
+      AgentComposer(
+        running: true,
+        showStop: false,
+        models: fixtureModels,
+        modelId: 'flash',
+        onSubmit: (_) => true,
+      ),
+      width: 360,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Send'), findsOneWidget);
+  });
+
   testWidgets(
     'a narrow bar scales the picks down and keeps the buttons labelled',
     (tester) async {

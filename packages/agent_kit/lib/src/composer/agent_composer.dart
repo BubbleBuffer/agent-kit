@@ -691,10 +691,18 @@ class _AgentComposerState extends State<AgentComposer> {
             ),
           ),
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: Space.sm,
-          children: actions,
+        // At a very large text size the buttons scale down rather than
+        // overflow the row.
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Space.sm,
+              children: actions,
+            ),
+          ),
         ),
       ],
     );
