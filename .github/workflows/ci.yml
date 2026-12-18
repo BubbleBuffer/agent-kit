@@ -26,7 +26,7 @@ jobs:
           channel: stable
           flutter-version: 3.47.5
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get || flutter pub get # git clone into the pub cache fails now and then
       - run: dart format --output=none --set-exit-if-changed .
       # When the check fails, hand over the formatted result as a patch
       # (git apply format.patch), since formatting is not run on the PC.
@@ -56,7 +56,7 @@ jobs:
           channel: stable
           flutter-version: 3.47.5
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get || flutter pub get # git clone into the pub cache fails now and then
       - run: dart analyze --fatal-infos
 
   # Raw colours in the kit's own source; the script is vendored from bb-ui
@@ -91,7 +91,7 @@ jobs:
           channel: stable
           flutter-version: 3.47.5
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get || flutter pub get # git clone into the pub cache fails now and then
       - name: flutter test
         working-directory: ${{ matrix.dir }}
         # Goldens run in the goldens job.
@@ -118,7 +118,7 @@ jobs:
           channel: stable
           flutter-version: 3.47.5
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get || flutter pub get # git clone into the pub cache fails now and then
       - name: Compare with the committed goldens
         if: github.event_name != 'workflow_dispatch'
         run: |
@@ -171,7 +171,7 @@ jobs:
           channel: stable
           flutter-version: 3.47.5
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get || flutter pub get # git clone into the pub cache fails now and then
       - name: dart analyze
         working-directory: packages/${{ matrix.package }}
         run: dart analyze --fatal-infos
@@ -225,6 +225,6 @@ jobs:
           printf "import 'package:bb_ui/tokens.dart';\n\nconst radius = Radii.md;\n" > "$dir/lib/tokens_use.dart"
           cat "$dir/pubspec.yaml"
           cd "$dir"
-          flutter pub get
+          flutter pub get || flutter pub get
           flutter analyze
           grep -A8 -E '^  (agent_kit|bb_)' pubspec.lock

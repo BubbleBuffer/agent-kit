@@ -282,7 +282,11 @@ class _TranscriptListState extends State<TranscriptList> {
       if (!mounted || !_following || _programmatic || _pending != null) return;
       if (!_scroll.hasClients) return;
       final p = _scroll.position;
-      if (p.pixels < p.maxScrollExtent - .5) _scroll.jumpTo(p.maxScrollExtent);
+      // The end is an estimate until the last rows are laid out, so the first
+      // jump can land past it, on an empty view. Correct both ways.
+      if ((p.pixels - p.maxScrollExtent).abs() > .5) {
+        _scroll.jumpTo(p.maxScrollExtent);
+      }
     });
   }
 

@@ -536,6 +536,30 @@ void main() {
       expect(pillFade, findsNothing);
     });
 
+    testWidgets('opens on its last row when the rows above are taller', (
+      tester,
+    ) async {
+      await pumpTranscript(
+        tester,
+        TranscriptList(
+          entries: [
+            for (var i = 0; i < 34; i++)
+              TimelineEntry(
+                id: 'e$i',
+                builder: (_) =>
+                    SizedBox(height: i < 4 ? 300 : 20, child: Text('Row $i')),
+              ),
+          ],
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final p = listPosition(tester);
+      expect(p.pixels, closeTo(p.maxScrollExtent, 1));
+      expect(find.text('Row 33').hitTestable(), findsOneWidget);
+    });
+
     testWidgets('restores an anchor', (tester) async {
       final controller = TranscriptController();
       addTearDown(controller.dispose);
