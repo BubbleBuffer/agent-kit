@@ -105,7 +105,8 @@ all existing golden PNGs stay here; neutral-gallery goldens live in bb-ui.
 
 ### 0.25.1: hosts can turn the approve note off
 
-- `AgentChatPane.showApprovalNote` (and `ApprovalBar.allowNote`), default on.
+- `AgentWorkbench.showApprovalNote`, `AgentChatPane.showApprovalNote` and
+  `ApprovalBar.allowNote`, default on.
   A host whose backend does not carry a note on approve sets it to false, and
   the card no longer offers "Add note".
 

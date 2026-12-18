@@ -42,6 +42,7 @@ class AgentWorkbench extends StatefulWidget {
     this.workspaceName = '',
     this.initials = '',
     this.now,
+    this.showApprovalNote = true,
     this.modelUsage = const [],
     this.detailFor,
     this.railController,
@@ -76,6 +77,9 @@ class AgentWorkbench extends StatefulWidget {
 
   /// Replaces the wall clock for ages (tests, the gallery).
   final DateTime? now;
+
+  /// Whether approval cards offer "Add note" (see [AgentChatPane.showApprovalNote]).
+  final bool showApprovalNote;
 
   /// Tokens per model, for the ledger's "By model" bars. The kit cannot know
   /// them from a backend, so the host supplies them.
@@ -487,6 +491,7 @@ class _AgentWorkbenchState extends State<AgentWorkbench> {
         chatId: selected,
         now: widget.now,
         showCrewStrip: !ledger,
+        showApprovalNote: widget.showApprovalNote,
         sideBuilder: ledger ? _ledger : null,
         workspaceShown: _hasWorkspace && _workspaceShown,
         onToggleWorkspace: _hasWorkspace ? _toggleWorkspace : null,
