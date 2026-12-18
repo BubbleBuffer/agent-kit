@@ -21,6 +21,7 @@ import 'package:agent_kit_core/agent_kit_core.dart'
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import '../composer/composer_parts.dart' show shortenPath;
 import '../status/status.dart';
 import '../theme/kit_tokens.dart';
 import '../theme/theme.dart';
@@ -314,53 +315,89 @@ class EvidenceRow extends StatelessWidget {
                 vertical: (rowHeight - lineHeight) / 2,
               ),
               child: LayoutBuilder(
-                builder: (context, box) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: _chevronSlot,
-                      height: lineHeight,
-                      child: expandable && tap != null
-                          ? Align(
-                              alignment: Alignment.centerLeft,
-                              child: DisclosureChevron(
-                                open: open,
-                                size: IconSize.xs,
+                builder: (context, box) {
+                  final chevron = SizedBox(
+                    width: _chevronSlot,
+                    height: lineHeight,
+                    child: expandable && tap != null
+                        ? Align(
+                            alignment: Alignment.centerLeft,
+                            child: DisclosureChevron(
+                              open: open,
+                              size: IconSize.xs,
+                            ),
+                          )
+                        : null,
+                  );
+                  final verbStyle = monoStyle(t.typeScale.codeSmall, t.faint);
+                  final targetText = Text(
+                    showWhole ? spec.openTarget : spec.target,
+                    maxLines: showWhole ? null : 1,
+                    overflow: showWhole
+                        ? TextOverflow.visible
+                        : TextOverflow.ellipsis,
+                    style: targetStyle,
+                  );
+                  // On a phone a name wider than its column takes the first
+                  // line with the result; the text goes below it, from the
+                  // name's left edge, across the whole width.
+                  final stacked =
+                      compact &&
+                      spec.target != spec.verb &&
+                      _textWidth(context, spec.verb, verbStyle) > verbWidth;
+                  if (stacked) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            chevron,
+                            Expanded(
+                              child: Text(
+                                spec.verb,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: verbStyle,
                               ),
-                            )
-                          : null,
-                    ),
-                    // The verb keeps its whole name (a tool's own name can be
-                    // long); the target gives way to it.
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: verbWidth,
-                        maxWidth: math.max(
-                          verbWidth,
-                          box.maxWidth * KitSizes.activityVerbShare,
+                            ),
+                            if (meta != null) ...[const Gap(Space.sm), meta],
+                          ],
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(left: _chevronSlot),
+                          child: targetText,
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      chevron,
+                      // The verb keeps its whole name (a tool's own name can
+                      // be long); the target gives way to it.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth: verbWidth,
+                          maxWidth: math.max(
+                            verbWidth,
+                            box.maxWidth * KitSizes.activityVerbShare,
+                          ),
+                        ),
+                        child: Text(
+                          spec.verb,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: verbStyle,
                         ),
                       ),
-                      child: Text(
-                        spec.verb,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: monoStyle(t.typeScale.codeSmall, t.faint),
-                      ),
-                    ),
-                    const Gap(Space.sm),
-                    Expanded(
-                      child: Text(
-                        spec.target,
-                        maxLines: showWhole ? null : 1,
-                        overflow: showWhole
-                            ? TextOverflow.visible
-                            : TextOverflow.ellipsis,
-                        style: targetStyle,
-                      ),
-                    ),
-                    if (meta != null) ...[const Gap(Space.sm), meta],
-                  ],
-                ),
+                      const Gap(Space.sm),
+                      Expanded(child: targetText),
+                      if (meta != null) ...[const Gap(Space.sm), meta],
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -368,6 +405,16 @@ class EvidenceRow extends StatelessWidget {
         ?body,
       ],
     );
+  }
+
+  static double _textWidth(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    return painter.width;
   }
 
   _RowSpec _specOf(ActivityRow row) => switch (row) {
@@ -411,16 +458,29 @@ class EvidenceRow extends StatelessWidget {
   }
 
   _RowSpec _tool(ToolRow r) {
-    final target = r.target ?? r.arguments ?? r.name;
     final exit = r.exitCode;
     final output = r.output;
     final hasOutput = output != null && output.text.isNotEmpty;
     final parsed = _toolArguments(r.arguments);
     final hasArguments = parsed != null && !parsed.isEmpty;
-    // Without a target the arguments are the target, shown above in full.
-    final arguments = r.target == null ? null : parsed;
+    // A target the backend sent is shown as it came. Without one the row shows
+    // the one argument that matters (or short key and value pairs); the whole
+    // arguments open under the row, formatted.
+    final given = r.target != null;
+    final primary = given ? null : parsed?.primary;
+    final pairs = given || primary != null ? null : parsed?.pairs;
+    final target =
+        r.target ??
+        primary?.shown ??
+        pairs ??
+        (parsed != null && parsed.text == null && parsed.entries.isEmpty
+            ? r.name
+            : r.arguments ?? r.name);
+    final whole = primary?.whole ?? target;
+    // Arguments that are plain text are the target, shown above in full.
+    final arguments = !given && parsed?.text != null ? null : parsed;
     final shown = r.kind == ToolKind.exec
-        ? arguments?.without(target)
+        ? arguments?.without(whole)
         : arguments;
     final showArguments = shown != null && !shown.isEmpty;
     return _RowSpec(
@@ -434,6 +494,7 @@ class EvidenceRow extends StatelessWidget {
         ToolKind.other => r.name,
       },
       target: target,
+      whole: whole,
       meta: (context, style) {
         final t = context.bb;
         if (exit != null && exit != 0) {
@@ -496,12 +557,17 @@ class _RowSpec {
     required this.verb,
     required this.target,
     required this.meta,
+    this.whole,
     this.canOpen = false,
     this.body,
   });
 
   final String verb;
   final String target;
+
+  /// The whole of what [target] shortens, when it does.
+  final String? whole;
+  String get openTarget => whole ?? target;
   final Widget? Function(BuildContext context, TextStyle style) meta;
 
   /// Whether the row has something to open into (shown with a chevron).
@@ -536,7 +602,60 @@ class _ToolArguments {
           for (final e in entries)
             if (e.$2.trim() != target.trim()) e,
         ]);
+
+  /// The one argument that says what the call acts on, from a small table of
+  /// common names; null when the call has none of them with a value.
+  ({String shown, String whole})? get primary {
+    for (final name in _primaryNames) {
+      for (final (key, value) in entries) {
+        if (_normal(key) != name) continue;
+        final whole = value.trim();
+        if (whole.isEmpty) continue;
+        final path = _pathNames.contains(name) ? shortenPath(whole) : '';
+        return (shown: path.isEmpty ? _oneLine(whole) : path, whole: whole);
+      }
+    }
+    return null;
+  }
+
+  /// Short key and value pairs, for a call whose argument names are not in
+  /// the table; null when there are none.
+  String? get pairs {
+    final parts = [
+      for (final (key, value) in entries)
+        if (value.trim().isNotEmpty) '$key: ${_clip(_oneLine(value))}',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 }
+
+/// The argument names that say what a call acts on, most telling first,
+/// written without case, `_` or `-` (`file_path` is `filepath`).
+const _primaryNames = [
+  'command',
+  'cmd',
+  'pattern',
+  'regex',
+  'query',
+  'q',
+  'url',
+  'uri',
+  'path',
+  'filepath',
+  'file',
+  'filename',
+];
+
+/// The names in [_primaryNames] that hold a file path.
+const _pathNames = {'path', 'filepath', 'file', 'filename'};
+
+String _normal(String key) => key.toLowerCase().replaceAll(RegExp(r'[_-]'), '');
+
+String _oneLine(String text) => text.trim().replaceAll(RegExp(r'\s+'), ' ');
+
+/// A value of a key and value pair, cut to a few words.
+String _clip(String text) =>
+    text.length <= 32 ? text : '${text.substring(0, 31)}…';
 
 /// Reads the arguments string of a tool row; null when there are none.
 _ToolArguments? _toolArguments(String? raw) {
