@@ -194,6 +194,14 @@ void main() {
         final boundary =
             root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final bounds = Offset.zero & boundary.size;
+        if (sheet.scene == GalleryScene.components) {
+          // ignore: avoid_print
+          print(
+            'PROBE ${brightness.name} ${[
+              for (final t in <Type>[ExecOutput, DiffView, FileEditRow, ActivityGroupView, ReturnLine, UserBubble, ChildQuestionRow, PlanChecklist, CompactionMarker, TranscriptList, ApprovalBar, EditsCard]) '$t=${find.byType(t).evaluate().length}',
+            ].join(' ')}',
+          );
+        }
         for (final shot in sheet.shots) {
           Rect? rect;
           for (final f in shot.pick()) {
