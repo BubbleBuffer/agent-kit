@@ -42,6 +42,7 @@ class ApprovalBar extends StatefulWidget {
     this.initiallyDenying = false,
     this.captureKeys = true,
     this.enabled = true,
+    this.allowNote = true,
     this.position,
     this.total,
   });
@@ -80,6 +81,11 @@ class ApprovalBar extends StatefulWidget {
   /// 1, 2 and 3 are not captured (a read-only host). [onDecide] is never
   /// called then. Review diff stays available: reading changes nothing.
   final bool enabled;
+
+  /// Whether the card offers "Add note", a note sent with an approval. A host
+  /// whose backend does not carry a note on approve turns it off, so no control
+  /// takes text it would drop. Default on.
+  final bool allowNote;
 
   @override
   State<ApprovalBar> createState() => _ApprovalBarState();
@@ -281,7 +287,7 @@ class _ApprovalBarState extends State<ApprovalBar> {
       position: widget.position,
       total: widget.total,
       noting: _noting,
-      onNote: widget.enabled ? _toggleNote : null,
+      onNote: widget.enabled && widget.allowNote ? _toggleNote : null,
       noteField: _noting
           ? FieldFrame(
               height: h,

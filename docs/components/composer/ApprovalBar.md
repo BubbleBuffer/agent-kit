@@ -48,6 +48,7 @@ import 'package:agent_kit/agent_kit.dart';
 | `initiallyDenying` | `bool` | Default `false`. Starts with the deny reason field open. |
 | `captureKeys` | `bool` | Default `true`. When false, the keys 1, 2 and 3 are ignored. |
 | `enabled` | `bool` | Default `true`. |
+| `allowNote` | `bool` | Default `true`. Off, the card has no "Add note" (for a backend that does not carry a note on approve). `AgentChatPane.showApprovalNote` sets it. |
 | `position`, `total` | `int?` | Which of several waiting requests this is. "1 of 3" shows beside the pill when `total` is above 1; the chat pane fills them in. |
 
 Add note opens a one-line note field; Approve and For session send it as `ApprovalDecision.reason` (`approveWithNote`, `approveForSessionWithNote`). The host passes it on to the agent.
