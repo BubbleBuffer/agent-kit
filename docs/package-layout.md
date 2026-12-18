@@ -99,9 +99,25 @@ all existing golden PNGs stay here; neutral-gallery goldens live in bb-ui.
 1. Release the required bb-ui tag before updating its Git pin here. The
    current kit pins bb-ui by its tag (`ref: v0.19.1`).
 2. Merge the agent-kit change with hosted CI green. Bump the three library
-   versions together; the current release is `0.24.1`.
-3. Tag the green commit on `main` as `v0.24.1` and push the tag. (Releases 0.20.0 to 0.21.1 were never tagged; the
-   last tag on the remote before it is `v0.24.0`.)
+   versions together; the current release is `0.25.0`.
+3. Tag the green commit on `main` as `v0.25.0` and push the tag. (Releases 0.20.0 to 0.21.1 were never tagged; the
+   last tag on the remote before it is `v0.24.1`.)
+
+### 0.25.0: new chat look
+
+- A live strip above the composer says what the agent does now (step, time,
+  tokens, plan); Stop moves into it and the running composer is one row.
+- An end-of-turn line (time worked, files changed, Review changes), thinking
+  as its own collapsed line, command output as its last lines under the
+  command, and consecutive edits as one card with the newest diff open.
+- Long prompts fold at 8 lines, a sticky prompt shows when it scrolls off, and
+  Jump to latest counts new items.
+- Approvals show "1 of N" and take a note; a retry wait counts down.
+- New optional host inputs: `RunWaiting.attempt`, `ApprovalDecision.reason`
+  as an approval note, `TranscriptActions.onReviewChanges`,
+  `TranscriptList.running`.
+- At touch density the transcript's text actions and row headers take taps in
+  a 44 dp area.
 
 ### 0.24.1: chat opens at its end, short screens, tap areas
 
