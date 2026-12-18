@@ -533,6 +533,7 @@ class EvidenceRow extends StatelessWidget {
                   ExecOutput(
                     output: output,
                     exitCode: exit,
+                    command: r.kind == ToolKind.exec ? whole : null,
                     onOpenFull: onOpenOutput == null
                         ? null
                         : () => onOpenOutput!(r),

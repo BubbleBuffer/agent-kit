@@ -1,6 +1,7 @@
-// Tool output (`pre.out` and `.ev-foot` in the mockup): a mono block clamped
-// to 12 lines of 18 px with a fade, a footer with the size and the exit status
-// (in danger when it failed), "Show all N lines" and "Open full output".
+// Tool output (`.out` in the mockup): the command after a `$`, then the last
+// lines of the output (the end of a log is where a failure shows), a footer
+// with the size, the exit status (in danger when it failed), "last N lines",
+// "Show all N lines" and "Open full output".
 
 import 'package:agent_kit_core/agent_kit_core.dart' show ToolOutput;
 import 'package:bb_ui/bb_ui.dart';
@@ -17,7 +18,8 @@ class ExecOutput extends StatefulWidget {
     super.key,
     required this.output,
     this.exitCode,
-    this.clampLines = 12,
+    this.command,
+    this.clampLines = 5,
     this.onShowAll,
     this.onOpenFull,
   });
@@ -27,7 +29,10 @@ class ExecOutput extends StatefulWidget {
   /// The process's exit code; a non-zero one shows in danger.
   final int? exitCode;
 
-  /// Lines shown before the fade.
+  /// The command that produced the output, shown above it after a `$`.
+  final String? command;
+
+  /// Lines shown (the last ones) until "Show all" is pressed.
   final int clampLines;
 
   /// "Show all N lines" was pressed. The block also opens in place.
@@ -44,8 +49,6 @@ class ExecOutput extends StatefulWidget {
 class _ExecOutputState extends State<ExecOutput> {
   bool _expanded = false;
 
-  static const _fade = 36.0;
-
   @override
   Widget build(BuildContext context) {
     final t = context.bb;
@@ -54,7 +57,7 @@ class _ExecOutputState extends State<ExecOutput> {
     if (lines.isNotEmpty && lines.last.isEmpty) lines.removeLast();
     final total = out.totalLines ?? lines.length;
     final clamped = !_expanded && lines.length > widget.clampLines;
-    if (clamped) lines = lines.sublist(0, widget.clampLines);
+    if (clamped) lines = lines.sublist(lines.length - widget.clampLines);
 
     final spec = t.typeScale.codeSmall;
     final base = monoStyle(spec, t.muted);
@@ -72,7 +75,21 @@ class _ExecOutputState extends State<ExecOutput> {
       ),
       softWrap: false,
     );
-    Widget block = DecoratedBox(
+    final command = widget.command?.trim();
+    final cmdLine = command == null || command.isEmpty
+        ? null
+        : Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: r'$ ', style: monoStyle(spec, t.faint)),
+                TextSpan(text: command),
+              ],
+              style: monoStyle(spec, t.ink),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          );
+    final block = DecoratedBox(
       decoration: BoxDecoration(
         color: t.surface2,
         borderRadius: BorderRadius.circular(Radii.sm),
@@ -85,27 +102,17 @@ class _ExecOutputState extends State<ExecOutput> {
             horizontal: Space.md,
             vertical: Space.sm,
           ),
-          child: text,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (cmdLine != null) ...[cmdLine, const Gap(Space.xs)],
+              text,
+            ],
+          ),
         ),
       ),
     );
-    if (clamped) {
-      block = ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (rect) {
-          final h = rect.height;
-          final stop = h <= _fade ? 0.0 : (h - _fade) / h;
-          return LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: const [kMaskOpaque, kMaskOpaque, kTransparent],
-            stops: [0, stop, 1],
-          ).createShader(rect);
-        },
-        child: block,
-      );
-    }
-
     final exit = widget.exitCode;
     final failed = exit != null && exit != 0;
     final bytes = out.totalBytes;
@@ -115,6 +122,10 @@ class _ExecOutputState extends State<ExecOutput> {
       if (bytes != null && failed) Text('·', style: metaStyle),
       if (failed)
         Text('exited $exit', style: metaStyle.copyWith(color: t.dangerInk)),
+      if (clamped) ...[
+        if (bytes != null || failed) Text('·', style: metaStyle),
+        Text('last ${lines.length} lines', style: metaStyle),
+      ],
     ];
     final showAllLabel = _expanded
         ? 'Show fewer lines'

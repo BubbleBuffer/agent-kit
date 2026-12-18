@@ -316,11 +316,19 @@ void main() {
           child: ExecOutput(
             output: failingOutput(),
             exitCode: 101,
+            command: 'cargo test',
             onShowAll: () => showAll++,
             onOpenFull: () => full++,
           ),
         ),
       );
+      // The tail under the command: the end of the log, not its head.
+      expect(
+        find.textContaining('cargo test', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.textContaining('test result: FAILED'), findsOneWidget);
+      expect(find.textContaining('Finished'), findsNothing);
       expect(find.textContaining('zero_is_not_unknown'), findsNothing);
       expect(find.text('2.1 KB'), findsOneWidget);
       expect(find.text('exited 101'), findsOneWidget);
@@ -329,6 +337,7 @@ void main() {
       await tester.pump();
       expect(showAll, 1);
       expect(find.textContaining('zero_is_not_unknown'), findsOneWidget);
+      expect(find.textContaining('Finished'), findsOneWidget);
       expect(find.text('Show fewer lines'), findsOneWidget);
 
       await tester.tap(find.text('Open full output'));

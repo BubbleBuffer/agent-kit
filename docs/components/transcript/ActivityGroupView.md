@@ -17,10 +17,10 @@ import 'package:agent_kit/agent_kit.dart';
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="shots/activity_group_open-dark.png">
-  <img alt="Expanded group: think, read, grep, read and exec rows; the exec row is open and shows clamped output, a footer and a spawn row" src="shots/activity_group_open-light.png">
+  <img alt="Expanded group: think, read, grep, read and exec rows; the exec row is open and shows the tail of the output, a footer and a spawn row" src="shots/activity_group_open-light.png">
 </picture>
 
-*Open, with the exec row open: `initiallyOpen: true, initiallyOpenRow: 'r5'`. The output is clamped to 12 lines, with the footer "2.1 KB · exited 101", "Show all 20 lines" and "Open full output". The spawn row shows "child c7e2".*
+*Open, with the exec row open: `initiallyOpen: true, initiallyOpenRow: 'r5'`. The output shows the command and its last 5 lines, with the footer "2.1 KB · exited 101 · last 5 lines", "Show all 20 lines" and "Open full output". The spawn row shows "child c7e2".*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="shots/activity_group_running-dark.png">
