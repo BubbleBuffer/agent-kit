@@ -95,7 +95,7 @@ final _sheets = <_Sheet>[
     _Shot('transcript_list', _one(TranscriptList, 0)),
     _Shot('jump_to_latest_button', _one(JumpToLatestButton, 0)),
     _Shot('user_bubble', _one(UserBubble, 0)),
-    _Shot('assistant_prose', _one(AssistantProse, 1)),
+    _Shot('assistant_prose', _one(AssistantProse, 0)),
     _Shot('code_block', _one(CodeBlock, 1)),
     _Shot(
       'system_notice_lines',
@@ -196,15 +196,9 @@ void main() {
         final bounds = Offset.zero & boundary.size;
         for (final shot in sheet.shots) {
           Rect? rect;
-          try {
-            for (final f in shot.pick()) {
-              final r = tester.getRect(f);
-              rect = rect == null ? r : rect.expandToInclude(r);
-            }
-          } catch (e) {
-            // ignore: avoid_print
-            print('PROBE missing ${shot.name}');
-            continue;
+          for (final f in shot.pick()) {
+            final r = tester.getRect(f);
+            rect = rect == null ? r : rect.expandToInclude(r);
           }
           final crop = rect!.inflate(shot.pad).intersect(bounds);
           final image = await tester.runAsync<ui.Image>(
