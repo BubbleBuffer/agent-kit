@@ -8,6 +8,7 @@ The bottom of a chat.
 | `ComposerModeToggle`, `ComposerRefChip` | `agent_composer.dart` | The switch and the chips, reusable on their own. |
 | `MentionSource`, `StaticMentionSource` | `mention_source.dart` | What the composer asks about `@query`; the host answers with `KitRef`s. |
 | `ApprovalBar` | `approval_bar.dart` | "Needs approval" pill, "waiting 12m" (from `requestedAt`, never a countdown), the action line, Review diff, Approve / For session / Deny with keys 1, 2, 3, and Deny's optional reason field. |
+| `LiveStrip` | `live_strip.dart` | The bordered line above the composer while a turn runs: current step, time, tokens, plan step, Stop. |
 | `QueuedRow` | `queued_row.dart` | A dashed row for one queued message: Send now, Edit (inline field) and ×. |
 | `QuestionPrompt` | `question_prompt.dart` | A request of 1 to 5 questions (pick one, pick any, text only; scene E): vertical option rows with number keys, the Other row, tabs and "N of M" for several, Skip, Back, Next and Answer. Reports `Map<String, QuestionAnswer>`. |
 | `QuestionAnswerLines` | `question_answered.dart` | An answered request, one transcript line per question: the question muted, the answer bold or "Skipped" in italics. The transcript folder has no question row, so it lives here. |

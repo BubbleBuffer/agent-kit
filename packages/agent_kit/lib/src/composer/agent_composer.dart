@@ -120,6 +120,7 @@ class AgentComposer extends StatefulWidget {
     required this.onSubmit,
     this.running = false,
     this.onStop,
+    this.showStop = true,
     this.models = const [],
     this.modelId,
     this.onModelChanged,
@@ -170,6 +171,11 @@ class AgentComposer extends StatefulWidget {
 
   /// Stop was pressed (the backend's `cancel`).
   final VoidCallback? onStop;
+
+  /// Whether Stop is drawn while running. Off for a host that shows it
+  /// elsewhere (the [LiveStrip]); the bar then keeps to one row while running
+  /// and leaves out the workspace pick.
+  final bool showStop;
 
   /// The models the model pick lists.
   final List<KitChoice> models;
@@ -600,7 +606,8 @@ class _AgentComposerState extends State<AgentComposer> {
   );
 
   Widget _bar(BuildContext context) {
-    final showWorkspace = widget.workspaces.isNotEmpty;
+    final oneRow = widget.running && !widget.showStop;
+    final showWorkspace = widget.workspaces.isNotEmpty && !oneRow;
     final showModel = widget.showModelPick;
     final label = widget.running && !widget.showModeToggle
         ? widget.runningSendLabel
@@ -652,22 +659,23 @@ class _AgentComposerState extends State<AgentComposer> {
       if (widget.running) ...[
         if (widget.showModeToggle)
           touchArea(ComposerModeToggle(mode: _mode, onChanged: _setMode)),
-        touchArea(
-          Semantics(
-            container: true,
-            excludeSemantics: true,
-            button: true,
-            enabled: widget.onStop != null,
-            label: 'Stop',
-            onTap: widget.onStop,
-            child: SecondaryButton(
-              key: widget.keys.stop,
+        if (widget.showStop)
+          touchArea(
+            Semantics(
+              container: true,
+              excludeSemantics: true,
+              button: true,
+              enabled: widget.onStop != null,
               label: 'Stop',
-              size: ControlSize.md,
-              intent: const _StopIntent(),
+              onTap: widget.onStop,
+              child: SecondaryButton(
+                key: widget.keys.stop,
+                label: 'Stop',
+                size: ControlSize.md,
+                intent: const _StopIntent(),
+              ),
             ),
           ),
-        ),
       ],
       touchArea(send),
     ];
@@ -695,7 +703,7 @@ class _AgentComposerState extends State<AgentComposer> {
         final compact =
             constraints.hasBoundedWidth &&
             SizeClass.forWidth(constraints.maxWidth).isCompact;
-        if (!compact && picks.isNotEmpty) return buttons();
+        if ((!compact || oneRow) && picks.isNotEmpty) return buttons();
         // The actions keep to the right, on one row when they fit.
         final trailing = Align(
           alignment: Alignment.centerRight,

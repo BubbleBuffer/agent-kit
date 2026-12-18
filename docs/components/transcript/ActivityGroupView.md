@@ -17,10 +17,10 @@ import 'package:agent_kit/agent_kit.dart';
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="shots/activity_group_open-dark.png">
-  <img alt="Expanded group: think, read, grep, read and exec rows; the exec row is open and shows clamped output, a footer and a spawn row" src="shots/activity_group_open-light.png">
+  <img alt="Expanded group: think, read, grep, read and exec rows; the exec row is open and shows the tail of the output, a footer and a spawn row" src="shots/activity_group_open-light.png">
 </picture>
 
-*Open, with the exec row open: `initiallyOpen: true, initiallyOpenRow: 'r5'`. The output is clamped to 12 lines, with the footer "2.1 KB · exited 101", "Show all 20 lines" and "Open full output". The spawn row shows "child c7e2".*
+*Open, with the exec row open: `initiallyOpen: true, initiallyOpenRow: 'r5'`. The output shows the command and its last 5 lines, with the footer "2.1 KB · exited 101 · last 5 lines", "Show all 20 lines" and "Open full output". The spawn row shows "child c7e2".*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="shots/activity_group_running-dark.png">
@@ -54,11 +54,11 @@ import 'package:agent_kit/agent_kit.dart';
 **activitySummary** (the default summary, from verb counts)
 
 - Parts, in order: "Searched N×" (search), "Read N file(s)" (read), "Edited N file(s)" (edit and write), "Ran N command(s)" (exec), "Looked up N×" (web), "Started N agent(s)" (spawn), "N other call(s)", "N failed".
-- Time is appended only when the backend sent durations: "Worked <time>" from the earliest start to the latest end of the tool rows, and "thought <time>" from `thinkingMs`. The summary reads "Working" while a group with no calls runs, and "Worked" after it ends if there are no times.
+- Time is appended only when the backend sent durations: "Worked <time>" from the earliest start to the latest end of the tool rows,; thinking is not counted in the summary. The summary reads "Working" while a group with no calls runs, and "Worked" after it ends if there are no times.
 
 **EvidenceRow** (one row; `row` is an `ActivityRow`)
 
-- Thinking row: verb `think`; target is the first line of the reasoning text, or "Thinking…" while streaming, or "Thought"; the reasoning text opens below it when the backend sent it. The meta is a running mark while streaming, otherwise the duration.
+- Thinking is not a row of the group: the group's thinking rows are one `ThoughtLine` above the summary: a muted line "Thought for 6s" (the rows' times added; "Thinking…" while streaming; "Thought" without a time), closed. A chevron and the reasoning text open under it only when a row has text. A group of thinking rows alone shows no summary line.
 - Tool row: verb from the kind (`read`, `grep` for search, `exec`, `edit`, `write`, `web`, or the tool's name for other); target is `target` as the backend sent it. Without one the row shows the one argument that matters, the first of `command`, `cmd`, `pattern`, `regex`, `query`, `q`, `url`, `uri`, `path`, `file_path`, `file` and `filename` (any case, `_` or `-`) that has a value, with a path cut to its last two segments. A call with none of those shows short key and value pairs ("topic: quota bar · limit: 5", each value cut at 32 characters), and arguments that are not a JSON object show as given; with nothing at all it shows `name`. The meta is `exit N` in danger when the exit code is not zero, else a status mark for running, failed, timed out and cancelled, else the meta text. A tool row opens when it has arguments (a JSON object with members, or any other text) or non-empty output, whatever its kind. Open, the target shows in full (the whole argument, not the cut path) and wrapped on the row's own line and is not repeated below. Under it come the arguments as small mono key/value lines, every member of a JSON object formatted (text that is not a JSON object shows as given; an exec row leaves out the member that only repeats its command, and a row with no `target` and text arguments shows no argument lines because the arguments are its target), then `ExecOutput` with its footer. Long output lines scroll sideways in the block. Approval cards never use this: the `ApprovalBar` shows the request literally and complete.
 
 - Chevron: a `DisclosureChevron` (size 12) in an 18 px slot before the verb on every thinking or tool row that opens, turned when open. A row that does not open keeps the empty slot so the verbs line up. A spawn row has no chevron; it opens the child chat.

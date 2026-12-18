@@ -42,7 +42,13 @@ class ApprovalBar extends StatefulWidget {
     this.initiallyDenying = false,
     this.captureKeys = true,
     this.enabled = true,
+    this.position,
+    this.total,
   });
+
+  /// Which of [total] waiting requests this is (1-based); "1 of 3" shows
+  /// beside the pill when there are several.
+  final int? position, total;
 
   /// The request (its tool, target, diff and `requestedAt`).
   final Approval approval;
@@ -92,6 +98,9 @@ class _ApprovalBarState extends State<ApprovalBar> {
   final _reason = TextEditingController();
   final _reasonFocus = FocusNode(debugLabel: 'approval reason');
   late bool _denying = widget.initiallyDenying;
+  final _note = TextEditingController();
+  final _noteFocus = FocusNode(debugLabel: 'approval note');
+  bool _noting = false;
 
   @override
   void initState() {
@@ -108,6 +117,8 @@ class _ApprovalBarState extends State<ApprovalBar> {
     _denyAnchor.dispose();
     _reason.dispose();
     _reasonFocus.dispose();
+    _note.dispose();
+    _noteFocus.dispose();
     super.dispose();
   }
 
@@ -163,8 +174,34 @@ class _ApprovalBarState extends State<ApprovalBar> {
     if (widget.enabled) widget.onDecide(decision);
   }
 
-  void _approve() => _decide(ApprovalDecision.approve);
-  void _forSession() => _decide(ApprovalDecision.approveForSession);
+  void _approve() {
+    final note = _note.text.trim();
+    _decide(
+      note.isEmpty
+          ? ApprovalDecision.approve
+          : ApprovalDecision.approveWithNote(note),
+    );
+  }
+
+  void _forSession() {
+    final note = _note.text.trim();
+    _decide(
+      note.isEmpty
+          ? ApprovalDecision.approveForSession
+          : ApprovalDecision.approveForSessionWithNote(note),
+    );
+  }
+
+  void _toggleNote() {
+    setState(() => _noting = !_noting);
+    if (_noting) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _noteFocus.requestFocus();
+      });
+    } else {
+      _note.clear();
+    }
+  }
 
   void _openDeny() {
     if (!widget.enabled) return;
@@ -236,10 +273,37 @@ class _ApprovalBarState extends State<ApprovalBar> {
   }
 
   Widget _body(BuildContext context, BbTheme t, SizeClass size, bool whole) {
+    final h = controlHeight(t);
     final what = _What(
       approval: widget.approval,
       now: widget.now,
       onReview: widget.onReview,
+      position: widget.position,
+      total: widget.total,
+      noting: _noting,
+      onNote: widget.enabled ? _toggleNote : null,
+      noteField: _noting
+          ? FieldFrame(
+              height: h,
+              padding: const EdgeInsets.symmetric(horizontal: Space.md),
+              child: Semantics(
+                label: 'Note for the agent',
+                textField: true,
+                child: PlainField(
+                  controller: _note,
+                  focusNode: _noteFocus,
+                  style: ts(
+                    isTouch(t) ? t.typeScale.body : t.typeScale.ui,
+                    t.ink,
+                    weight: Weight.regular,
+                  ),
+                  placeholder: 'Note for the agent (optional)',
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _approve(),
+                ),
+              ),
+            )
+          : null,
     );
     final actions = <Widget>[
       KitButton(
@@ -437,11 +501,24 @@ class _Scroll extends StatelessWidget {
 
 /// The two lines on the left: pill and age, then the action.
 class _What extends StatefulWidget {
-  const _What({required this.approval, this.now, this.onReview});
+  const _What({
+    required this.approval,
+    this.now,
+    this.onReview,
+    this.position,
+    this.total,
+    this.noting = false,
+    this.onNote,
+    this.noteField,
+  });
 
   final Approval approval;
   final DateTime? now;
   final VoidCallback? onReview;
+  final int? position, total;
+  final bool noting;
+  final VoidCallback? onNote;
+  final Widget? noteField;
 
   @override
   State<_What> createState() => _WhatState();
@@ -453,6 +530,11 @@ class _WhatState extends State<_What> {
   Approval get approval => widget.approval;
   VoidCallback? get onReview => widget.onReview;
   DateTime? get now => widget.now;
+  int? get position => widget.position;
+  int? get total => widget.total;
+  bool get noting => widget.noting;
+  VoidCallback? get onNote => widget.onNote;
+  Widget? get noteField => widget.noteField;
 
   static LucideGlyph _glyph(ToolKind kind) => switch (kind) {
     ToolKind.edit || ToolKind.write => ComposerGlyphs.filePen,
@@ -485,6 +567,12 @@ class _WhatState extends State<_What> {
           children: [
             const StatusMark.pill(ChatStatus.needsYou, label: 'Needs approval'),
             WaitingLabel(requestedAt: approval.requestedAt, now: now),
+            if (position != null && total != null && total! > 1)
+              Text(
+                '$position of $total',
+                maxLines: 1,
+                style: ts(t.typeScale.uiSmall, t.muted),
+              ),
           ],
         ),
         const Gap(Space.xxs),
@@ -540,6 +628,15 @@ class _WhatState extends State<_What> {
                     onTap: onReview,
                   ),
                 ],
+                if (onNote != null) ...[
+                  const Gap(Space.hair),
+                  KitButton(
+                    label: noting ? 'Remove note' : 'Add note',
+                    kind: KitButtonKind.quiet,
+                    height: isTouch(t) ? ControlSize.xxl : null,
+                    onTap: onNote,
+                  ),
+                ],
                 if (args != null) ...[
                   const Gap(Space.hair),
                   KitButton(
@@ -553,6 +650,7 @@ class _WhatState extends State<_What> {
             ),
           ],
         ),
+        if (noteField != null) ...[const Gap(Space.xs), noteField!],
         if (args != null && _details) ...[
           const Gap(Space.xs),
           Semantics(

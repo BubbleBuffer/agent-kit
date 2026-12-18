@@ -98,6 +98,40 @@ void main() {
             ],
           ),
           (
+            name:
+                'text actions: compaction View, Review diff, Undo, Open '
+                'full output',
+            build: (onTap) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CompactionMarker(
+                  const CompactionItem(id: 'm', episodesSummarized: 3),
+                  onView: onTap,
+                ),
+                FileEditRow(modifiedEdit(), onReviewDiff: onTap, onUndo: onTap),
+                ExecOutput(
+                  output: const ToolOutput(text: 'ok\n'),
+                  exitCode: 0,
+                  onOpenFull: onTap,
+                ),
+              ],
+            ),
+            targets: [
+              (find.text('View'), vertical),
+              (find.text('Review diff'), vertical),
+              (find.text('Undo'), vertical),
+              (find.text('Open full output'), vertical),
+            ],
+          ),
+          (
+            name: 'Jump to latest',
+            build: (onTap) => Align(
+              alignment: Alignment.topLeft,
+              child: JumpToLatestButton(onTap: onTap),
+            ),
+            targets: [(find.text('Jump to latest'), vertical)],
+          ),
+          (
             name: 'user message context chip',
             build: (onTap) =>
                 UserBubble(userMessage(), onRefTap: (_) => onTap()),
@@ -121,5 +155,31 @@ void main() {
       }
       expect(calls, expected, reason: c.name);
     }
+  });
+
+  testWidgets('row headers and question tabs open from 20 dp away', (
+    tester,
+  ) async {
+    await _pumpTouch(
+      tester,
+      SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FileEditRow(modifiedEdit()),
+            ActivityGroupView(toolRowsGroup()),
+          ],
+        ),
+      ),
+    );
+    await tester.tapAt(
+      tester.getCenter(find.text('Edited usage/mod.rs')) + const Offset(0, 20),
+    );
+    await tester.pump();
+    expect(find.byType(DiffView), findsOneWidget);
+    final line = find.textContaining('Read');
+    await tester.tapAt(tester.getCenter(line.first) + const Offset(0, 20));
+    await tester.pump();
+    expect(find.text('usage/mod.rs'), findsOneWidget);
   });
 }

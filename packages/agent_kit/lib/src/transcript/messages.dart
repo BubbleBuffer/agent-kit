@@ -43,9 +43,14 @@ class UserBubble extends StatefulWidget {
 /// The width the action needs beside the bubble.
 const _rewindRoom = 130.0;
 
+/// A prompt longer than this many lines is folded to this many, with "Show
+/// more".
+const _foldLines = 8;
+
 class _UserBubbleState extends State<UserBubble> {
   bool _hovered = false;
   bool _focused = false;
+  bool _expanded = false;
 
   Widget _rewind(BbTheme t, {required bool visible}) {
     final button = Hover(
@@ -80,6 +85,51 @@ class _UserBubbleState extends State<UserBubble> {
               : button,
         ),
       ),
+    );
+  }
+
+  /// The prompt's text, folded to [_foldLines] lines when it is longer, with
+  /// Show more / Show less.
+  Widget _text(BuildContext context, BbTheme t, String text, double width) {
+    final style = ts(t.typeScale.body, t.ink);
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: _foldLines,
+    )..layout(maxWidth: math.max(width, 0));
+    final long = painter.didExceedMaxLines;
+    painter.dispose();
+    if (!long) return Text(text, style: style);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          text,
+          maxLines: _expanded ? null : _foldLines,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+        Semantics(
+          button: true,
+          label: _expanded ? 'Show less' : 'Show more',
+          excludeSemantics: true,
+          child: TouchArea(
+            minHeight: t.touch ? ControlSize.xl.height : 0,
+            child: Hover(
+              onTap: () => setState(() => _expanded = !_expanded),
+              lift: 0,
+              borderRadius: BorderRadius.circular(Radii.sm),
+              padding: const EdgeInsets.symmetric(vertical: Space.xxs),
+              child: Text(
+                _expanded ? 'Show less' : 'Show more',
+                style: ts(t.typeScale.uiSmall, t.muted, weight: Weight.strong),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -132,10 +182,7 @@ class _UserBubbleState extends State<UserBubble> {
                       horizontal: Space.lg,
                       vertical: Space.sm,
                     ),
-                    child: Text(
-                      message.text,
-                      style: ts(t.typeScale.body, t.ink),
-                    ),
+                    child: _text(context, t, message.text, max - 2 * Space.lg),
                   ),
                 ),
               );

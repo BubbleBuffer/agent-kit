@@ -43,6 +43,7 @@ import 'package:agent_kit/agent_kit.dart';
 | `onSubmit` | `FutureOr<bool> Function(ComposerSubmission)` | Required. Receives the submission. When it returns `false`, the text and mentions are kept. |
 | `running` | `bool` | Default `false`. While true, Stop shows and submits use the running delivery (steer or queue, by mode). |
 | `onStop` | `VoidCallback?` | Stop button callback. Stop is disabled when null. |
+| `showStop` | `bool` | Default `true`. Off when the host shows Stop elsewhere (the [LiveStrip](LiveStrip.md)); a running bar then keeps to one row and leaves out the workspace pick. |
 | `canSend` | `bool` | Default `true`. When false, submitting does nothing. |
 | `models` | `List<KitChoice>` | Default `[]`. Choices for the model pick. |
 | `modelId` | `String?` | The selected model id. |

@@ -101,6 +101,7 @@ final Map<String, _Reader> _readers = {
     runId: j.str('runId'),
     until: j.timeOpt('until'),
     reason: j.strOpt('reason'),
+    attempt: j.intOpt('attempt'),
   ),
   'run.finished': (j, seq, chat, at) => RunFinished(
     seq: seq,
@@ -498,6 +499,7 @@ final class RunWaiting extends KitEvent {
     required this.runId,
     this.until,
     this.reason,
+    this.attempt,
     super.at,
   });
 
@@ -510,6 +512,9 @@ final class RunWaiting extends KitEvent {
   /// Why it waits.
   final String? reason;
 
+  /// Which try this wait comes before, when the backend retries (`retry`).
+  final int? attempt;
+
   @override
   String get kind => 'run.waiting';
 
@@ -518,6 +523,7 @@ final class RunWaiting extends KitEvent {
     'runId': runId,
     'until': timeJson(until),
     'reason': reason,
+    'attempt': attempt,
   };
 }
 

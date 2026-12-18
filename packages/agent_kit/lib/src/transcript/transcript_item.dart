@@ -45,6 +45,7 @@ class TranscriptActions {
     this.onViewContext,
     this.onAnswerChildQuestion,
     this.onResume,
+    this.onReviewChanges,
     this.onRewind,
     this.summaryOf,
     this.activityFooter,
@@ -90,6 +91,10 @@ class TranscriptActions {
   /// "Resume" on an interrupted notice.
   final VoidCallback? onResume;
 
+  /// "Review changes" on a turn's closing line: gets the edits that stand.
+  /// Null leaves the button out.
+  final ValueChanged<List<FileEdit>>? onReviewChanges;
+
   /// "Rewind from here" on a user message. Null leaves it out.
   final ValueChanged<UserMessage>? onRewind;
 
@@ -128,10 +133,14 @@ class TranscriptItemView extends StatelessWidget {
     this.item, {
     super.key,
     this.actions = const TranscriptActions(),
+    this.openEdit = false,
   });
 
   final TranscriptItem item;
   final TranscriptActions actions;
+
+  /// Whether an edit item starts with its diff open (the newest one does).
+  final bool openEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -162,6 +171,7 @@ class TranscriptItemView extends StatelessWidget {
     ),
     final FileEdit e => FileEditRow(
       e,
+      initiallyOpen: openEdit,
       onReviewDiff: actions.onReviewDiff == null
           ? null
           : () => actions.onReviewDiff!(e),

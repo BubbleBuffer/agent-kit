@@ -172,6 +172,28 @@ void main() {
     expect(stops, 1);
   });
 
+  testWidgets('without Stop a running compact bar is one row: model, switch, '
+      'Send', (tester) async {
+    await pumpComposer(
+      tester,
+      AgentComposer(
+        running: true,
+        showStop: false,
+        models: fixtureModels,
+        modelId: 'flash',
+        workspaces: fixtureWorkspaces,
+        workspaceId: 'base',
+        onSubmit: (_) => true,
+      ),
+      width: 390,
+    );
+    expect(find.text('Stop'), findsNothing);
+    expect(find.text('BubblePaw-base'), findsNothing);
+    final model = tester.getRect(find.text('deepseek-v4.1-flash'));
+    final send = tester.getRect(find.text('Send'));
+    expect(model.center.dy, closeTo(send.center.dy, 8));
+  });
+
   testWidgets(
     'a narrow bar scales the picks down and keeps the buttons labelled',
     (tester) async {

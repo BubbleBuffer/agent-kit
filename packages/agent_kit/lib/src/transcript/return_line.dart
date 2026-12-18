@@ -93,6 +93,7 @@ class ReturnLine extends StatelessWidget {
               if (!compact) ...[const Gap(Space.sm), pill],
               if (open != null)
                 RunActions(
+                  tall: true,
                   child: TextBtn(
                     'Open',
                     color: t.ink,
@@ -151,6 +152,7 @@ class InterruptedNotice extends StatelessWidget {
               ),
               if (onResume != null)
                 RunActions(
+                  tall: true,
                   child: TextBtn(
                     'Resume',
                     icon: Ico.refresh,

@@ -255,6 +255,7 @@ ChatSnapshot _runWaiting(ChatSnapshot s, RunWaiting e) {
       startedAt: run.startedAt,
       waitingUntil: e.until,
       waitReason: e.reason ?? 'quota',
+      waitAttempt: e.attempt,
     ),
   );
 }

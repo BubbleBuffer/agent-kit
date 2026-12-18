@@ -132,7 +132,7 @@ void main() {
     test('summary line', () {
       expect(
         activitySummary(activityGroup()),
-        'Searched 1× · Read 2 files · Ran 1 command · Started 1 agent · 1 failed · Worked 48s · thought 6s',
+        'Searched 1× · Read 2 files · Ran 1 command · Started 1 agent · 1 failed · Worked 48s',
       );
       expect(
         activitySummary(
@@ -219,13 +219,13 @@ void main() {
     testWidgets('opens into rows, one at a time', (tester) async {
       await pumpTranscript(tester, ActivityGroupView(activityGroup()));
       const summary =
-          'Searched 1× · Read 2 files · Ran 1 command · Started 1 agent · 1 failed · Worked 48s · thought 6s';
+          'Searched 1× · Read 2 files · Ran 1 command · Started 1 agent · 1 failed · Worked 48s';
       expect(find.text(summary), findsOneWidget);
       expect(find.text('exec'), findsNothing);
 
       await tester.tap(find.text(summary));
       await tester.pump();
-      for (final verb in ['think', 'read', 'grep', 'exec', 'spawn']) {
+      for (final verb in ['read', 'grep', 'exec', 'spawn']) {
         expect(find.text(verb), findsWidgets, reason: verb);
       }
       expect(find.text('212 lines'), findsOneWidget);
@@ -236,11 +236,10 @@ void main() {
       await tester.pump();
       expect(find.text('Show all 20 lines'), findsOneWidget);
 
-      await tester.tap(
-        find.text('Compared Codex and Claude Code usage handling'),
-      );
+      // Thinking is its own line above the group, closed until tapped.
+      expect(find.text('think'), findsNothing);
+      await tester.tap(find.text('Thought for 6s'));
       await tester.pump();
-      expect(find.text('Show all 20 lines'), findsNothing);
       expect(
         find.text(
           'Compared Codex and Claude Code usage handling\n'
@@ -316,11 +315,19 @@ void main() {
           child: ExecOutput(
             output: failingOutput(),
             exitCode: 101,
+            command: 'cargo test',
             onShowAll: () => showAll++,
             onOpenFull: () => full++,
           ),
         ),
       );
+      // The tail under the command: the end of the log, not its head.
+      expect(
+        find.textContaining('cargo test', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.textContaining('test result: FAILED'), findsOneWidget);
+      expect(find.textContaining('Finished'), findsNothing);
       expect(find.textContaining('zero_is_not_unknown'), findsNothing);
       expect(find.text('2.1 KB'), findsOneWidget);
       expect(find.text('exited 101'), findsOneWidget);
@@ -329,6 +336,7 @@ void main() {
       await tester.pump();
       expect(showAll, 1);
       expect(find.textContaining('zero_is_not_unknown'), findsOneWidget);
+      expect(find.textContaining('Finished'), findsOneWidget);
       expect(find.text('Show fewer lines'), findsOneWidget);
 
       await tester.tap(find.text('Open full output'));
@@ -527,12 +535,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(listPosition(tester).pixels, closeTo(before, 2));
       expect(atBottom(tester), isFalse);
+      // The two items that arrived while away are counted on the pill.
+      expect(find.text('Jump to latest · 2 new'), findsOneWidget);
 
-      await tester.tap(find.text('Jump to latest'));
+      await tester.tap(find.text('Jump to latest · 2 new'));
       await tester.pumpAndSettle();
       expect(atBottom(tester), isTrue);
       expect(controller.following, isTrue);
-      expect(find.text('Jump to latest'), findsNothing);
+      expect(find.textContaining('Jump to latest'), findsNothing);
       expect(pillFade, findsNothing);
     });
 
@@ -815,6 +825,120 @@ void main() {
       );
       expect(find.text('Moved Garden plan to trash'), findsOneWidget);
       expect(find.text('Open'), findsOneWidget);
+    });
+  });
+
+  group('turn end', () {
+    testWidgets('a finished turn closes with its time and files; a running '
+        'one does not', (tester) async {
+      List<FileEdit>? reviewed;
+      Widget list({required bool running}) => TranscriptList(
+        running: running,
+        actions: TranscriptActions(onReviewChanges: (e) => reviewed = e),
+        items: [userMessage(), activityGroup(), modifiedEdit()],
+      );
+      await pumpTranscript(tester, list(running: true), height: 1400);
+      expect(find.byType(TurnEnd), findsNothing);
+
+      await pumpTranscript(tester, list(running: false), height: 1400);
+      final summary = TurnSummary.of([activityGroup(), modifiedEdit()]);
+      expect(summary.files, 1);
+      expect(find.byType(TurnEnd), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TurnEnd),
+          matching: find.textContaining('1 file'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Review changes'));
+      expect(reviewed, hasLength(1));
+    });
+  });
+
+  group('long prompts', () {
+    testWidgets('fold at 8 lines until Show more', (tester) async {
+      final text = [for (var i = 1; i <= 12; i++) 'line $i'].join('\n');
+      await pumpTranscript(
+        tester,
+        SingleChildScrollView(
+          child: UserBubble(UserMessage(id: 'u', text: text)),
+        ),
+        height: 900,
+      );
+      Text body() => tester.widget<Text>(find.text(text));
+      expect(body().maxLines, 8);
+      await tester.tap(find.text('Show more'));
+      await tester.pump();
+      expect(body().maxLines, isNull);
+      expect(find.text('Show less'), findsOneWidget);
+    });
+
+    testWidgets('a short prompt has no fold', (tester) async {
+      await pumpTranscript(
+        tester,
+        UserBubble(UserMessage(id: 'u', text: 'one\ntwo')),
+      );
+      expect(find.text('Show more'), findsNothing);
+    });
+  });
+
+  group('edits', () {
+    FileEdit longEdit(String id, String path) => FileEdit(
+      id: id,
+      diff: FileDiff(
+        path: path,
+        hunks: [
+          DiffHunk(
+            oldStart: 1,
+            newStart: 1,
+            lines: [
+              for (var i = 1; i <= 10; i++) DiffLine(DiffOp.ctx, 'before $i'),
+              const DiffLine(DiffOp.add, 'added'),
+              for (var i = 1; i <= 10; i++) DiffLine(DiffOp.ctx, 'after $i'),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    testWidgets('an open diff keeps 3 lines of context and Show full diff '
+        'shows the rest', (tester) async {
+      await pumpTranscript(
+        tester,
+        SingleChildScrollView(
+          child: FileEditRow(longEdit('e', 'a/b.dart'), initiallyOpen: true),
+        ),
+        height: 900,
+      );
+      expect(find.text('before 7'), findsNothing);
+      expect(find.text('before 8'), findsOneWidget);
+      expect(find.text('after 3'), findsOneWidget);
+      expect(find.text('after 4'), findsNothing);
+      await tester.tap(find.text('Show full diff'));
+      await tester.pump();
+      expect(find.text('before 1'), findsOneWidget);
+      expect(find.text('Show full diff'), findsNothing);
+    });
+
+    testWidgets('consecutive edits are one card and the newest opens', (
+      tester,
+    ) async {
+      await pumpTranscript(
+        tester,
+        TranscriptList(
+          items: [
+            userMessage(),
+            longEdit('e1', 'a/one.dart'),
+            longEdit('e2', 'a/two.dart'),
+          ],
+        ),
+        height: 1200,
+      );
+      expect(find.byType(EditsCard), findsOneWidget);
+      expect(find.text('Edited a/one.dart'), findsOneWidget);
+      expect(find.text('Edited a/two.dart'), findsOneWidget);
+      expect(find.byType(DiffView), findsOneWidget);
     });
   });
 }

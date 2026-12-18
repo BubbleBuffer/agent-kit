@@ -158,6 +158,7 @@ class _ChildQuestionRowState extends State<ChildQuestionRow> {
     final actions = <Widget>[
       if (widget.onOpenChild != null)
         RunActions(
+          tall: true,
           child: TextBtn(
             'Open child',
             icon: Ico.arrowRight,
@@ -170,6 +171,7 @@ class _ChildQuestionRowState extends State<ChildQuestionRow> {
         _Expandable(
           expanded: _composing,
           child: RunActions(
+            tall: true,
             child: TextBtn(
               'Answer yourself',
               color: t.muted,

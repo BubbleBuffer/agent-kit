@@ -9,6 +9,8 @@
 // The content column is centred at [TranscriptList.contentWidth] (the
 // mockup's `--content-width`) with a 16 px minimum gutter.
 
+import 'dart:math' as math;
+
 import 'package:agent_kit_core/agent_kit_core.dart'
     show
         ActivityGroup,
@@ -16,15 +18,19 @@ import 'package:agent_kit_core/agent_kit_core.dart'
         FileEdit,
         NoticeLine,
         PlanItem,
-        TranscriptItem;
+        TranscriptItem,
+        UserMessage;
 import 'package:bb_ui/bb_ui.dart';
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/widgets.dart';
 
+import '../composer/composer_parts.dart' show TouchArea;
 import '../theme/theme.dart';
+import 'edits_card.dart';
 import 'plan_checklist.dart';
 import 'transcript_item.dart';
 import 'transcript_support.dart';
+import 'turn_end.dart';
 
 /// Where a transcript view was: the first visible item and how many px of it
 /// were scrolled above the top edge.
@@ -126,6 +132,7 @@ class TranscriptList extends StatefulWidget {
     this.contentWidth = 720,
     this.followThreshold = 24,
     this.layout = TurnLayout.chronological,
+    this.running = false,
     this.rowGap = 14,
     this.gapBefore,
     this.gutter = 16,
@@ -172,6 +179,9 @@ class TranscriptList extends StatefulWidget {
   /// How the items of a turn are ordered.
   final TurnLayout layout;
 
+  /// Whether the agent is running: the last turn then has no closing line yet.
+  final bool running;
+
   /// The space above every row after the first, and above [trailing].
   final double rowGap;
 
@@ -210,6 +220,14 @@ class _TranscriptListState extends State<TranscriptList> {
   int _restoreTries = 0;
   Map<String, int> _indexById = const {};
 
+  // Items when the view left the tail, and now: the pill counts the new ones.
+  int _countAtLeave = 0, _count = 0;
+
+  // The user messages and their list index, and the one scrolled off above
+  // the view (the sticky prompt).
+  List<(int, UserMessage)> _prompts = const [];
+  UserMessage? _sticky;
+
   @override
   void initState() {
     super.initState();
@@ -231,6 +249,7 @@ class _TranscriptListState extends State<TranscriptList> {
       widget.controller?._state = this;
     }
     if (_following) _scheduleStick();
+    _nextFrame(_updateSticky);
   }
 
   @override
@@ -253,7 +272,10 @@ class _TranscriptListState extends State<TranscriptList> {
       });
       return;
     }
-    setState(() => _following = value);
+    setState(() {
+      _following = value;
+      if (!value) _countAtLeave = _count;
+    });
     widget.controller?._changed();
   }
 
@@ -290,10 +312,45 @@ class _TranscriptListState extends State<TranscriptList> {
     });
   }
 
+  /// The user message that opens the visible part of the chat when it has
+  /// scrolled off the top (or is cut by it); null when it is in view.
+  UserMessage? _stickyPrompt() {
+    if (_prompts.isEmpty) return null;
+    final slots = _slots();
+    final visible = slots.where((s) => s.top + s.height > 1);
+    if (visible.isEmpty) return null;
+    final first = visible.first;
+    UserMessage? found;
+    var foundAt = -1;
+    for (final (index, message) in _prompts) {
+      if (index <= first.index) {
+        found = message;
+        foundAt = index;
+      }
+    }
+    if (found == null) return null;
+    if (foundAt == first.index && first.top >= -1) return null;
+    return found;
+  }
+
+  void _updateSticky() {
+    if (!mounted) return;
+    // A scroll can notify while a frame is laid out; look at it afterwards.
+    if (WidgetsBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      _nextFrame(_updateSticky);
+      return;
+    }
+    final next = _stickyPrompt();
+    if (next?.id != _sticky?.id) setState(() => _sticky = next);
+  }
+
   bool _onNotification(Notification n) {
     if (n is ScrollMetricsNotification) {
+      if (n.depth == 0) _updateSticky();
       if (n.depth == 0 && _following) _scheduleStick();
     } else if (n is ScrollUpdateNotification) {
+      if (n.depth == 0) _updateSticky();
       if (n.depth == 0 && !_programmatic && _pending == null) {
         _setFollowing(_atBottom);
       }
@@ -449,6 +506,65 @@ class _TranscriptListState extends State<TranscriptList> {
     return out;
   }
 
+  /// The rows of [ordered], with a closing line after each finished turn that
+  /// did something.
+  List<_Row> _rows(List<TranscriptItem> ordered) {
+    final out = <_Row>[];
+    final turns = turnsOf(ordered);
+    final lastEditId = ordered.whereType<FileEdit>().lastOrNull?.id;
+    for (var n = 0; n < turns.length; n++) {
+      final turn = [for (final i in turns[n]) ordered[i]];
+      for (var k = 0; k < turn.length; k++) {
+        final i = turn[k];
+        final newest = i.id == lastEditId;
+        // Consecutive edits are one card, unless the host draws items itself.
+        if (i is FileEdit && widget.actions.itemBuilder == null) {
+          final run = [i];
+          while (k + 1 < turn.length && turn[k + 1] is FileEdit) {
+            run.add(turn[++k] as FileEdit);
+          }
+          if (run.length > 1) {
+            final open = run.last.id == lastEditId;
+            out.add(
+              _Row(
+                run.first.id,
+                null,
+                (context) =>
+                    EditsCard(run, actions: widget.actions, openLast: open),
+              ),
+            );
+            continue;
+          }
+        }
+        out.add(
+          _Row(
+            i.id,
+            i,
+            (context) => TranscriptItemView(
+              i,
+              actions: widget.actions,
+              openEdit: newest,
+            ),
+          ),
+        );
+      }
+      final last = n == turns.length - 1;
+      // A turn that starts with a message and holds work, and is over.
+      if ((last && widget.running) || turn.first is! UserMessage) continue;
+      final summary = TurnSummary.of(turn);
+      if (summary.isEmpty) continue;
+      out.add(
+        _Row(
+          'turn-end-${turn.last.id}',
+          null,
+          (context) =>
+              TurnEnd(summary, onReview: widget.actions.onReviewChanges),
+        ),
+      );
+    }
+    return out;
+  }
+
   double _gapBefore(_Row? prev, _Row cur) {
     if (prev == null) return 0;
     return widget.gapBefore?.call(prev.id, cur.id) ?? widget.rowGap;
@@ -462,14 +578,7 @@ class _TranscriptListState extends State<TranscriptList> {
             for (final e in widget.entries!)
               _Row(e.id, null, (context) => e.builder(context)),
           ]
-        : [
-            for (final i in _ordered(widget.items, widget.layout))
-              _Row(
-                i.id,
-                i,
-                (context) => TranscriptItemView(i, actions: widget.actions),
-              ),
-          ];
+        : _rows(_ordered(widget.items, widget.layout));
     final Widget? leading = widget.plan.isEmpty
         ? widget.leading
         : widget.leading == null
@@ -502,6 +611,12 @@ class _TranscriptListState extends State<TranscriptList> {
     ];
     final count = entries.length + (hasLeading ? 1 : 0) + (hasTrailing ? 1 : 0);
     _built = true;
+    _count = entries.length;
+    _prompts = [
+      for (var i = 0; i < entries.length; i++)
+        if (entries[i].item?.item case final UserMessage m)
+          (i + (hasLeading ? 1 : 0), m),
+    ];
     _indexById = {
       for (var i = 0; i < entries.length; i++)
         (entries[i].item?.id ?? entries[i].insert!.id):
@@ -609,6 +724,23 @@ class _TranscriptListState extends State<TranscriptList> {
                 },
                 child: list,
               ),
+            if (_sticky != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: widget.contentWidth + 2 * widget.gutter,
+                    ),
+                    child: _StickyPrompt(
+                      _sticky!,
+                      onTap: () => _restore(TranscriptAnchor(_sticky!.id)),
+                    ),
+                  ),
+                ),
+              ),
             if (!_following)
               Positioned(
                 left: 0,
@@ -618,6 +750,7 @@ class _TranscriptListState extends State<TranscriptList> {
                   child: JumpToLatestButton(
                     onTap: () => _jumpToLatest(),
                     color: t.surface,
+                    newCount: math.max(0, _count - _countAtLeave),
                   ),
                 ),
               ),
@@ -652,6 +785,48 @@ class _Slot extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
+/// The prompt scrolled off above the view, one line under the top edge; a
+/// tap scrolls to it.
+class _StickyPrompt extends StatelessWidget {
+  const _StickyPrompt(this.message, {required this.onTap});
+
+  final UserMessage message;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bb;
+    final line = message.text.trim().split('\n').first;
+    return Semantics(
+      button: true,
+      label: 'Prompt: $line',
+      excludeSemantics: true,
+      child: Hover(
+        onTap: onTap,
+        lift: 0,
+        background: t.surface,
+        border: Border(bottom: BorderSide(color: t.colors.borderSubtle)),
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight:
+                (isTouch(context) ? ControlSize.xl : ControlSize.md).height,
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              line,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ts(t.typeScale.uiSmall, t.muted),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The "Jump to latest" pill that shows while the list is scrolled away from
 /// the tail.
 class JumpToLatestButton extends StatelessWidget {
@@ -660,41 +835,50 @@ class JumpToLatestButton extends StatelessWidget {
     required this.onTap,
     this.label = 'Jump to latest',
     this.color,
+    this.newCount = 0,
   });
 
   final VoidCallback onTap;
   final String label;
   final Color? color;
 
+  /// Items that arrived while the view was away from the tail; the pill adds
+  /// "N new" when above zero.
+  final int newCount;
+
   @override
   Widget build(BuildContext context) {
     final t = context.bb;
+    final shown = newCount > 0 ? '$label · $newCount new' : label;
     return Semantics(
       button: true,
-      label: label,
+      label: shown,
       excludeSemantics: true,
-      child: Hover(
-        onTap: onTap,
-        lift: 0,
-        borderRadius: Radii.pill,
-        background: color ?? t.surface,
-        border: Border.all(color: t.thread),
-        shadow: t.colors.seam,
-        padding: EdgeInsets.symmetric(
-          horizontal: Space.md,
-          vertical: isTouch(context) ? Space.sm : Space.xs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            glyphIcon(glyphArrowDown, size: IconSize.xs.px, color: t.ink),
-            const Gap(Space.xs),
-            Text(
-              label,
-              maxLines: 1,
-              style: ts(t.typeScale.uiSmall, t.ink, weight: Weight.strong),
-            ),
-          ],
+      child: TouchArea(
+        minHeight: isTouch(context) ? ControlSize.xl.height : 0,
+        child: Hover(
+          onTap: onTap,
+          lift: 0,
+          borderRadius: Radii.pill,
+          background: color ?? t.surface,
+          border: Border.all(color: t.thread),
+          shadow: t.colors.seam,
+          padding: EdgeInsets.symmetric(
+            horizontal: Space.md,
+            vertical: isTouch(context) ? Space.sm : Space.xs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              glyphIcon(glyphArrowDown, size: IconSize.xs.px, color: t.ink),
+              const Gap(Space.xs),
+              Text(
+                shown,
+                maxLines: 1,
+                style: ts(t.typeScale.uiSmall, t.ink, weight: Weight.strong),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -365,4 +365,27 @@ void main() {
     await _key(tester, LogicalKeyboardKey.digit1);
     expect([a.length, b.length], [2, 1]);
   });
+
+  testWidgets('"1 of N" shows with several, and a note goes with Approve', (
+    tester,
+  ) async {
+    final decisions = <ApprovalDecision>[];
+    await pumpComposer(
+      tester,
+      ApprovalBar(
+        approval: fixtureApproval,
+        now: fixtureNow,
+        onDecide: decisions.add,
+        position: 1,
+        total: 3,
+      ),
+    );
+    expect(find.text('1 of 3'), findsOneWidget);
+    await tester.tap(find.text('Add note'));
+    await tester.pump();
+    await tester.enterText(find.byType(EditableText), 'only in tests');
+    await tester.tap(find.text('Approve'));
+    expect(decisions.single.choice, ApprovalChoice.approve);
+    expect(decisions.single.reason, 'only in tests');
+  });
 }
