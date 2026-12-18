@@ -535,12 +535,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(listPosition(tester).pixels, closeTo(before, 2));
       expect(atBottom(tester), isFalse);
+      // The two items that arrived while away are counted on the pill.
+      expect(find.text('Jump to latest · 2 new'), findsOneWidget);
 
-      await tester.tap(find.text('Jump to latest'));
+      await tester.tap(find.text('Jump to latest · 2 new'));
       await tester.pumpAndSettle();
       expect(atBottom(tester), isTrue);
       expect(controller.following, isTrue);
-      expect(find.text('Jump to latest'), findsNothing);
+      expect(find.textContaining('Jump to latest'), findsNothing);
       expect(pillFade, findsNothing);
     });
 
@@ -851,6 +853,33 @@ void main() {
       );
       await tester.tap(find.text('Review changes'));
       expect(reviewed, hasLength(1));
+    });
+  });
+
+  group('long prompts', () {
+    testWidgets('fold at 8 lines until Show more', (tester) async {
+      final text = [for (var i = 1; i <= 12; i++) 'line $i'].join('\n');
+      await pumpTranscript(
+        tester,
+        SingleChildScrollView(
+          child: UserBubble(UserMessage(id: 'u', text: text)),
+        ),
+        height: 900,
+      );
+      Text body() => tester.widget<Text>(find.text(text));
+      expect(body().maxLines, 8);
+      await tester.tap(find.text('Show more'));
+      await tester.pump();
+      expect(body().maxLines, isNull);
+      expect(find.text('Show less'), findsOneWidget);
+    });
+
+    testWidgets('a short prompt has no fold', (tester) async {
+      await pumpTranscript(
+        tester,
+        UserBubble(const UserMessage(id: 'u', text: 'one\ntwo')),
+      );
+      expect(find.text('Show more'), findsNothing);
     });
   });
 

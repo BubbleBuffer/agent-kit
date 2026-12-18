@@ -82,6 +82,7 @@ import 'package:agent_kit/agent_kit.dart';
 |---|---|---|
 | `onTap` | `VoidCallback` | Required. The list passes a call to its own jump-to-latest. |
 | `label` | `String` | Default `'Jump to latest'`. |
+| `newCount` | `int` | Items that arrived while the list was away from the tail. Above 0 the pill reads "Jump to latest · N new". The list fills it in. |
 | `color` | `Color?` | Fill of the pill. Default `surface`. |
 
 ## Theme roles
@@ -116,3 +117,7 @@ import 'package:agent_kit/agent_kit.dart';
   - "draws the plan, and inserts after their item" (671).
 - `packages/agent_kit/test/transcript/transcript_golden_test.dart` renders the "turn" and "states" sheets at 390 and 1000 px (`packages/agent_kit/test/goldens/transcript_turn_*.png`, `transcript_states_*.png`); the states sheet includes `JumpToLatestButton`.
 - `packages/agent_kit/test/compositions/agent_chat_pane_test.dart` drags a `TranscriptList` in the chat pane (lines 205, 219, 260).
+
+## Sticky prompt
+
+When the prompt that opens the visible part of the chat has scrolled off the top, its first line shows as a one-line bar at the top edge; a tap scrolls back to it.

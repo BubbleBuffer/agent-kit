@@ -23,6 +23,8 @@ import 'package:agent_kit/agent_kit.dart';
 | `onRefTap` | `ValueChanged<KitRef>?` | Called when a chip is tapped. Without it the chips are drawn but are not buttons. |
 | `onRewind` | `VoidCallback?` | "Rewind from here". Not drawn when null. |
 
+A prompt longer than 8 lines is folded to 8 with "Show more" under it (and "Show less" once open).
+
 ## Theme roles
 
 `surface2` (bubble fill), `radii.panel` (bubble corners), `typeScale.body` and `ink` (message text), `typeScale.uiSmall` and `muted` (rewind label and chip text), `colors.borderSubtle` (chip border), `touch` (the density; touch layout).

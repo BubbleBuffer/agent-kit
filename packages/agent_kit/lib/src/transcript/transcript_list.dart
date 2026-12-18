@@ -9,6 +9,8 @@
 // The content column is centred at [TranscriptList.contentWidth] (the
 // mockup's `--content-width`) with a 16 px minimum gutter.
 
+import 'dart:math' as math;
+
 import 'package:agent_kit_core/agent_kit_core.dart'
     show
         ActivityGroup,
@@ -217,6 +219,14 @@ class _TranscriptListState extends State<TranscriptList> {
   int _restoreTries = 0;
   Map<String, int> _indexById = const {};
 
+  // Items when the view left the tail, and now: the pill counts the new ones.
+  int _countAtLeave = 0, _count = 0;
+
+  // The user messages and their list index, and the one scrolled off above
+  // the view (the sticky prompt).
+  List<(int, UserMessage)> _prompts = const [];
+  UserMessage? _sticky;
+
   @override
   void initState() {
     super.initState();
@@ -238,6 +248,7 @@ class _TranscriptListState extends State<TranscriptList> {
       widget.controller?._state = this;
     }
     if (_following) _scheduleStick();
+    _nextFrame(_updateSticky);
   }
 
   @override
@@ -260,7 +271,10 @@ class _TranscriptListState extends State<TranscriptList> {
       });
       return;
     }
-    setState(() => _following = value);
+    setState(() {
+      _following = value;
+      if (!value) _countAtLeave = _count;
+    });
     widget.controller?._changed();
   }
 
@@ -297,10 +311,45 @@ class _TranscriptListState extends State<TranscriptList> {
     });
   }
 
+  /// The user message that opens the visible part of the chat when it has
+  /// scrolled off the top (or is cut by it); null when it is in view.
+  UserMessage? _stickyPrompt() {
+    if (_prompts.isEmpty) return null;
+    final slots = _slots();
+    final visible = slots.where((s) => s.top + s.height > 1);
+    if (visible.isEmpty) return null;
+    final first = visible.first;
+    UserMessage? found;
+    var foundAt = -1;
+    for (final (index, message) in _prompts) {
+      if (index <= first.index) {
+        found = message;
+        foundAt = index;
+      }
+    }
+    if (found == null) return null;
+    if (foundAt == first.index && first.top >= -1) return null;
+    return found;
+  }
+
+  void _updateSticky() {
+    if (!mounted) return;
+    // A scroll can notify while a frame is laid out; look at it afterwards.
+    if (WidgetsBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      _nextFrame(_updateSticky);
+      return;
+    }
+    final next = _stickyPrompt();
+    if (next?.id != _sticky?.id) setState(() => _sticky = next);
+  }
+
   bool _onNotification(Notification n) {
     if (n is ScrollMetricsNotification) {
+      if (n.depth == 0) _updateSticky();
       if (n.depth == 0 && _following) _scheduleStick();
     } else if (n is ScrollUpdateNotification) {
+      if (n.depth == 0) _updateSticky();
       if (n.depth == 0 && !_programmatic && _pending == null) {
         _setFollowing(_atBottom);
       }
@@ -561,6 +610,12 @@ class _TranscriptListState extends State<TranscriptList> {
     ];
     final count = entries.length + (hasLeading ? 1 : 0) + (hasTrailing ? 1 : 0);
     _built = true;
+    _count = entries.length;
+    _prompts = [
+      for (var i = 0; i < entries.length; i++)
+        if (entries[i].item?.item case final UserMessage m)
+          (i + (hasLeading ? 1 : 0), m),
+    ];
     _indexById = {
       for (var i = 0; i < entries.length; i++)
         (entries[i].item?.id ?? entries[i].insert!.id):
@@ -668,6 +723,23 @@ class _TranscriptListState extends State<TranscriptList> {
                 },
                 child: list,
               ),
+            if (_sticky != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: widget.contentWidth + 2 * widget.gutter,
+                    ),
+                    child: _StickyPrompt(
+                      _sticky!,
+                      onTap: () => _restore(TranscriptAnchor(_sticky!.id)),
+                    ),
+                  ),
+                ),
+              ),
             if (!_following)
               Positioned(
                 left: 0,
@@ -677,6 +749,7 @@ class _TranscriptListState extends State<TranscriptList> {
                   child: JumpToLatestButton(
                     onTap: () => _jumpToLatest(),
                     color: t.surface,
+                    newCount: math.max(0, _count - _countAtLeave),
                   ),
                 ),
               ),
@@ -711,6 +784,48 @@ class _Slot extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
+/// The prompt scrolled off above the view, one line under the top edge; a
+/// tap scrolls to it.
+class _StickyPrompt extends StatelessWidget {
+  const _StickyPrompt(this.message, {required this.onTap});
+
+  final UserMessage message;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.bb;
+    final line = message.text.trim().split('\n').first;
+    return Semantics(
+      button: true,
+      label: 'Prompt: $line',
+      excludeSemantics: true,
+      child: Hover(
+        onTap: onTap,
+        lift: 0,
+        background: t.surface,
+        border: Border(bottom: BorderSide(color: t.colors.borderSubtle)),
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight:
+                (isTouch(context) ? ControlSize.xl : ControlSize.md).height,
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              line,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ts(t.typeScale.uiSmall, t.muted),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The "Jump to latest" pill that shows while the list is scrolled away from
 /// the tail.
 class JumpToLatestButton extends StatelessWidget {
@@ -719,18 +834,24 @@ class JumpToLatestButton extends StatelessWidget {
     required this.onTap,
     this.label = 'Jump to latest',
     this.color,
+    this.newCount = 0,
   });
 
   final VoidCallback onTap;
   final String label;
   final Color? color;
 
+  /// Items that arrived while the view was away from the tail; the pill adds
+  /// "N new" when above zero.
+  final int newCount;
+
   @override
   Widget build(BuildContext context) {
     final t = context.bb;
+    final shown = newCount > 0 ? '$label · $newCount new' : label;
     return Semantics(
       button: true,
-      label: label,
+      label: shown,
       excludeSemantics: true,
       child: Hover(
         onTap: onTap,
@@ -749,7 +870,7 @@ class JumpToLatestButton extends StatelessWidget {
             glyphIcon(glyphArrowDown, size: IconSize.xs.px, color: t.ink),
             const Gap(Space.xs),
             Text(
-              label,
+              shown,
               maxLines: 1,
               style: ts(t.typeScale.uiSmall, t.ink, weight: Weight.strong),
             ),
