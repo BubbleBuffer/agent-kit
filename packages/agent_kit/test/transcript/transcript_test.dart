@@ -877,7 +877,7 @@ void main() {
     testWidgets('a short prompt has no fold', (tester) async {
       await pumpTranscript(
         tester,
-        UserBubble(const UserMessage(id: 'u', text: 'one\ntwo')),
+        UserBubble(UserMessage(id: 'u', text: 'one\ntwo')),
       );
       expect(find.text('Show more'), findsNothing);
     });
